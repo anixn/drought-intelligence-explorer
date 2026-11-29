@@ -4798,6 +4798,30 @@ body[data-tab="atlas"] .side-sec[data-side="global"] {
   padding: 0;
   margin: 0;
 }
+.proj-field[hidden] {
+  display: none;
+}
+/* Query builder (Engine Lab, 2026-11-29): two stacked year sliders with a live
+ * readout; the readout is the .proj-year-readout used by the Atlas scrubber. */
+.el-builder .el-builder-window {
+  min-width: 240px;
+  flex: 1 1 240px;
+}
+.el-builder-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-10);
+  color: var(--ink-2);
+}
+.el-builder-slider > span {
+  flex: 0 0 26px;
+}
+.el-builder-slider input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  accent-color: var(--accent);
+}
 .proj-field legend {
   font-size: 11px;
   font-weight: 700;

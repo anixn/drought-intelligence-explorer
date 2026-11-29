@@ -2397,6 +2397,98 @@
             </section>
           </div>
 
+          <section class="panel" id="elBuilderPanel" aria-label="Query builder">
+            <div class="panel-head">
+              <div class="panel-titles">
+                <h2 class="panel-title">Query builder</h2>
+                <span class="panel-meta">pick a source, window, place and summary — the SQL is written below</span>
+              </div>
+              <div class="panel-actions">
+                <button type="button" class="btn btn-solid" id="elBuildRunBtn">Build &amp; run</button>
+              </div>
+            </div>
+            <div class="proj-controls el-builder" id="elBuilderControls">
+              <div class="proj-field">
+                <label class="proj-label" for="elBuilderEra">Source</label>
+                <select id="elBuilderEra" class="panel-ctl" aria-label="Data source"></select>
+              </div>
+              <div class="proj-field">
+                <label class="proj-label" for="elBuilderVariable">Indicator</label>
+                <select id="elBuilderVariable" class="panel-ctl" aria-label="Indicator"></select>
+              </div>
+              <div class="proj-field" id="elBuilderScenarioField">
+                <label class="proj-label" for="elBuilderScenario">Scenario</label>
+                <select id="elBuilderScenario" class="panel-ctl" aria-label="Projection scenario">
+                  <option value="ssp245" selected>SSP2-4.5</option>
+                  <option value="ssp585">SSP5-8.5</option>
+                </select>
+              </div>
+              <div class="proj-field" id="elBuilderStatField">
+                <label class="proj-label" for="elBuilderStat">Statistic</label>
+                <select id="elBuilderStat" class="panel-ctl" aria-label="Ensemble statistic">
+                  <option value="median" selected>Ensemble median</option>
+                  <option value="p25">25th percentile</option>
+                  <option value="p75">75th percentile</option>
+                  <option value="agreement_moderate">Agreement (moderate)</option>
+                  <option value="agreement_severe">Agreement (severe)</option>
+                </select>
+              </div>
+              <div class="proj-field el-builder-window">
+                <span class="proj-label">
+                  Year window
+                  <span class="proj-year-readout" id="elBuilderYears">—</span>
+                </span>
+                <label class="el-builder-slider">
+                  <span>from</span>
+                  <input type="range" id="elBuilderFrom" min="1981" max="2026" step="1" value="1981" aria-label="Start year" />
+                </label>
+                <label class="el-builder-slider">
+                  <span>to</span>
+                  <input type="range" id="elBuilderTo" min="1981" max="2026" step="1" value="2026" aria-label="End year" />
+                </label>
+              </div>
+              <div class="proj-field">
+                <label class="proj-label" for="elBuilderState">State / UT</label>
+                <select id="elBuilderState" class="panel-ctl" aria-label="State or union territory"></select>
+              </div>
+              <div class="proj-field">
+                <label class="proj-label" for="elBuilderDistrict">District</label>
+                <select id="elBuilderDistrict" class="panel-ctl" aria-label="District"></select>
+              </div>
+              <div class="proj-field">
+                <label class="proj-label" for="elBuilderGroup">Group by</label>
+                <select id="elBuilderGroup" class="panel-ctl" aria-label="Group by">
+                  <option value="year" selected>Year</option>
+                  <option value="month">Month</option>
+                  <option value="district">District</option>
+                  <option value="state">State / UT</option>
+                  <option value="none">No grouping (one number)</option>
+                </select>
+              </div>
+              <div class="proj-field">
+                <label class="proj-label" for="elBuilderFn">Function</label>
+                <select id="elBuilderFn" class="panel-ctl" aria-label="Aggregate function">
+                  <option value="avg" selected>Average</option>
+                  <option value="min">Minimum</option>
+                  <option value="max">Maximum</option>
+                  <option value="sum">Sum</option>
+                  <option value="count">Count</option>
+                </select>
+              </div>
+              <div class="proj-field">
+                <label class="proj-label" for="elBuilderRows">Rows</label>
+                <select id="elBuilderRows" class="panel-ctl" aria-label="Row limit">
+                  <option value="100">100</option>
+                  <option value="1000" selected>1,000</option>
+                  <option value="0">All (no LIMIT)</option>
+                </select>
+              </div>
+            </div>
+            <p class="table-help" id="elBuilderNote">
+              Building the query…
+            </p>
+          </section>
+
           <section class="panel" id="elQueryPanel" aria-label="SQL query">
             <div class="panel-head">
               <div class="panel-titles">
@@ -5100,6 +5192,17 @@
                 reference; every query below works unchanged in
                 <a href="#engine">Engine Lab</a> once the file list is pasted.
               </p>
+              <p class="panel-note">
+                <b>Query builder.</b> The Engine Lab's builder writes a query
+                for you from six choices — source (Era A/B/C), indicator, year
+                window, state/district, grouping and aggregate function — and
+                puts the SQL in the editor, where it stays editable and
+                copyable. Nothing is hidden: the builder only fills in the
+                <code>read_parquet</code> file list from <code>catalog.json</code>
+                and the <code>WHERE</code>/<code>GROUP BY</code> clauses from your
+                choices, so a result you see through it can always be reproduced
+                as plain SQL.
+              </p>
               <div class="guide-actions">
                 <button type="button" class="btn btn-ghost" data-dl="sqlguide">
                   Download the SQL guide (Markdown)
@@ -5654,7 +5757,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-11-29k";
+        var ASSET_VERSION = "2026-11-29n";
         var LIBS = {
           L: {
             local: "assets/js/vendor/leaflet.js",

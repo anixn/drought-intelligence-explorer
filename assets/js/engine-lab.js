@@ -196,6 +196,346 @@
     sel.innerHTML =
       "<option value=\"\">Preloaded pattern query\u2026</option>" +
       presets.map((p, i) => "<option value=\"" + i + "\">" + esc(p.label) + "</option>").join("");
+    builderInit(cat);
+  }
+
+  /* -------------------------------------------------------- query builder -- */
+  /* A small visual front end for the SQL surface (Owner request 2026-11-29:
+   * "a query builder which has multiple slides for year windows, grouping,
+   * basic function, state, districts"). It writes the query into the editor
+   * below rather than hiding it: the SQL stays the artefact, the builder only
+   * fills it in. Every choice maps to a published column (district_id, year,
+   * month, value) and the catalog's exact files, so nothing is synthesised. */
+
+  const BUILDER_ERAS = [
+    { id: "observed", label: "Record (Era B) \u00b7 1981\u20132026" },
+    { id: "atlas", label: "Atlas (Era A) \u00b7 1901\u20132025" },
+    { id: "projections", label: "Projections (Era C) \u00b7 2015\u20132100" },
+  ];
+  const BUILDER_STATS = ["median", "p25", "p75", "agreement_moderate", "agreement_severe"];
+  const builder = {
+    era: "observed", variable: "spi_03", scenario: "ssp245", stat: "median",
+    from: 1981, to: 2026, state: "", district: "",
+    group: "year", fn: "avg", rows: "1000",
+  };
+  let builderCatalog = null;
+  let builderReady = false;
+  let builderTimer = null;
+
+  function builderVarList(cat) {
+    return ((cat && cat.variables) || []).filter((v) => {
+      const f = (v && v.files) || {};
+      if (builder.era === "projections") {
+        return !!(f.projections && Object.keys(f.projections).length);
+      }
+      return Array.isArray(f[builder.era]) && f[builder.era].length > 0;
+    });
+  }
+
+  function builderCurrentVar() {
+    const list = builderVarList(builderCatalog);
+    return list.find((v) => v.id === builder.variable) || list[0] || null;
+  }
+
+  /** Year availability of the current source+indicator (drives the sliders). */
+  function builderYears() {
+    const v = builderCurrentVar();
+    if (builder.era === "atlas") return [1901, 2025];   // era_a.window
+    if (builder.era === "projections") {
+      const f = v && v.files && v.files.projections &&
+        v.files.projections[builder.scenario] &&
+        v.files.projections[builder.scenario][builder.stat];
+      const ys = (f || []).map((p) => Number((/year=(\d{4})/.exec(p) || [])[1]))
+        .filter((y) => Number.isFinite(y));
+      return ys.length ? [Math.min.apply(null, ys), Math.max.apply(null, ys)] : [2015, 2100];
+    }
+    // Era B: the catalogue does not store coverage per variable, the v1.0
+    // metadata does (available_from/available_to).
+    const id = String(builder.variable || "").replace(/_0(\d)$/, "_$1");
+    const ind = ((DIE.meta && DIE.meta.indicators) || []).find((i) => i.id === id);
+    const a = ind && ind.available_from ? Number(String(ind.available_from).slice(0, 4)) : 1981;
+    const b = ind && ind.available_to ? Number(String(ind.available_to).slice(0, 4)) : 2026;
+    return [a, b];
+  }
+
+  /** The exact files the query may touch: the window prunes per-year
+   *  partitions at the FILE level (never opens a footer it does not need). */
+  function builderFiles() {
+    const v = builderCurrentVar();
+    if (!v || !v.files) return [];
+    let list;
+    if (builder.era === "projections") {
+      list = (v.files.projections && v.files.projections[builder.scenario] &&
+        v.files.projections[builder.scenario][builder.stat]) || [];
+    } else {
+      list = v.files[builder.era] || [];
+    }
+    const yearOf = (p) => {
+      const m = /year=(\d{4})\//.exec(String(p).replace(/\\/g, "/") + "/");
+      return m ? Number(m[1]) : null;
+    };
+    const partitioned = list.filter((p) => yearOf(p) !== null);
+    if (!partitioned.length) return list;            // single all-year file
+    const kept = partitioned.filter((p) => {
+      const y = yearOf(p);
+      return y >= builder.from && y <= builder.to;
+    });
+    return kept.length ? kept : partitioned;
+  }
+
+  function builderPlacesCsv() {
+    return new URL("data/districts.csv", location.origin + "/").href;
+  }
+
+  /** Build the SQL for the current choices. Returns "" when the source has no
+   *  published files for that indicator (never a placeholder, R3). */
+  function builderSql() {
+    const files = builderFiles();
+    if (!files.length) return "";
+    const abs = files.map((f) => DIE.Engine.absPath(f));
+    const key = {
+      year: "year", month: "month", district: "district_id",
+      state: "state_name", none: null,
+    }[builder.group];
+    const needPlaces = !!(builder.state || builder.group === "state");
+    const fn = builder.fn;
+    const alias = fn + "_value";
+    const valueExpr = fn === "count"
+      ? "count(t.value) AS " + alias
+      : "round(" + fn + "(t.value), 4) AS " + alias;
+
+    const L = [];
+    if (needPlaces) {
+      L.push("WITH places AS (");
+      L.push("  SELECT district_id, state_name");
+      L.push("  FROM read_csv('" + builderPlacesCsv().replace(/'/g, "''") + "', header = true)");
+      if (builder.state) {
+        L.push("  WHERE state_id = '" + String(builder.state).replace(/'/g, "''") + "'");
+      }
+      L.push(")");
+    }
+    const select = [];
+    if (key === "state_name") select.push("places.state_name AS state");
+    else if (key) select.push("t." + key);
+    select.push(valueExpr);
+    select.push("count(t.value) AS n");
+    L.push("SELECT " + select.join(",\n       "));
+    L.push("FROM read_parquet([");
+    abs.forEach((u, i) => {
+      L.push("  '" + u.replace(/'/g, "''") + "'" + (i < abs.length - 1 ? "," : ""));
+    });
+    L.push("]) AS t");
+    if (needPlaces) L.push("JOIN places USING (district_id)");
+
+    const where = ["t.year BETWEEN " + builder.from + " AND " + builder.to];
+    if (builder.district) {
+      where.push("t.district_id = '" + String(builder.district).replace(/'/g, "''") + "'");
+    }
+    L.push("WHERE " + where.join("\n  AND "));
+    if (key) L.push("GROUP BY " + (key === "state_name" ? "places.state_name" : "t." + key));
+    if (key === "year" || key === "month") {
+      L.push("ORDER BY " + (key === "state_name" ? "places.state_name" : "t." + key) + " ASC");
+    } else if (key) {
+      L.push("ORDER BY " + alias + " DESC");
+    }
+    if (builder.rows !== "0") L.push("LIMIT " + builder.rows + ";");
+    else L[L.length - 1] = L[L.length - 1] + ";";
+    return L.join("\n");
+  }
+
+  function builderPopulateEras() {
+    const sel = $("elBuilderEra");
+    if (!sel || sel.options.length) return;
+    sel.innerHTML = BUILDER_ERAS.map((e) =>
+      '<option value="' + e.id + '">' + esc(e.label) + "</option>").join("");
+    sel.value = builder.era;
+  }
+
+  function builderPopulateVariables() {
+    const sel = $("elBuilderVariable");
+    if (!sel) return;
+    const list = builderVarList(builderCatalog);
+    if (!list.some((v) => v.id === builder.variable) && list.length) {
+      builder.variable = list[0].id;
+    }
+    sel.innerHTML = list.map((v) =>
+      '<option value="' + esc(v.id) + '">' + esc(v.label || v.id) + "</option>").join("");
+    sel.value = builder.variable;
+  }
+
+  function builderPopulatePlaces() {
+    const st = $("elBuilderState"), di = $("elBuilderDistrict");
+    if (!st || !di || !DIE.registry) return;
+    const states = [];
+    DIE.registry.states.forEach((s) => states.push({ id: s.id, name: s.name }));
+    states.sort((a, b) => a.name.localeCompare(b.name));
+    st.innerHTML = '<option value="">All India</option>' + states.map((s) =>
+      '<option value="' + esc(s.id) + '">' + esc(s.name) + "</option>").join("");
+    st.value = builder.state;
+    const ds = [];
+    DIE.registry.districts.forEach((d) => {
+      if (!builder.state || d.sid === builder.state) ds.push({ id: d.id, name: d.name });
+    });
+    ds.sort((a, b) => a.name.localeCompare(b.name));
+    if (builder.district && !ds.some((d) => d.id === builder.district)) builder.district = "";
+    di.innerHTML = '<option value="">All districts</option>' + ds.map((d) =>
+      '<option value="' + esc(d.id) + '">' + esc(d.name) + "</option>").join("");
+    di.value = builder.district;
+    di.disabled = !ds.length;
+  }
+
+  /** Clamp the sliders to the source's coverage and keep from ≤ to. */
+  function builderApplyBounds(keepWindow) {
+    const [min, max] = builderYears();
+    const fromEl = $("elBuilderFrom"), toEl = $("elBuilderTo");
+    if (!fromEl || !toEl) return;
+    for (const el of [fromEl, toEl]) {
+      el.min = String(min);
+      el.max = String(max);
+    }
+    if (keepWindow) {
+      builder.from = Math.min(max, Math.max(min, builder.from));
+      builder.to = Math.min(max, Math.max(min, builder.to));
+    } else {
+      // sensible default window: the whole short era, the last 30 years of a
+      // century-long era, the near future of the projection era
+      if (builder.era === "observed") { builder.from = min; builder.to = max; }
+      else if (builder.era === "atlas") { builder.from = Math.max(min, max - 29); builder.to = max; }
+      else { builder.from = Math.max(min, 2026); builder.to = Math.min(max, builder.from + 24); }
+    }
+    if (builder.from > builder.to) builder.from = builder.to;
+    fromEl.value = String(builder.from);
+    toEl.value = String(builder.to);
+    builderReadout();
+  }
+
+  function builderReadout() {
+    const el = $("elBuilderYears");
+    if (el) el.textContent = builder.from + "\u2013" + builder.to;
+  }
+
+  /** Write the SQL into the editor + explain what it will read. `openEditor`
+   *  is true only for a builder action (composing a query), never on the
+   *  initial build, so a deliberately collapsed editor stays collapsed. */
+  function builderSync(openEditor) {
+    const note = $("elBuilderNote");
+    const sqlEl = $("elSql");
+    if (!sqlEl) return;
+    const files = builderFiles();
+    const era = BUILDER_ERAS.find((e) => e.id === builder.era);
+    if (!files.length) {
+      if (note) {
+        note.textContent = "No published files for this choice (" +
+          (era ? era.label : builder.era) + " \u00b7 " + builder.variable +
+          "). The builder never invents a source (R3).";
+      }
+      return;
+    }
+    const sql = builderSql();
+    sqlEl.value = sql;
+    hideError();
+    if (openEditor && !editorOpen()) setEditorOpen(true, true);
+    if (note) {
+      const nFiles = files.length;
+      const nDistricts = (DIE.registry && DIE.registry.districts.size) || 0;
+      note.innerHTML =
+        "<b>" + nFiles + " Parquet file" + (nFiles === 1 ? "" : "s") + "</b> · " +
+        era.label + " · years " + builder.from + "\u2013" + builder.to +
+        " · aggregate skips missing values (never imputed, R10) · " +
+        "district registry: " + nDistricts + " · the SQL is written into the " +
+        "editor below, <b>Build &amp; run</b> executes it.";
+    }
+  }
+
+  function builderSchedule() {
+    if (builderTimer) clearTimeout(builderTimer);
+    builderTimer = setTimeout(() => { builderTimer = null; builderSync(true); }, 160);
+  }
+
+  function builderEraUi() {
+    const proj = builder.era === "projections";
+    const sc = $("elBuilderScenarioField"), st = $("elBuilderStatField");
+    if (sc) sc.hidden = !proj;
+    if (st) st.hidden = !proj;
+  }
+
+  function builderInit(cat) {
+    builderCatalog = cat;
+    builderPopulateEras();
+    builderEraUi();
+    builderPopulateVariables();
+    builderPopulatePlaces();
+    builderApplyBounds(builderReady);
+    builderSync(false);
+    if (!builderReady) {
+      builderReady = true;
+      wireBuilder();
+    }
+  }
+
+  function wireBuilder() {
+    $("elBuilderEra").addEventListener("change", (e) => {
+      builder.era = e.target.value;
+      builderEraUi();
+      builderPopulateVariables();
+      builderApplyBounds(false);
+      builderSync(true);
+    });
+    $("elBuilderVariable").addEventListener("change", (e) => {
+      builder.variable = e.target.value;
+      builderApplyBounds(false);
+      builderSync(true);
+    });
+    $("elBuilderScenario").addEventListener("change", (e) => {
+      builder.scenario = e.target.value;
+      builderApplyBounds(true);
+      builderSync(true);
+    });
+    $("elBuilderStat").addEventListener("change", (e) => {
+      builder.stat = e.target.value;
+      builderApplyBounds(true);
+      builderSync(true);
+    });
+    $("elBuilderFrom").addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      builder.from = Math.min(v, builder.to);
+      e.target.value = String(builder.from);
+      builderReadout();
+      builderSchedule();
+    });
+    $("elBuilderTo").addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      builder.to = Math.max(v, builder.from);
+      e.target.value = String(builder.to);
+      builderReadout();
+      builderSchedule();
+    });
+    $("elBuilderState").addEventListener("change", (e) => {
+      builder.state = e.target.value;
+      builder.district = "";
+      builderPopulatePlaces();
+      builderSync(true);
+    });
+    $("elBuilderDistrict").addEventListener("change", (e) => {
+      builder.district = e.target.value;
+      builderSync(true);
+    });
+    $("elBuilderGroup").addEventListener("change", (e) => {
+      builder.group = e.target.value;
+      builderSync(true);
+    });
+    $("elBuilderFn").addEventListener("change", (e) => {
+      builder.fn = e.target.value;
+      builderSync(true);
+    });
+    $("elBuilderRows").addEventListener("change", (e) => {
+      builder.rows = e.target.value;
+      builderSync(true);
+    });
+    $("elBuildRunBtn").addEventListener("click", () => {
+      builderSync(true);
+      runQuery();
+    });
   }
 
   /* -------------------------------------------------------------- status -- */
@@ -425,6 +765,12 @@
         .then((cat) => { renderCatalog(cat); buildPresets(cat); renderStatus(); })
         .catch(() => { /* status line already reports the failure */ });
     } else {
+      // the registry can arrive after the first catalog load: fill the
+      // builder's place selects then (they are the only options it needs)
+      if (builderCatalog && DIE.registry && $("elBuilderState") &&
+          $("elBuilderState").options.length <= 1) {
+        builderPopulatePlaces();
+      }
       renderStatus();
     }
   }
