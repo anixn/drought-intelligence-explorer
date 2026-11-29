@@ -231,7 +231,12 @@
   async function runQuery() {
     if (!engineAvailable()) { showError("Engine module not loaded - the CSV path is unaffected."); return; }
     const sql = $("elSql").value.trim();
-    if (!sql) { showError("Write a query, or pick a preloaded pattern query."); return; }
+    if (!sql) {
+      // a collapsed, empty editor must unfold so the message makes sense
+      if (!editorOpen()) setEditorOpen(true, true);
+      showError("Write a query, or pick a preloaded pattern query.");
+      return;
+    }
 
     const btn = $("elRunBtn");
     btn.disabled = true;
@@ -331,6 +336,29 @@
 
   /* ---------------------------------------------------------------- init -- */
 
+  /* Collapsible query editor (Owner request 2026-11-29): the editor can be
+   * folded away so a long result table gets the panel, and the choice is
+   * remembered across visits (same pattern as the saved filters). The panel
+   * head — pattern presets and Run query — stays visible either way, so a
+   * collapsed editor never blocks a query. */
+  const EDITOR_PREF = "die.engine.editor";
+
+  function editorOpen() {
+    const body = $("elSqlBody");
+    return !body || !body.hidden;
+  }
+
+  function setEditorOpen(open, persist) {
+    const body = $("elSqlBody"), btn = $("elSqlToggle");
+    if (!body || !btn) return;
+    body.hidden = !open;
+    btn.textContent = open ? "Hide editor" : "Show editor";
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (persist) {
+      try { localStorage.setItem(EDITOR_PREF, open ? "open" : "closed"); } catch (e) {}
+    }
+  }
+
   async function init() {
     if (EngineLab.ready) { refresh(); return; }
     EngineLab.ready = true;
@@ -371,8 +399,17 @@
     $("elPreset").addEventListener("change", (e) => {
       if (e.target.value === "") return;   // placeholder: leave the editor as-is
       const p = presets[Number(e.target.value)];
-      if (p) { $("elSql").value = p.sql; hideError(); }
+      if (p) {
+        $("elSql").value = p.sql;
+        hideError();
+        // a pattern query is meant to be read and edited: unfold it
+        if (!editorOpen()) setEditorOpen(true, true);
+      }
     });
+    $("elSqlToggle").addEventListener("click", () => setEditorOpen(!editorOpen(), true));
+    try {
+      if (localStorage.getItem(EDITOR_PREF) === "closed") setEditorOpen(false, false);
+    } catch (e) { /* storage unavailable: keep the editor open */ }
     $("elRunBtn").addEventListener("click", runQuery);
     $("elSql").addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { runQuery(); e.preventDefault(); }

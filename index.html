@@ -2404,6 +2404,16 @@
                 <span class="panel-meta">read-only · Parquet + DuckDB-WASM</span>
               </div>
               <div class="panel-actions">
+                <button
+                  type="button"
+                  class="btn btn-ghost"
+                  id="elSqlToggle"
+                  aria-expanded="true"
+                  aria-controls="elSqlBody"
+                  title="Collapse the query editor to give the results more room"
+                >
+                  Hide editor
+                </button>
                 <button type="button" class="btn btn-ghost" data-doc="doc-p-sql" title="Field names, file layout and query recipes">
                   SQL guide
                 </button>
@@ -2412,21 +2422,23 @@
                 <button type="button" class="btn btn-solid" id="elRunBtn">Run query</button>
               </div>
             </div>
-            <textarea
-              id="elSql"
-              class="el-sql"
-              spellcheck="false"
-              rows="7"
-              aria-label="SQL query editor"
-              placeholder="SELECT year, month, value FROM read_parquet(['data/parquet/observed/variable=spi_03/part-0.parquet']) WHERE district_id = 'gujarat-ahmedabad' ORDER BY year, month LIMIT 50;"
-            ></textarea>
-            <p class="table-help" id="elSqlHelp">
-              Paths must be absolute URLs — build them from
-              <code>catalog.json</code> (the presets above show the pattern;
-              Documentation P, §6 has the one-liner). Results stream from Parquet
-              column chunks, and a repeated query costs <b>0 bytes</b>
-              (in-memory cache).
-            </p>
+            <div class="el-sql-body" id="elSqlBody">
+              <textarea
+                id="elSql"
+                class="el-sql"
+                spellcheck="false"
+                rows="7"
+                aria-label="SQL query editor"
+                placeholder="SELECT year, month, value FROM read_parquet(['data/parquet/observed/variable=spi_03/part-0.parquet']) WHERE district_id = 'gujarat-ahmedabad' ORDER BY year, month LIMIT 50;"
+              ></textarea>
+              <p class="table-help" id="elSqlHelp">
+                Paths must be absolute URLs — build them from
+                <code>catalog.json</code> (the presets above show the pattern;
+                Documentation P, §6 has the one-liner). Results stream from Parquet
+                column chunks, and a repeated query costs <b>0 bytes</b>
+                (in-memory cache).
+              </p>
+            </div>
             <div class="el-result-meta" id="elResultMeta" hidden>
               <span id="elResultStats"></span>
               <button type="button" class="btn btn-ghost" id="elResultCsv">Results CSV</button>
@@ -5642,7 +5654,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-11-29i";
+        var ASSET_VERSION = "2026-11-29k";
         var LIBS = {
           L: {
             local: "assets/js/vendor/leaflet.js",
