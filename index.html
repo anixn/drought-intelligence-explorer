@@ -2433,20 +2433,6 @@
                   <option value="agreement_severe">Agreement (severe)</option>
                 </select>
               </div>
-              <div class="proj-field el-builder-window">
-                <span class="proj-label">
-                  Year window
-                  <span class="proj-year-readout" id="elBuilderYears">—</span>
-                </span>
-                <label class="el-builder-slider">
-                  <span>from</span>
-                  <input type="range" id="elBuilderFrom" min="1981" max="2026" step="1" value="1981" aria-label="Start year" />
-                </label>
-                <label class="el-builder-slider">
-                  <span>to</span>
-                  <input type="range" id="elBuilderTo" min="1981" max="2026" step="1" value="2026" aria-label="End year" />
-                </label>
-              </div>
               <div class="proj-field">
                 <label class="proj-label" for="elBuilderState">State / UT</label>
                 <select id="elBuilderState" class="panel-ctl" aria-label="State or union territory"></select>
@@ -2482,6 +2468,18 @@
                   <option value="1000" selected>1,000</option>
                   <option value="0">All (no LIMIT)</option>
                 </select>
+              </div>
+              <div class="proj-field el-builder-window">
+                <span class="proj-label">
+                  Year window
+                  <span class="proj-year-readout" id="elBuilderYears"><b class="b-from">1981</b><i>–</i><b class="b-to">2026</b></span>
+                </span>
+                <div class="el-range">
+                  <div class="el-range-track" aria-hidden="true"></div>
+                  <div class="el-range-fill" id="elBuilderFill" aria-hidden="true"></div>
+                  <input type="range" id="elBuilderFrom" min="1981" max="2026" step="1" value="1981" aria-label="Start year (from)" />
+                  <input type="range" id="elBuilderTo" min="1981" max="2026" step="1" value="2026" aria-label="End year (to)" />
+                </div>
               </div>
             </div>
             <p class="table-help" id="elBuilderNote">
@@ -5757,7 +5755,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-11-29n";
+        var ASSET_VERSION = "2026-11-29p";
         var LIBS = {
           L: {
             local: "assets/js/vendor/leaflet.js",

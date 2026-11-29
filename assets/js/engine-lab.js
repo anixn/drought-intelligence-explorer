@@ -411,7 +411,25 @@
 
   function builderReadout() {
     const el = $("elBuilderYears");
-    if (el) el.textContent = builder.from + "\u2013" + builder.to;
+    if (el) {
+      el.innerHTML = '<b class="b-from">' + builder.from + "</b><i>\u2013</i><b class=\"b-to\">" +
+        builder.to + "</b>";
+    }
+    // the fill spans the selected window; account for the thumb radius so the
+    // gradient starts and ends under the handles, not at the track ends
+    const fill = $("elBuilderFill");
+    const fromEl = $("elBuilderFrom"), toEl = $("elBuilderTo");
+    if (fill && fromEl && toEl) {
+      const min = Number(fromEl.min), max = Number(toEl.max);
+      const span = Math.max(1, max - min);
+      const THUMB = 16;                       // px, matches the CSS thumb size
+      const pct = (v) => Math.min(100, Math.max(0, ((v - min) / span) * 100));
+      const a = pct(builder.from), b = pct(builder.to);
+      const leftPx = THUMB / 2 - (a / 100) * THUMB;
+      const widthPx = -(((b - a) / 100) * THUMB);
+      fill.style.left = "calc(" + a + "% + " + leftPx + "px)";
+      fill.style.width = "calc(" + Math.max(0, b - a) + "% + " + widthPx + "px)";
+    }
   }
 
   /** Write the SQL into the editor + explain what it will read. `openEditor`
@@ -437,13 +455,11 @@
     if (openEditor && !editorOpen()) setEditorOpen(true, true);
     if (note) {
       const nFiles = files.length;
-      const nDistricts = (DIE.registry && DIE.registry.districts.size) || 0;
       note.innerHTML =
         "<b>" + nFiles + " Parquet file" + (nFiles === 1 ? "" : "s") + "</b> · " +
-        era.label + " · years " + builder.from + "\u2013" + builder.to +
-        " · aggregate skips missing values (never imputed, R10) · " +
-        "district registry: " + nDistricts + " · the SQL is written into the " +
-        "editor below, <b>Build &amp; run</b> executes it.";
+        era.label + " · " + builder.from + "\u2013" + builder.to +
+        " · n counts valid values only (R10) · the SQL is written below; " +
+        "<b>Build &amp; run</b> executes it.";
     }
   }
 
