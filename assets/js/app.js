@@ -2185,7 +2185,7 @@
         }, (id) => {
           const s = stats.find((x) => x.id === id);
           return DIE.Charts.statRampWarm(s && Number.isFinite(s.meanDuration) ? s.meanDuration : NaN, durLo, Math.max(durHi, durLo + 0.01));
-        });
+        }, DIE.MapView.regionFocus());
       }
 
       // severity map + stats
@@ -2208,7 +2208,7 @@
         }, (id) => {
           const s = stats.find((x) => x.id === id);
           return DIE.Charts.statRampWarm(s && Number.isFinite(s.cumulativeSeverity) ? s.cumulativeSeverity : NaN, sevLo, Math.max(sevHi, sevLo + 0.01));
-        });
+        }, DIE.MapView.regionFocus());
       }
 
       function fmtN(rows, key, dec) {
@@ -2514,7 +2514,8 @@
         DIE.MapView.evtDetailMap = DIE.MapView.createChoropleth('evtDetailMap', {});
       }
       const dm = DIE.MapView.evtDetailMap;
-      dm.applyData(ds, DIE.state.dateIdx, 'classes', districtId);
+      dm.applyData(ds, DIE.state.dateIdx, 'classes', districtId,
+        undefined, undefined, { districtId });
       const d = DIE.registry.districts.get(districtId);
       if (d) dm.map.setView([d.lat, d.lon], 6);
       $('evtDetailFoot').textContent = 'Event window shaded on the district series; dotted line = truncation level (' +
@@ -2879,7 +2880,7 @@
           ? blue.map((x, i) => Math.round(x + (white[i] - x) * (t * 2)))
           : white.map((x, i) => Math.round(x + (red[i] - x) * ((t - 0.5) * 2)));
         return 'rgb(' + c.join(',') + ')';
-      });
+      }, DIE.MapView.regionFocus());
       $('propMapMeta').textContent = p.labelA + ' → ' + p.labelB + ' · ' + DIE.Filters.regionLabel() +
         ' · ' + periodLabel();
       $('propMapFoot').innerHTML = 'Optimal lag per district (only districts with |r| ≥ 0.40 and ≥ 60 matched months are coloured). ' +

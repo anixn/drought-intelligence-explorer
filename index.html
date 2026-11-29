@@ -2849,6 +2849,65 @@
               <p class="table-help" id="sumMapNote">loading…</p>
             </section>
 
+            <section class="panel panel-span-all" id="sumTrajPanel" aria-label="Drought trajectory to 2100">
+              <div class="panel-head">
+                <div class="panel-titles">
+                  <h2 class="panel-title">Trajectory to 2100</h2>
+                  <span class="panel-meta" id="sumTrajMeta">—</span>
+                </div>
+              </div>
+              <div
+                class="sum-traj-chart"
+                id="sumTrajChart"
+                role="img"
+                aria-label="Annual area-weighted mean of the ensemble-median index, 2015 to 2100, for both scenarios, with the 1981 to 2014 Era-B reference line"
+              ></div>
+              <div class="sum-timeline">
+                <div class="sum-timeline-head">
+                  <label class="proj-label" for="sumTimeline">Timeline year</label>
+                  <output
+                    class="mono"
+                    id="sumTimelineLabel"
+                    for="sumTimeline"
+                    aria-live="polite"
+                    >—</output
+                  >
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    id="sumPlayBtn"
+                    aria-pressed="false"
+                    title="Animate the timeline from 2015 to 2100"
+                  >
+                    Play
+                  </button>
+                </div>
+                <input
+                  type="range"
+                  id="sumTimeline"
+                  min="2015"
+                  max="2100"
+                  step="1"
+                  value="2090"
+                  aria-label="Timeline year from 2015 to 2100"
+                />
+                <div
+                  class="sum-strip"
+                  id="sumTrajStrip"
+                  role="group"
+                  aria-label="Decade mean of the area-weighted ensemble-median index"
+                ></div>
+                <p class="sum-strip-key">
+                  Decade mean index · <span class="ss-sw" style="background:#7A3E14"></span>
+                  drier than the models' reference climatology ·
+                  <span class="ss-sw" style="background:#2F5F9E"></span> wetter
+                </p>
+              </div>
+              <p class="table-help" id="sumTrajNote">
+                Building the trajectory…
+              </p>
+            </section>
+
             <section class="panel" id="sumStatePanel" aria-label="Per-state summary">
               <div class="panel-head">
                 <div class="panel-titles">
@@ -5583,7 +5642,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-11-26c";
+        var ASSET_VERSION = "2026-11-29f";
         var LIBS = {
           L: {
             local: "assets/js/vendor/leaflet.js",

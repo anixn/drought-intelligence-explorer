@@ -19,6 +19,16 @@
   const $ = (id) => document.getElementById(id);
 
   const NO_DATA_COLOR = "#E8E1D2";
+
+  /** Chrome colour for the focused state boundary. D22: chrome derives from
+   *  the active surface's --accent, never a hardcoded hex. */
+  function accentColor() {
+    try {
+      const v = getComputedStyle(document.body).getPropertyValue("--accent");
+      if (v && v.trim()) return v.trim();
+    } catch (e) {}
+    return "#6B2B1F";
+  }
   // const BASEMAPS = {
   //   light: {
   //     url: "https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png",
@@ -238,12 +248,19 @@
       }),
       onEachFeature: (feature, layer) => {
         const id = feature.properties.id;
-        layer.on("mouseover", () =>
-          layer.setStyle({ weight: 1.4, color: "#211C15" }),
-        );
-        layer.on("mouseout", () =>
-          layer.setStyle({ weight: 0.6, color: "#FBF7EE" }),
-        );
+        // Hover must not undo the focus/selection style: remember the last
+        // style applyData() painted and restore exactly that on mouse-out.
+        layer.on("mouseover", () => {
+          const base = layer.__dieStyle || { weight: 0.6, color: "#FBF7EE" };
+          layer.setStyle({
+            weight: Math.max(1.2, (base.weight || 0.6) + 0.8),
+            color: "#211C15",
+          });
+        });
+        layer.on("mouseout", () => {
+          if (layer.__dieStyle) layer.setStyle(layer.__dieStyle);
+          else layer.setStyle({ weight: 0.6, color: "#FBF7EE" });
+        });
         // Owner UX directive (2026-11-20): clicking a district zooms it to
         // fill the map's own container (opt-out with zoomOnDistrictClick).
         // Applies to EVERY choropleth — one code path, consistent feel.
@@ -377,7 +394,19 @@
       selectedId,
       valueFn,
       colorFn,
+      focus,
     ) {
+      /* Focus mode (Owner request 2026-11-29): when a state or district is
+       * selected, only that region carries drought colour; every other
+       * district stays as a boundary outline. focus is explicit so maps with
+       * their own geography (projections, atlas, summary) are unaffected. */
+      const focusState = focus && focus.stateId ? focus.stateId : null;
+      const focusDistrict = focus && focus.districtId ? focus.districtId : null;
+      const focusOn = !!(focusState || focusDistrict);
+      const focusReg = focusDistrict && DIE.registry
+        ? DIE.registry.districts.get(focusDistrict) : null;
+      const focusSid = focusState || (focusReg && focusReg.sid) || null;
+      const accent = accentColor();
       districtsLayer.eachLayer((layer) => {
         const id = layer.feature.properties.id;
         const v = valueFn ? valueFn(id) : valueAt(dataset, id, dateIdx);
@@ -390,13 +419,39 @@
                   .color
             : NO_DATA_COLOR;
         const isSelected = selectedId && id === selectedId;
-        layer.setStyle({
-          fillColor: color,
-          fillOpacity: Number.isFinite(v) ? 0.92 : 0.75,
-          color: isSelected ? "#211C15" : "#FBF7EE",
-          weight: isSelected ? 2.4 : 0.6,
-        });
+        const reg = DIE.registry && DIE.registry.districts.get(id);
+        const inFocus = !focusOn || (focusDistrict
+          ? id === focusDistrict
+          : !!reg && reg.sid === focusState);
+        const style = inFocus
+          ? {
+              fillColor: color,
+              fillOpacity: Number.isFinite(v) ? 0.92 : 0.75,
+              color: isSelected ? "#211C15" : "#FBF7EE",
+              weight: isSelected ? 2.4 : 0.6,
+            }
+          : {
+              fillColor: color,
+              fillOpacity: 0,
+              color: "#D8CFBC",
+              weight: 0.45,
+            };
+        layer.__dieStyle = style;
+        layer.setStyle(style);
         if (isSelected) layer.bringToFront();
+      });
+      // Emphasise the focused state's boundary with the surface accent; when
+      // a district is focused, its parent state is emphasised instead.
+      statesLayer.eachLayer((layer) => {
+        const sid = layer.feature.properties.sid;
+        const on = focusOn && sid === focusSid;
+        layer.setStyle({
+          color: on ? accent : "#968A74",
+          weight: on ? 2.2 : 1.1,
+          opacity: on ? 1 : focusOn ? 0.55 : 0.9,
+          fill: false,
+        });
+        if (on) layer.bringToFront();
       });
     }
 
@@ -471,6 +526,16 @@
 
   /* --------------------------------------------------- tooltip / popup --- */
   let context = null; // {dataset, dateIdx} set by app before each refresh
+
+  /** The global study focus every region-scoped choropleth should honour.
+   *  Maps with their own geography pass no focus (all districts stay filled). */
+  function regionFocus() {
+    return {
+      stateId: DIE.state.stateId || null,
+      districtId: DIE.state.districtId || null,
+    };
+  }
+
   function setTooltipContext(ctx) {
     context = ctx;
   }
@@ -590,11 +655,30 @@
         DIE.state.dateIdx,
         DIE.state.colourMode,
         DIE.state.districtId,
+        undefined,
+        undefined,
+        regionFocus(),
       );
     // One basemap choice drives every map in the dashboard.
     setBasemapAll(DIE.state.basemap);
     main.setLayersVisible(DIE.state.map);
     main.setLabels(DIE.state.map.labels);
+
+    const focusNote = $("legendNote");
+    if (focusNote) {
+      const dId = DIE.state.districtId, sId = DIE.state.stateId;
+      if (dId) {
+        const d = DIE.registry && DIE.registry.districts.get(dId);
+        focusNote.textContent = "Focused on " +
+          (d ? d.name + ", " + d.state : "one district") +
+          ": the rest of India is outlined only.";
+      } else if (sId) {
+        focusNote.textContent = "Focused on " + DIE.Filters.regionLabel() +
+          ": districts outside it are outlined only.";
+      } else {
+        focusNote.textContent = "—";
+      }
+    }
 
     const legendEl = $("legend");
     if (ds && legendEl) {
@@ -737,6 +821,7 @@
     districtCompleteness,
     classChip,
     setBasemapAll,
+    regionFocus,
     /* live choropleth instances (testing + keyboard focus helpers) */
     choropleths: () => Array.from(choropleths),
     get main() {

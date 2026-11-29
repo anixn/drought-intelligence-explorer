@@ -48,6 +48,8 @@
     variable: "spi_03",
     window: "late",          // the headline question is "to 2100"
     metric: "agreement",     // X2: agreement-first — the median never leads
+    timelineYear: 2090,      // trajectory scrubber position
+    playing: false,
   };
 
   const WINDOWS = {
@@ -70,9 +72,25 @@
 
   let catalog = null;
   let baselineEvents = null;   // parsed baseline JSON (cached)
+  let baselinePromise = null;  // in-flight fetch (parallel renders share it)
   let mapApi = null;           // primary choropleth (lazy)
   let rowsCache = null;        // current computed per-district rows
   let seq = 0;                 // stale-render guard
+
+  /* ---- trajectory-to-2100 (Owner request 2026-11-29) -------------------- */
+  /* Brown = drier than the models' reference climatology, blue = wetter —
+   * the same polarity as this page's change legend (blue = fewer drought
+   * months, brown = more). Data colours, never re-themed (R2/R9/D10). */
+  const TRAJ_Z_COLORS = ["#7A3E14", "#C9955C", "#E9EDF2", "#9DB8D4", "#2F5F9E"];
+  const TRAJ_SCENARIO_COLORS = { ssp245: "#7A3E14", ssp585: "#A57344" };
+  const TRAJ_DECADES = [
+    [2015, 2020], [2021, 2030], [2031, 2040], [2041, 2050],
+    [2051, 2060], [2061, 2070], [2071, 2080], [2081, 2090], [2091, 2100],
+  ];
+  const trajCache = new Map();   // variable|scenario -> {years, values, ns}
+  let trajSeq = 0;               // stale-render guard
+  let trajLast = null;           // last aligned chart payload
+  let playTimer = null;
 
   /* ---- shared palette (mirrors projections.js so both Era-C surfaces
    * read identically) ---------------------------------------------------- */
@@ -195,12 +213,14 @@
         state.scenario = radio.value;
         track("scenario", radio.value);
         renderAll();
+        renderTrajectory().catch(() => {});
       });
     }
     $("sumVariable").addEventListener("change", (e) => {
       state.variable = e.target.value;
       track("variable", state.variable);
       renderAll();
+      renderTrajectory().catch(() => {});
     });
     $("sumWindow").addEventListener("change", (e) => {
       state.window = e.target.value;
@@ -211,6 +231,22 @@
       state.metric = e.target.value;
       track("metric", state.metric);
       renderAll();
+    });
+    $("sumTimeline").addEventListener("input", (e) => {
+      stopPlay(true);
+      state.timelineYear = Math.min(2100, Math.max(2015, +e.target.value));
+      syncTimelineUI();
+    });
+    $("sumPlayBtn").addEventListener("click", () => {
+      if (state.playing) stopPlay();
+      else startPlay();
+    });
+    $("sumTrajStrip").addEventListener("click", (e) => {
+      const btn = e.target.closest && e.target.closest("button[data-year]");
+      if (!btn) return;
+      stopPlay(true);
+      state.timelineYear = Math.min(2100, Math.max(2015, +btn.dataset.year));
+      syncTimelineUI();
     });
     $("sumCsvBtn").addEventListener("click", exportCsv);
   }
@@ -275,9 +311,393 @@
 
   async function ensureBaseline() {
     if (baselineEvents) return baselineEvents;
-    baselineEvents = await fetchJSON("data/events/baseline_1981_2014.json");
-    return baselineEvents;
+    if (!baselinePromise) {
+      baselinePromise = fetchJSON("data/events/baseline_1981_2014.json")
+        .then((j) => (baselineEvents = j))
+        .finally(() => { baselinePromise = null; });
+    }
+    return baselinePromise;
   }
+
+  /* ---- trajectory to 2100 ------------------------------------------------
+   * WHAT IS PLOTTED, AND WHY NOT THE DROUGHT-MONTH SHARE
+   * The published `median` partition is a median of standardised model series;
+   * that median concentrates, so its drought-month share collapses toward zero
+   * (this surface's own national note reports 17.2 % → 0.2 %). A share curve
+   * would therefore read as "drought disappears" and look broken. The honest,
+   * varying trajectory is the INDEX itself: the area-weighted national mean of
+   * the ensemble-median standardised series in each year. Negative values mean
+   * drier than the models' own reference climatology; the drought threshold is
+   * −1.0 z. The share collapse is stated in the note, not drawn as a flat line.
+   *
+   * One SQL aggregate per scenario over the published partitions: per
+   * district-year mean value. The national series is area-weighted in JS with
+   * the shared LAEA registry areas, so the chart obeys the same area rule as
+   * every other headline number. Only ~724 × 86 rows per scenario are
+   * materialised (never the 1.5 M monthly rows). */
+  async function trajectorySeries(scenario) {
+    const key = state.variable + "|" + scenario;
+    if (trajCache.has(key)) return trajCache.get(key);
+    const cat = await DIE.Engine.ensureCatalog();
+    const v = (cat.variables || []).find((x) => x.id === state.variable);
+    const files = v && v.files && v.files.projections &&
+      v.files.projections[scenario] && v.files.projections[scenario].median;
+    if (!files || !files.length) {
+      throw new Error("no median partitions for " + scenario + "/" + state.variable);
+    }
+    await DIE.Engine.ensureEngine();
+    const urls = files.map(DIE.Engine.absPath);
+    // Warm the browser cache in parallel first: DuckDB's httpfs is
+    // single-threaded, so 86 cold range requests would otherwise serialize
+    // into ~30 s (measured). With the cache warm the query is a few seconds.
+    if (DIE.Engine.warmUrls) await DIE.Engine.warmUrls(urls, 8);
+    const sql =
+      "SELECT district_id::VARCHAR AS district_id, year, " +
+      "AVG(value)::DOUBLE AS value, COUNT(value)::BIGINT AS valid_months " +
+      "FROM read_parquet([" +
+      urls.map((u) => "'" + u.replace(/'/g, "''") + "'").join(", ") +
+      "]) GROUP BY district_id, year ORDER BY year, district_id";
+    const table = await DIE.Engine.query(sql);
+    const ids = table.getChild("district_id").toArray();
+    const ys = table.getChild("year").toArray();
+    const vs = table.getChild("value").toArray();
+    const vm = table.getChild("valid_months").toArray();
+    const byYear = new Map();
+    for (let k = 0; k < table.numRows; k++) {
+      const reg = DIE.registry && DIE.registry.districts.get(ids[k]);
+      if (!reg || !Number.isFinite(reg.area)) continue;
+      const val = Number(vs[k]);
+      if (!Number.isFinite(val) || !Number(vm[k])) continue;
+      const y = Number(ys[k]);
+      let cell = byYear.get(y);
+      if (!cell) byYear.set(y, (cell = { num: 0, area: 0, n: 0 }));
+      cell.num += reg.area * val;
+      cell.area += reg.area;
+      cell.n += 1;
+    }
+    const years = [], values = [], ns = [];
+    Array.from(byYear.keys()).sort((a, b) => a - b).forEach((y) => {
+      const cell = byYear.get(y);
+      years.push(y);
+      values.push(cell.area ? cell.num / cell.area : null);
+      ns.push(cell.n);
+    });
+    const out = { years, values, ns };
+    trajCache.set(key, out);
+    return out;
+  }
+
+  /* Model spread at one year: the area-weighted national mean of the p25 and
+   * p75 partitions. Two files per call, cached, and only fetched while the
+   * scrubber is idle (never once per frame during Play). */
+  const spreadCache = new Map();
+  async function spreadAt(scenario, year) {
+    const key = state.variable + "|" + scenario + "|" + year;
+    if (spreadCache.has(key)) return spreadCache.get(key);
+    const cat = await DIE.Engine.ensureCatalog();
+    const v = (cat.variables || []).find((x) => x.id === state.variable);
+    const files = (v && v.files && v.files.projections &&
+      v.files.projections[scenario]) || {};
+    const pick = (stat) => (files[stat] || []).find(
+      (f) => f.indexOf("year=" + year + "/") !== -1);
+    const f25 = pick("p25"), f75 = pick("p75");
+    if (!f25 || !f75) {
+      spreadCache.set(key, null);
+      return null;
+    }
+    const urls = [f25, f75].map(DIE.Engine.absPath);
+    if (DIE.Engine.warmUrls) await DIE.Engine.warmUrls(urls, 2);
+    const one = async (u) => {
+      const t = await DIE.Engine.query(
+        "SELECT district_id::VARCHAR AS district_id, AVG(value)::DOUBLE AS value " +
+        "FROM read_parquet(['" + u.replace(/'/g, "''") + "']) GROUP BY district_id");
+      const ids = t.getChild("district_id").toArray();
+      const vals = t.getChild("value").toArray();
+      const map = new Map();
+      for (let k = 0; k < t.numRows; k++) {
+        const v = Number(vals[k]);
+        if (Number.isFinite(v)) map.set(ids[k], v);
+      }
+      return map;
+    };
+    const [loMap, hiMap] = await Promise.all([one(urls[0]), one(urls[1])]);
+    let loNum = 0, hiNum = 0, area = 0;
+    loMap.forEach((lo, id) => {
+      const hi = hiMap.get(id);
+      const reg = DIE.registry && DIE.registry.districts.get(id);
+      if (hi === undefined || !reg || !Number.isFinite(reg.area)) return;
+      loNum += reg.area * lo;
+      hiNum += reg.area * hi;
+      area += reg.area;
+    });
+    const out = area ? { lo: loNum / area, hi: hiNum / area } : null;
+    spreadCache.set(key, out);
+    return out;
+  }
+
+  /* Era-B reference: the area-weighted national mean of the same index over
+   * 1981–2014, from the committed national pre-aggregate (one file, one
+   * query). A separate era, so it is drawn as a labelled reference line and
+   * never joined to the Era-C series. */
+  const baseIndexCache = new Map();
+  async function baselineIndex() {
+    if (baseIndexCache.has(state.variable)) return baseIndexCache.get(state.variable);
+    const cat = await DIE.Engine.ensureCatalog();
+    if (!cat.national) return null;
+    const u = DIE.Engine.absPath(cat.national);
+    const vid = String(state.variable).replace(/'/g, "''");
+    const table = await DIE.Engine.query(
+      "SELECT AVG(value)::DOUBLE AS v, COUNT(value)::BIGINT AS n " +
+      "FROM read_parquet(['" + u.replace(/'/g, "''") + "']) " +
+      "WHERE variable = '" + vid + "' AND year BETWEEN 1981 AND 2014");
+    const v = Number(table.getChild("v").get(0));
+    const n = Number(table.getChild("n").get(0));
+    const out = Number.isFinite(v) && n ? { value: v, n } : null;
+    baseIndexCache.set(state.variable, out);
+    return out;
+  }
+
+  function alignToYears(years, series) {
+    const map = new Map(series.years.map((y, i) => [y, series.values[i]]));
+    return years.map((y) => (map.has(y) ? map.get(y) : null));
+  }
+
+  function alignNs(years, series) {
+    const map = new Map(series.years.map((y, i) => [y, series.ns[i]]));
+    return years.map((y) => (map.has(y) ? map.get(y) : 0));
+  }
+
+  function rollingMean(values, win) {
+    const half = Math.floor(win / 2);
+    return values.map((v, i) => {
+      let sum = 0, n = 0;
+      for (let j = Math.max(0, i - half); j <= Math.min(values.length - 1, i + half); j++) {
+        if (Number.isFinite(values[j])) { sum += values[j]; n++; }
+      }
+      return n ? sum / n : null;
+    });
+  }
+
+  /* Diverging colours for the index strip (see TRAJ_Z_COLORS). */
+  function trajColor(v) {
+    if (!Number.isFinite(v)) return "#E8E1D2";
+    if (v < -0.4) return TRAJ_Z_COLORS[0];
+    if (v < -0.1) return TRAJ_Z_COLORS[1];
+    if (v < 0.1) return TRAJ_Z_COLORS[2];
+    if (v < 0.4) return TRAJ_Z_COLORS[3];
+    return TRAJ_Z_COLORS[4];
+  }
+
+  function decadeMean(years, values, from, to) {
+    let sum = 0, n = 0;
+    for (let i = 0; i < years.length; i++) {
+      if (years[i] >= from && years[i] <= to && Number.isFinite(values[i])) {
+        sum += values[i]; n++;
+      }
+    }
+    return n ? sum / n : null;
+  }
+
+  function renderStrip(years, values) {
+    const box = $("sumTrajStrip");
+    if (!box) return;
+    box.innerHTML = TRAJ_DECADES.map(([from, to]) => {
+      const v = decadeMean(years, values, from, to);
+      const color = trajColor(v);
+      const ink = (DIE.inkOn && DIE.inkOn(color)) || "#211C15";
+      const pressed = state.timelineYear >= from && state.timelineYear <= to;
+      const label = from === 2015 ? "2015–20"
+        : from + "–" + (to % 100 === 0 ? to : String(to).slice(2));
+      const val = Number.isFinite(v) ? (v > 0 ? "+" : "") + v.toFixed(2) : "—";
+      return '<button type="button" data-year="' + to + '" aria-pressed="' +
+        (pressed ? "true" : "false") + '" title="' + label +
+        " · mean index " + (Number.isFinite(v) ? val + " z" : "no data") +
+        '" style="background:' + color + ";color:" + ink + '">' +
+        '<span class="ss-yr">' + label + '</span><span class="ss-v">' +
+        val + "</span></button>";
+    }).join("");
+  }
+
+  function fmtZ(v) {
+    if (!Number.isFinite(v)) return "—";
+    return (v > 0 ? "+" : "") + v.toFixed(2) + " z";
+  }
+
+  function timelineReadout(a, b, spread) {
+    const el = $("sumTimelineLabel");
+    if (!el) return;
+    const y = state.timelineYear;
+    const iA = a.years.indexOf(y), iB = b.years.indexOf(y);
+    const va = iA >= 0 ? a.values[iA] : null;
+    const vb = iB >= 0 ? b.values[iB] : null;
+    const sel = state.scenario === "ssp585" ? vb : va;
+    const spreadTxt = spread && Number.isFinite(sel)
+      ? " · " + (state.scenario === "ssp585" ? "SSP5-8.5" : "SSP2-4.5") +
+        " spread (p25 " + fmtZ(spread.lo) + " · p75 " + fmtZ(spread.hi) + ")"
+      : "";
+    el.textContent = y + " · median index: SSP2-4.5 " + fmtZ(va) +
+      " · SSP5-8.5 " + fmtZ(vb) + spreadTxt;
+  }
+
+  let spreadSeq = 0;
+
+  function syncTimelineUI(opts) {
+    const withSpread = !(opts && opts.spread === false) && !state.playing;
+    const slider = $("sumTimeline");
+    if (slider && +slider.value !== state.timelineYear) {
+      slider.value = String(state.timelineYear);
+    }
+    const strip = $("sumTrajStrip");
+    if (strip) {
+      strip.querySelectorAll("button[data-year]").forEach((btn) => {
+        const to = +btn.dataset.year;
+        const dec = TRAJ_DECADES.find((d) => d[1] === to);
+        const on = !!dec && state.timelineYear >= dec[0] && state.timelineYear <= dec[1];
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    if (!trajLast) return;
+    timelineReadout(trajLast.a, trajLast.b, withSpread ? trajLast.spread : null);
+    if (DIE.Charts && DIE.Charts.trajectoryChart) {
+      DIE.Charts.trajectoryChart($("sumTrajChart"), {
+        ...trajLast.chart,
+        selectedYear: state.timelineYear,
+      });
+    }
+    if (!withSpread) return;
+    const mySeq = ++spreadSeq;
+    const year = state.timelineYear, scenario = state.scenario;
+    spreadAt(scenario, year).then((sp) => {
+      if (mySeq !== spreadSeq || year !== state.timelineYear ||
+        scenario !== state.scenario || state.playing || !trajLast) return;
+      trajLast.spread = sp;
+      timelineReadout(trajLast.a, trajLast.b, sp);
+    }).catch(() => {});
+  }
+
+  async function renderTrajectory() {
+    const mySeq = ++trajSeq;
+    const meta = $("sumTrajMeta"), note = $("sumTrajNote");
+    const chartEl = $("sumTrajChart");
+    if (!catalog || !eraC() || !eraC().available || !DIE.Engine || !DIE.registry) return;
+    const ind = DIE.indicatorById && DIE.indicatorById.get(state.variable);
+    if (meta) {
+      meta.textContent = "Era C · " + (ind ? ind.label : state.variable) +
+        " · area-weighted national mean index per year";
+    }
+    if (note) note.textContent = "querying the full 2015–2100 record for both scenarios…";
+    try {
+      const [a0, b0, base] = await Promise.all([
+        trajectorySeries("ssp245"),
+        trajectorySeries("ssp585"),
+        baselineIndex().catch(() => null),
+      ]);
+      if (mySeq !== trajSeq) return;
+      const years = a0.years.slice();
+      const a = { years, values: a0.values.slice(), ns: a0.ns.slice() };
+      const b = {
+        years,
+        values: alignToYears(years, b0),
+        ns: alignNs(years, b0),
+      };
+      const chart = {
+        years,
+        baseline: base ? base.value : null,
+        baselineText: base
+          ? "Era-B 1981–2014 mean " + fmtZ(base.value)
+          : null,
+        selectedScenario: state.scenario,
+        selectedYear: state.timelineYear,
+        yTitle: "mean z (ensemble median)",
+        series: [
+          {
+            key: "ssp245", label: "SSP2-4.5",
+            color: TRAJ_SCENARIO_COLORS.ssp245,
+            values: a.values, mean: rollingMean(a.values, 11),
+          },
+          {
+            key: "ssp585", label: "SSP5-8.5",
+            color: TRAJ_SCENARIO_COLORS.ssp585,
+            values: b.values, mean: rollingMean(b.values, 11),
+          },
+        ],
+      };
+      trajLast = { a, b, chart, spread: null };
+      renderStrip(years, state.scenario === "ssp585" ? b.values : a.values);
+      syncTimelineUI();
+      const nsAll = a.ns.concat(b.ns).filter((n) => Number.isFinite(n) && n > 0);
+      const nMin = nsAll.length ? Math.min(...nsAll) : 0;
+      const nMax = nsAll.length ? Math.max(...nsAll) : 0;
+      if (note) {
+        note.innerHTML =
+          "<b>Era C simulations, never forecasts.</b> Each point is the " +
+          "area-weighted national mean of the ensemble-median standardised " +
+          "index in that year (negative = drier than the models' own " +
+          "reference climatology; the drought threshold is −1.0 z). Thin " +
+          "dotted lines are annual values; solid/dashed lines are 11-year " +
+          "moving means. The dashed reference is the <b>Era-B Gridded " +
+          "Multi-Source Product 1981–2014</b> mean — a separate era, never " +
+          "spliced. n = " + nMin + "–" + nMax + " districts with data per year. " +
+          "<b>Why not the drought-month share:</b> the median of standardised " +
+          "model series concentrates, so its share of months ≤ −1.0 z falls " +
+          "from the 17.2 % Era-B baseline to 0.2 % in 2081–2100 (the national " +
+          "figure above) — a real property of the committed median product, " +
+          "and the reason the map leads with model agreement (X2).";
+      }
+    } catch (err) {
+      console.warn("[summary] trajectory failed:", err);
+      if (note) {
+        note.textContent = "Trajectory unavailable: " +
+          String(err && err.message || err) +
+          " — the map and tables above are unaffected.";
+      }
+      if (chartEl) {
+        chartEl.innerHTML = '<p class="table-help" style="padding:14px">' +
+          "The trajectory chart could not be built from the published " +
+          "partitions. The map and tables above are unaffected.</p>";
+      }
+    }
+  }
+
+  function stopPlay(silent) {
+    if (playTimer) {
+      clearInterval(playTimer);
+      playTimer = null;
+    }
+    state.playing = false;
+    const btn = $("sumPlayBtn");
+    if (btn) {
+      btn.textContent = "Play";
+      btn.setAttribute("aria-pressed", "false");
+    }
+    // fetch the model spread for wherever playback stopped
+    if (!silent && trajLast) syncTimelineUI();
+  }
+
+  function startPlay() {
+    stopPlay(true);
+    if (state.timelineYear >= 2100) state.timelineYear = 2015;
+    state.playing = true;
+    const btn = $("sumPlayBtn");
+    if (btn) {
+      btn.textContent = "Pause";
+      btn.setAttribute("aria-pressed", "true");
+    }
+    playTimer = setInterval(() => {
+      // leaving the workspace must not leave a timer redrawing a hidden chart
+      const view = $("viewSummary");
+      if (!view || view.hidden) { stopPlay(true); return; }
+      state.timelineYear += 1;
+      if (state.timelineYear >= 2100) {
+        state.timelineYear = 2100;
+        syncTimelineUI();
+        stopPlay();
+        return;
+      }
+      syncTimelineUI();
+    }, 550);
+  }
+
 
   async function renderAll() {
     const mySeq = ++seq;
@@ -637,6 +1057,9 @@
     renderVariableOptions();
     await loadSeamNote();
     await renderAll();
+    // The trajectory reads the full 2015–2100 record; never block the tab (or
+    // a permalink restore) on it — the panel shows its own loading state.
+    renderTrajectory().catch(() => {});
   }
 
   /* init() re-renders on tab entry; whenReady() is the first-init promise the
@@ -655,6 +1078,14 @@
   function invalidate() {
     // container re-layout (tab switch / resize): Leaflet re-query is near-free
     if (mapApi) mapApi.invalidateSize();
+    // Plotly draws nothing into a hidden container, so repaint the trajectory
+    // from its cached payload on tab entry (same pattern as Projections).
+    if (trajLast && DIE.Charts && DIE.Charts.trajectoryChart) {
+      DIE.Charts.trajectoryChart($("sumTrajChart"), {
+        ...trajLast.chart,
+        selectedYear: state.timelineYear,
+      });
+    }
   }
 
   /* ---- permalink state (M10.4) ------------------------------------------ */
@@ -662,6 +1093,7 @@
     return {
       sScenario: state.scenario, sVariable: state.variable,
       sWindow: state.window, sMetric: state.metric,
+      sYear: String(state.timelineYear),
     };
   }
 
@@ -671,10 +1103,14 @@
     const va = p.get ? p.get("sVariable") : p.sVariable;
     const wi = p.get ? p.get("sWindow") : p.sWindow;
     const me = p.get ? p.get("sMetric") : p.sMetric;
+    const yr = p.get ? p.get("sYear") : p.sYear;
     if (sc === "ssp245" || sc === "ssp585") state.scenario = sc;
     if (wi && WINDOWS[wi]) state.window = wi;
     if (me && ["agreement", "frequency", "duration", "severity"].indexOf(me) !== -1) {
       state.metric = me;
+    }
+    if (yr !== undefined && yr !== null && /^\d{4}$/.test(String(yr))) {
+      state.timelineYear = Math.min(2100, Math.max(2015, +yr));
     }
     const vSel = $("sumVariable");
     if (va && vSel && [...vSel.options].some((o) => o.value === va)) {
@@ -687,7 +1123,10 @@
     const wSel = $("sumWindow"), mSel = $("sumMetric");
     if (wSel) wSel.value = state.window;
     if (mSel) mSel.value = state.metric;
+    const tSl = $("sumTimeline");
+    if (tSl) tSl.value = String(state.timelineYear);
     await renderAll();
+    renderTrajectory().catch(() => {});
   }
 
   DIE.Summary = { init, whenReady, invalidate, permalinkState, applyPermalink };

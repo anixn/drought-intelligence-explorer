@@ -741,6 +741,85 @@
     }), config('correlation-heatmap'));
   }
 
+  /* ------------------------------------- future drought trajectory ----- *
+   * The Drought-to-2100 timeline: annual area-weighted share of India in
+   * drought for both scenarios, with a 10-year mean and the Era-B baseline.
+   * Years are plain integers (no date axis) so the slider's year is exact. */
+  function trajectoryChart(el, data) {
+    if (unavailable(el)) return;
+    clearState(el);
+    const tok = accentTokens();
+    const traces = [];
+    (data.series || []).forEach((s) => {
+      const selected = s.key === data.selectedScenario;
+      if (Array.isArray(s.values)) {
+        traces.push({
+          type: 'scatter', mode: 'lines', name: s.label + ' annual',
+          x: data.years, y: s.values,
+          line: { color: s.color, width: 1, dash: 'dot' },
+          opacity: selected ? 0.5 : 0.28,
+          showlegend: false,
+          hovertemplate: '<b>%{x}</b><br>' + s.label +
+            ' annual: %{y:+.2f} z<extra></extra>'
+        });
+      }
+      traces.push({
+        type: 'scatter', mode: 'lines', name: s.label + ' (11-yr mean)',
+        x: data.years, y: s.mean,
+        line: {
+          color: s.color, width: selected ? 2.6 : 1.6,
+          dash: selected ? 'solid' : 'dash'
+        },
+        hovertemplate: '<b>%{x}</b><br>' + s.label +
+          ' 11-yr mean: %{y:+.2f} z<extra></extra>'
+      });
+    });
+    const shapes = [];
+    const annotations = [];
+    if (Number.isFinite(data.baseline)) {
+      shapes.push({
+        type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y',
+        y0: data.baseline, y1: data.baseline,
+        line: { color: tok.line, width: 1, dash: 'dash' }
+      });
+      annotations.push({
+        xref: 'paper', x: 0, y: data.baseline, xanchor: 'left',
+        yanchor: 'bottom', showarrow: false,
+        text: data.baselineText || ('Era-B 1981–2014 mean: ' + data.baseline.toFixed(2) + ' z'),
+        font: { size: 9.5, color: tok.ink }
+      });
+    }
+    if (Number.isFinite(data.selectedYear)) {
+      shapes.push({
+        type: 'line', xref: 'x', x0: data.selectedYear, x1: data.selectedYear,
+        yref: 'paper', y0: 0, y1: 1,
+        line: { color: tok.ink, width: 1, dash: 'dot' }
+      });
+    }
+    const xr = data.xRange || [2015, 2100];
+    Plotly.react(el, traces, baseLayout({
+      margin: { l: 54, r: 16, t: 12, b: 30 },
+      showlegend: true,
+      legend: { orientation: 'h', y: 1.14, font: { size: 10 } },
+      hovermode: 'x unified',
+      xaxis: {
+        type: 'linear', range: [xr[0], xr[1]], dtick: 10,
+        gridcolor: '#EFE8D8', linecolor: '#CFC2A8',
+        tickfont: { size: 9.5 }, zeroline: false
+      },
+      yaxis: {
+        gridcolor: '#E1D7C3', linecolor: '#CFC2A8', rangemode: 'tozero',
+        zeroline: true, zerolinecolor: '#CFC2A8',
+        tickfont: { size: 9.5 },
+        title: {
+          text: data.yTitle || 'mean z (ensemble median)',
+          font: { size: 10, color: '#6E6250' }
+        }
+      },
+      shapes, annotations
+    }), config('summary-trajectory'));
+  }
+
   /* ------------------------------------------------ touch pinch-to-zoom -- *
    * Plotly's cartesian build here has no two-finger pinch of its own (its
    * touch path reuses the single-pointer drag handler), so on touch devices
@@ -859,6 +938,7 @@
     scatterCompare, areaTimeline, DIST_BINS, dryThresholds,
     rankingBars, statRamp, statRampWarm, statLegendHtml, trendChart, eventTimeline,
     eventDistribution, eventDetailSeries, sensitivityChart,
-    lagCorrelationChart, dualSeriesChart, correlationHeatmap, applyAccent
+    lagCorrelationChart, dualSeriesChart, correlationHeatmap, applyAccent,
+    trajectoryChart
   };
 })();

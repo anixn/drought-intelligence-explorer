@@ -7838,3 +7838,103 @@ td .sparse-tag,
 
 
 
+
+/* ===========================================================================
+   Drought-to-2100 trajectory timeline (Owner request 2026-11-29)
+   A line chart of the annual area-weighted drought-month share, a year
+   scrubber and a decade strip. Data colours stay data; chrome uses tokens.
+   =========================================================================== */
+.sum-traj-chart {
+  height: 280px;
+  padding: 4px 6px 0;
+}
+.sum-timeline {
+  padding: 4px 14px 12px;
+  border-top: 1px dashed var(--border);
+}
+.sum-timeline-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sum-timeline-head .proj-label {
+  margin: 0;
+}
+.sum-timeline-head output {
+  flex: 1 1 auto;
+  font-size: var(--t-11);
+  color: var(--ink-soft);
+}
+.sum-timeline-head .btn {
+  margin-left: auto;
+}
+#sumTimeline {
+  width: 100%;
+  margin: 8px 0;
+  accent-color: var(--accent);
+}
+.sum-strip {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.sum-strip button {
+  flex: 1 1 0;
+  min-width: 64px;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink-strong);
+  font-family: var(--mono);
+  font-size: var(--t-10);
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.sum-strip button:hover {
+  border-color: var(--accent-line);
+}
+.sum-strip button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.sum-strip button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.sum-strip .ss-yr {
+  display: block;
+  font-weight: 700;
+  letter-spacing: var(--track-tight);
+}
+.sum-strip .ss-v {
+  display: block;
+  font-size: var(--t-10);
+}
+.sum-strip-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 6px 0 0;
+  font-size: var(--t-10);
+  color: var(--ink-soft);
+}
+.sum-strip-key .ss-sw {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+@media (max-width: 760px) {
+  .sum-traj-chart {
+    height: 230px;
+  }
+  .sum-strip button {
+    flex: 0 0 auto;
+    min-width: 74px;
+  }
+}

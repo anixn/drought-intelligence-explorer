@@ -625,6 +625,7 @@
     atlasYear, crossval, seamUncertainty, observedAt,
     bytes, lastMs,
     absPath,                       // repo-relative data path -> absolute URL
+    warmUrls,                      // parallel browser-cache warm (see ensemble)
     version: DUCKDB_VERSION,
     catalog: () => state.catalog,
     isReady: () => !!state.conn,
