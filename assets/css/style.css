@@ -4598,14 +4598,51 @@ body[data-tab="projections"] {
  * #engine surface (task M1.7, docs/v2/04 section 4.1). Reuses panel/comp-table
  * styling; only the lab-specific pieces live here: status list, SQL editor,
  * result meta and error. Dark-theme-safe via existing tokens + --ws accent. */
+/* ===========================================================================
+   Panel grid — four layout rules (Owner request 2026-11-29: "no unexplained
+   empty space beside panels"; register D25)
+   ---------------------------------------------------------------------------
+   R1  COLUMN RULE — two columns at most, one below 760 px. `auto-fit
+       minmax(340px, 1fr)` was the root cause of the reported empty space: at a
+       1600 px window it produced three columns and at 1920 px four, so a row
+       holding two panels left whole empty columns beside them and every chart
+       was squeezed to ~390 px.
+   R2  WIDTH RULE — a panel is FULL WIDTH by default. Maps, charts, tables and
+       long prose need the whole row: at half width they grow taller and leave
+       a hole beside them (measured before this rule: 282 px projections,
+       1303 px summary, 377 px atlas, 1515 px cross-validation).
+   R3  PAIR RULE — a compact card may opt into one column with
+       data-span="half", but only as one of a declared pair of similar cards
+       (status + controls, class shares + reading guide). Never pair a map, a
+       chart or a table with anything; those two panels always carry the flag
+       together and are kept within one control height of each other.
+   R4  CHECK — assets/js/layout-audit.js (DIE.panelAudit(), open the page with
+       ?audit=1) measures every panel grid and reports any row gap above
+       100 px, any one-panel row that leaves a column empty, and any grid
+       resolving to more than two columns.
+   =========================================================================== */
 .panel-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   /* Content-driven heights: stretching short panels to match a tall neighbour
    * left 90–210 px of dead space at the bottom (UX review, 2026-11-23). */
   align-items: start;
   gap: 14px;
   margin-bottom: 14px;
+}
+.panel-grid > .panel {
+  grid-column: 1 / -1;                       /* R2: full width by default */
+}
+.panel-grid > .panel[data-span="half"] {
+  grid-column: auto;                         /* R3: declared pairs only */
+}
+@media (max-width: 760px) {
+  .panel-grid {
+    grid-template-columns: minmax(0, 1fr);   /* R1: one column on phones */
+  }
+  .panel-grid > .panel[data-span="half"] {
+    grid-column: 1 / -1;
+  }
 }
 .el-status {
   margin: 0;
@@ -4694,9 +4731,6 @@ body[data-tab="projections"] {
   overflow-wrap: anywhere;
 }
 @media (max-width: 760px) {
-  .panel-grid {
-    grid-template-columns: 1fr;
-  }
   .el-status dt {
     flex-basis: 96px;
   }
@@ -7456,7 +7490,18 @@ a:hover {
  * The 19 px Literata word mark is wider than the width the flex row leaves
  * once the four status chips are laid out, so between 1101 and 1420 px the
  * title used to lap over the help links. Short labels buy the room back; the
- * accessible names and tooltips are unchanged. */
+ * accessible names and tooltips are unchanged. The same labels overflowed by
+ * 15-21 px between 621 and 790 px (measured 2026-11-29 while auditing the
+ * panel layout), so short labels are used there too; below 620 px the links
+ * are icon-only. */
+@media (max-width: 800px) {
+  .topnav .tu-full {
+    display: none;
+  }
+  .topnav .tu-short {
+    display: inline;
+  }
+}
 @media (min-width: 1101px) and (max-width: 1420px) {
   .topnav .tu-full {
     display: none;

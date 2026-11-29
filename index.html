@@ -2466,7 +2466,7 @@
           <div class="proj-banner" id="projBanner" role="note"></div>
 
           <div class="panel-grid">
-            <section class="panel" id="projStatusPanel" aria-label="Projection store status">
+            <section class="panel" id="projStatusPanel" data-span="half" aria-label="Projection store status">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Store status</h2>
@@ -2494,7 +2494,7 @@
               </p>
             </section>
 
-            <section class="panel" id="projControlPanel" aria-label="Selection controls">
+            <section class="panel" id="projControlPanel" data-span="half" aria-label="Selection controls">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Selection</h2>
@@ -3077,7 +3077,7 @@
               <p class="table-help" id="atlasMapNote">loading…</p>
             </section>
 
-            <section class="panel" id="atlasSharePanel" aria-label="Class shares">
+            <section class="panel" id="atlasSharePanel" data-span="half" aria-label="Class shares">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Drought-class shares</h2>
@@ -3094,7 +3094,7 @@
               <p class="table-help" id="atlasShareNote"></p>
             </section>
 
-            <section class="panel" id="atlasCaveatPanel" aria-label="Reading guide">
+            <section class="panel" id="atlasCaveatPanel" data-span="half" aria-label="Reading guide">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">How to read this surface</h2>
@@ -5642,7 +5642,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-11-29f";
+        var ASSET_VERSION = "2026-11-29i";
         var LIBS = {
           L: {
             local: "assets/js/vendor/leaflet.js",
@@ -5680,6 +5680,7 @@ LIMIT 15;</pre>
           "crossval",
           "district-profile",
           "permalink",
+          "layout-audit",
         ];
         var inflight = {};
 
