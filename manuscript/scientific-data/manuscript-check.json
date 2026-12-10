@@ -86,8 +86,8 @@
       "check": "bibliography_count",
       "pass": true,
       "detail": {
-        "entries": 34,
-        "declared": 34
+        "entries": 33,
+        "declared": 33
       }
     },
     {
@@ -110,7 +110,6 @@
           "Srivastava2009",
           "Chuphal2024",
           "ChuphalData2024",
-          "DeshmukhV1Data2026",
           "Funk2015",
           "MunozSabater2021",
           "Didan2015",
@@ -146,7 +145,6 @@
           "Srivastava2009",
           "Chuphal2024",
           "ChuphalData2024",
-          "DeshmukhV1Data2026",
           "Funk2015",
           "MunozSabater2021",
           "Didan2015",
@@ -298,7 +296,7 @@
         "font": "Roboto",
         "minimum_font_pt": {
           "plotted": 10,
-          "schematic": 8.5
+          "schematic": 10.13
         },
         "width_in": 7.2
       }
@@ -312,7 +310,7 @@
       "check": "compiled_pdf",
       "pass": true,
       "detail": {
-        "bytes": 1312813
+        "bytes": 1400690
       }
     },
     {

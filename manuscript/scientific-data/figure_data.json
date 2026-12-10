@@ -3,37 +3,51 @@
     "fig01_architecture": {
       "data": {
         "caption": "Record architecture: three labelled eras behind one district-month contract",
-        "effective_label_pt": 8.83,
+        "effective_label_pt": 12.0,
         "renderer": "Pele 1.13.0 (Mermaid) in headless Chromium",
-        "source": "figures/source/fig01_architecture.mmd"
+        "source": "figures/source/fig01_architecture.mmd",
+        "style": {
+          "connectors": "step (orthogonal elbows)",
+          "corner_radius_px": 10.0,
+          "edges_checked": 7,
+          "nodes": "rounded rectangles",
+          "nodes_checked": 6
+        }
       },
       "pdf": {
-        "bytes": 22509,
+        "bytes": 107056,
         "path": "figures/fig01_architecture.pdf",
-        "sha256": "aa73c19a2219ce942a4deef292a50ee34cfcda9510549fd1f1079422ffbc232b"
+        "sha256": "e5bfc6d56f5886320be9c2da8b179bb6483ba2d39a3f0df04e339e2ba7a2df15"
       },
       "png": {
-        "bytes": 143199,
+        "bytes": 176440,
         "path": "figures/fig01_architecture.png",
-        "sha256": "17abb8aadfe6e5abf7770ec952dfee39e85cb542234247a6a0666678e9b38bf6"
+        "sha256": "5afd8cfe1af364f9564ee023d98b9862fdadef0eb5acb506195fc47abe0b4287"
       }
     },
     "fig02_projection_pipeline": {
       "data": {
         "caption": "Era-C processing, evaluation and release chain",
-        "effective_label_pt": 9.1,
+        "effective_label_pt": 10.13,
         "renderer": "Pele 1.13.0 (Mermaid) in headless Chromium",
-        "source": "figures/source/fig02_projection_pipeline.mmd"
+        "source": "figures/source/fig02_projection_pipeline.mmd",
+        "style": {
+          "connectors": "step (orthogonal elbows)",
+          "corner_radius_px": 10.0,
+          "edges_checked": 7,
+          "nodes": "rounded rectangles",
+          "nodes_checked": 8
+        }
       },
       "pdf": {
-        "bytes": 25057,
+        "bytes": 27291,
         "path": "figures/fig02_projection_pipeline.pdf",
-        "sha256": "e3f9fca54421a80bd3ec258e4a6a78f04d4b6fc1d0271bc08b2ac9b19ea1d78a"
+        "sha256": "6e1ec3096e73de6a5e0426821e3fa783343c178bb09ad3b73ae2d67fad4c0fc0"
       },
       "png": {
-        "bytes": 145031,
+        "bytes": 158747,
         "path": "figures/fig02_projection_pipeline.png",
-        "sha256": "211c078805c8cf5105d9a841c7279ffae468159644dcb73577dbf2076a1966f1"
+        "sha256": "56b6cccc8b3ef0f2abc62d7e82e7f16bff969cfb8cfdbf8dc79ca2d0432f05e8"
       }
     },
     "fig03_coverage": {
@@ -122,9 +136,9 @@
         ]
       },
       "pdf": {
-        "bytes": 16623,
+        "bytes": 16964,
         "path": "figures/fig03_coverage.pdf",
-        "sha256": "f8806236f67c565cd055da2ac5933d172c328b9461c201fa0318f2ecf175a541"
+        "sha256": "260e8a6f4680c4315df0079229a9396183ca3b1a9d1a8980360766d154d34c42"
       },
       "png": {
         "bytes": 125931,
@@ -238,9 +252,9 @@
         ]
       },
       "pdf": {
-        "bytes": 26750,
+        "bytes": 27258,
         "path": "figures/fig04_imd_benchmark.pdf",
-        "sha256": "7dddbd78870719112063a0ea41b3da5f97270db848107816aaba5c52c367400f"
+        "sha256": "172c118a6056f997b92fbb58d3c10b55a70630f24778f12ee2a1474a44045e44"
       },
       "png": {
         "bytes": 262490,
@@ -272,9 +286,9 @@
         ]
       },
       "pdf": {
-        "bytes": 337341,
+        "bytes": 337684,
         "path": "figures/fig05_atlas_overlap.pdf",
-        "sha256": "06f09615cb6da4a4e815331678c365303a5d3507c60d229d8215547234ed60b5"
+        "sha256": "1617049e6ae56e17f672bb3d55ad153398c860370db03f8998a0b2627445fd90"
       },
       "png": {
         "bytes": 508397,
@@ -376,9 +390,9 @@
         ]
       },
       "pdf": {
-        "bytes": 21411,
+        "bytes": 21753,
         "path": "figures/fig06_gcm_validation.pdf",
-        "sha256": "d355cd695ff6318d773b28bd7871b17c2eb1d99ba76f663ddc345c5ca3ed6e46"
+        "sha256": "32815f9800858a3abc216ef18020ea644083f6a25cc8e7ad3e0ea7c69d0885f6"
       },
       "png": {
         "bytes": 251060,
@@ -538,9 +552,9 @@
         "title": "Reconstruction and projection products"
       },
       "pdf": {
-        "bytes": 312003,
+        "bytes": 312347,
         "path": "figures/fig10_atlas_projections.pdf",
-        "sha256": "c7b873d807a2e480ec8778b54bf5a91fed799a24389bb243eda1de3f60b528a0"
+        "sha256": "fb7d06ff9037d1ee0713691722db29400c30d0b8f479725dec9c3f3fa4bfaa76"
       },
       "png": {
         "bytes": 1948865,
@@ -627,9 +641,9 @@
         "title": "District access and reproducible query"
       },
       "pdf": {
-        "bytes": 320659,
+        "bytes": 321333,
         "path": "figures/fig11_access_reuse.pdf",
-        "sha256": "1c91a7860a4782e08953e7edbe7c9d53d74fc2073552eec6863915007fcc012b"
+        "sha256": "1d6e9b9141feb663a3e0ff91dd2ae30bd0e1ca730098f30f82c7a5652fce46a4"
       },
       "png": {
         "bytes": 1721513,
@@ -702,19 +716,19 @@
       "sha256": "87cfd040a5578f4f2564249612885d51f47b3d848ed05cc4edf25aef895877f5"
     },
     {
-      "bytes": 27744,
+      "bytes": 27826,
       "path": "assets/js/ducklab.js",
-      "sha256": "bf59310eaaf6def91307792acefcb16d80f2b795ec36dbb73f330ea299073d8a"
+      "sha256": "51efc7e08b3b7f7aa0988776fb657eb9aefbc871b5e8d6fbd8485a4be24eb486"
     },
     {
-      "bytes": 1107,
+      "bytes": 1485,
       "path": "manuscript/scientific-data/figures/source/fig01_architecture.mmd",
-      "sha256": "b4f8834bf867b874fde7021432118ec347b5a5b2a13de74943af25bdf29ad26e"
+      "sha256": "3d83787ccda790a29057ee5d39f3102abcefb5d45f5bd0ddb1876b86162e22c5"
     },
     {
-      "bytes": 1100,
+      "bytes": 1326,
       "path": "manuscript/scientific-data/figures/source/fig02_projection_pipeline.mmd",
-      "sha256": "cedb106c4f8cfb071bbb71662dba2f4887c8ddae344148ce137ff8a79ddc6750"
+      "sha256": "45d8a8e31156c5a4e58c74c352c48aa0c7e3d4b24a7208ca7c0bd8490c712994"
     },
     {
       "bytes": 1414407,
@@ -749,9 +763,15 @@
   ],
   "minimum_font_pt": {
     "plotted": 10,
-    "schematic": 8.5
+    "schematic": 10.13
   },
-  "schema": "die-publication-figures/2.1",
+  "schema": "die-publication-figures/2.2",
+  "schematic_style": {
+    "audited": true,
+    "connectors": "step (orthogonal elbows)",
+    "corner_radius_px": 10,
+    "nodes": "rounded rectangles"
+  },
   "seed": 20261103,
   "synthetic_data": false,
   "width_in": 7.2

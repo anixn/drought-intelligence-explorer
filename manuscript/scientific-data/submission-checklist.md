@@ -17,13 +17,13 @@
 - [x] Required Scientific Data headings are present and ordered.
 - [x] Data Overview is one paragraph with two figures.
 - [x] No Results, Discussion, Conclusions, worked-example or Reuse Potential headings.
-- [x] 11 figures and 10 tables; all figures are separate PDF and 300-dpi PNG files. Figure 7 is the "About the Explorer" dashboard; Figures 8-11 are annotated live-site screenshots of the core workspaces and access tools, with direct links and supported analyses in Table 7.
-- [x] Roboto Regular/Bold used in every figure; 10 pt minimum enforced by the builder.
-- [x] 34 embedded numerical references, all cited, ordered by first appearance.
+- [x] 8 figures and 10 tables; all figures are separate PDF and 300-dpi PNG files. Figure 7 shows the Atlas and projection products; Figure 8 is the annotated live-site capture of a district profile and an Engine Lab query, with direct links and supported analyses in Table 7.
+- [x] Roboto Regular/Bold used in every figure; plotted text has a 10 pt floor enforced by the builder, and the two Mermaid/Pele schematics are style-audited (orthogonal step connectors, one 10 px corner radius) with their effective label size recorded (12.0 pt and 10.1 pt).
+- [x] 33 embedded numerical references, all cited, ordered by first appearance.
 - [x] No internal `\ref`/`\label` links and no external `.bib`/`.bbl` dependency.
 - [x] Manuscript compiles with no undefined citations, no overfull horizontal boxes and no oversized floats.
-- [x] Publication figure checksums: 25 inputs and 22 figure files pass.
-- [x] Manuscript structure checker: 32/32 pass.
+- [x] Publication figure checksums: 21 inputs and 16 figure files pass.
+- [x] Manuscript structure checker: 35/35 pass.
 - [x] Pipeline self-test: 82 assertions pass.
 - [x] Shipped-data regression: 735 values pass.
 - [x] Reality checks: pass after correcting the artifact's version metadata to 2.0.0.
@@ -46,7 +46,7 @@
 
 ## Notes for the editor/reviewer
 
-- The earlier v1.0.0 resource is cited and the new v2.0.0 contribution is identified explicitly.
+- The version 1.0.0 archive (DOI 10.5281/zenodo.24113364) remains available; this descriptor describes version 2.0.0 only and does not restate the earlier release.
 - Raw IMD and CMIP6 inputs are not redistributed; derived DIE products carry CC BY 4.0 and source terms remain separate.
 - The IMD benchmark uses its computed 1981–2025 comparison window; the manuscript does not relabel it as the 1981–2014 cross-era window.
 - Projections are simulations, agreement is a model count, and eras are never silently spliced.

@@ -12,11 +12,11 @@ manuscripts and one shared figure/verification area:
 
 ## Scientific Data submission
 
-`scientific-data/` is the journal submission package: a 25-page Data Descriptor,
-eleven final-size Roboto figures (vector PDF plus 300-dpi PNG), ten tables and
-four annotated live-site dashboard figures introduced by an "About the Explorer"
-overview. It has its own builder, structure
-checker, checksums, fonts and submission checklist. See
+`scientific-data/` is the journal submission package: a 21-page Data Descriptor,
+eight final-size Roboto figures (two audited Mermaid/Pele method-flow schematics
+plus six plotted figures, two of which are annotated live-site captures), and
+ten tables. It has its own builder, structure checker, checksums, fonts and
+submission checklist. See
 [`scientific-data/README.md`](scientific-data/README.md).
 
 ```bash

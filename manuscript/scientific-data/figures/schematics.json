@@ -1,51 +1,66 @@
 {
   "figures": {
     "fig01_architecture": {
-      "aspect": 2.619,
+      "aspect": 1.0301,
       "caption": "Record architecture: three labelled eras behind one district-month contract",
-      "effective_label_pt": 8.83,
-      "include_width_in": 7.17,
+      "effective_label_pt": 12.0,
+      "include_width_in": 6.771,
       "natural_px": [
-        935.0,
-        357.0
+        650.0,
+        631.0
       ],
       "pdf": {
-        "bytes": 22509,
+        "bytes": 107056,
         "path": "figures/fig01_architecture.pdf",
-        "sha256": "aa73c19a2219ce942a4deef292a50ee34cfcda9510549fd1f1079422ffbc232b"
+        "sha256": "e5bfc6d56f5886320be9c2da8b179bb6483ba2d39a3f0df04e339e2ba7a2df15"
       },
       "png": {
-        "bytes": 143199,
+        "bytes": 176440,
         "path": "figures/fig01_architecture.png",
-        "sha256": "17abb8aadfe6e5abf7770ec952dfee39e85cb542234247a6a0666678e9b38bf6"
+        "sha256": "5afd8cfe1af364f9564ee023d98b9862fdadef0eb5acb506195fc47abe0b4287"
       },
       "renderer": "Pele 1.13.0 (Mermaid) in headless Chromium",
-      "source": "figures/source/fig01_architecture.mmd"
+      "source": "figures/source/fig01_architecture.mmd",
+      "style": {
+        "connectors": "step (orthogonal elbows)",
+        "corner_radius_px": 10.0,
+        "edges_checked": 7,
+        "nodes": "rounded rectangles",
+        "nodes_checked": 6
+      }
     },
     "fig02_projection_pipeline": {
-      "aspect": 2.5363,
+      "aspect": 2.3971,
       "caption": "Era-C processing, evaluation and release chain",
-      "effective_label_pt": 9.1,
+      "effective_label_pt": 10.13,
       "include_width_in": 7.17,
       "natural_px": [
-        908.0,
-        358.0
+        815.0,
+        340.0
       ],
       "pdf": {
-        "bytes": 25057,
+        "bytes": 27291,
         "path": "figures/fig02_projection_pipeline.pdf",
-        "sha256": "e3f9fca54421a80bd3ec258e4a6a78f04d4b6fc1d0271bc08b2ac9b19ea1d78a"
+        "sha256": "6e1ec3096e73de6a5e0426821e3fa783343c178bb09ad3b73ae2d67fad4c0fc0"
       },
       "png": {
-        "bytes": 145031,
+        "bytes": 158747,
         "path": "figures/fig02_projection_pipeline.png",
-        "sha256": "211c078805c8cf5105d9a841c7279ffae468159644dcb73577dbf2076a1966f1"
+        "sha256": "56b6cccc8b3ef0f2abc62d7e82e7f16bff969cfb8cfdbf8dc79ca2d0432f05e8"
       },
       "renderer": "Pele 1.13.0 (Mermaid) in headless Chromium",
-      "source": "figures/source/fig02_projection_pipeline.mmd"
+      "source": "figures/source/fig02_projection_pipeline.mmd",
+      "style": {
+        "connectors": "step (orthogonal elbows)",
+        "corner_radius_px": 10.0,
+        "edges_checked": 7,
+        "nodes": "rounded rectangles",
+        "nodes_checked": 8
+      }
     }
   },
-  "generated": "2026-11-26T03:24:25Z",
+  "generated": "2026-12-10T03:12:08Z",
+  "minimum_effective_label_pt": 10.13,
   "published_width_in": 7.17,
   "renderer": {
     "font": "Roboto",
@@ -55,5 +70,11 @@
     "url": "https://pele.run",
     "version": "1.13.0"
   },
-  "schema": "die-publication-schematics/1.0"
+  "schema": "die-publication-schematics/1.0",
+  "style": {
+    "audited": true,
+    "connectors": "step (orthogonal elbows)",
+    "corner_radius_px": 10,
+    "nodes": "rounded rectangles"
+  }
 }

@@ -6,6 +6,12 @@ All figures are designed at 7.2 inches width with Roboto text no smaller than
 processing is performed: the script reads released metadata, validation
 products, cross-validation Parquet and boundary GeoJSON.
 
+Figures 1 and 2 are method-flow schematics. Their only producer is
+``render_schematics.py`` (Mermaid source, Pele renderer, audited step
+connectors and rounded nodes); this script merges that manifest and never
+draws them. The recorded schematic floor is the smallest effective label size
+actually rendered, not a constant.
+
 Run from the repository root:
     python manuscript/scientific-data/make_figures.py
     python manuscript/scientific-data/make_figures.py --check
@@ -249,78 +255,6 @@ class Geometry:
         ax.plot([x + 500, x + 500], [y - 20, y + 20], color=INK, lw=0.8)
         ax.text(x + 250, y + 30, "500 km", ha="center", va="bottom", fontsize=10, color=INK)
         return pc
-
-
-def fig01_architecture(meta: dict[str, Any], catalog: dict[str, Any]) -> tuple[Any, dict[str, Any]]:
-    fig, ax = plt.subplots(figsize=(WIDTH, 4.9))
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
-    ax.text(0.02, 0.97, "Three labelled eras, one district-month contract", fontsize=13, fontweight="bold", va="top")
-    ax.text(0.02, 0.915, "Record windows are facts; reference and comparison windows remain explicit.",
-            fontsize=10, color=MUTED, va="top")
-    box(ax, 0.02, 0.56, 0.30, 0.25, "Era A · Atlas",
-        "Atlas v2 · 0.05°\nSPEI-1/4/12 · 1901–2025\n724-district reconstruction", ERA_A)
-    box(ax, 0.35, 0.56, 0.30, 0.25, "Era B · Gridded product",
-        "CHIRPS · ERA5-Land · MODIS\n10 indices · 1981–2026\nSources kept separate", ERA_B)
-    box(ax, 0.68, 0.56, 0.30, 0.25, "Era C · Projections",
-        "CMIP6 · QDM · Hargreaves\n8 indices · 2 SSPs\n2015–2100 · 8 models", ERA_C)
-    for x in (0.17, 0.50, 0.83):
-        arrow(ax, x, 0.55, x, 0.45)
-    box(ax, 0.16, 0.27, 0.68, 0.17, "Common published schema",
-        "Core: district_id · year · month · value\nEra/scenario/statistic = partition keys + metadata\nMissing rows absent · sample size retained", INK)
-    arrow(ax, 0.36, 0.26, 0.27, 0.18); arrow(ax, 0.64, 0.26, 0.73, 0.18)
-    box(ax, 0.05, 0.035, 0.42, 0.14, "Versioned Parquet + catalog",
-        "Zenodo · HTTP Range\nExact paths · SHA-256", BLUE)
-    box(ax, 0.53, 0.035, 0.42, 0.14, "Browser analytical engine",
-        "DuckDB-WASM · SQL\nMaps · exports · no backend", PURPLE)
-    a_start, a_end = meta["era_a"]["window"]
-    c_years = catalog["eras"]["projections"]["years"]
-    return fig, {"A": [a_start, a_end], "B": [meta["period"]["start"], meta["period"]["end"]],
-                 "C": [min(c_years), max(c_years)], "districts": 724}
-
-
-def count_catalog_paths(node: Any, prefix: str) -> int:
-    if isinstance(node, str):
-        return int(node.startswith(prefix))
-    if isinstance(node, dict):
-        return sum(count_catalog_paths(v, prefix) for v in node.values())
-    if isinstance(node, list):
-        return sum(count_catalog_paths(v, prefix) for v in node)
-    return 0
-
-
-def fig02_projection(models: dict[str, Any], subset: dict[str, Any], catalog: dict[str, Any]) -> tuple[Any, dict[str, Any]]:
-    fig, ax = plt.subplots(figsize=(WIDTH, 5.6))
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
-    ax.text(0.02, 0.97, "Era-C processing, validation and ensemble construction", fontsize=13, fontweight="bold", va="top")
-    ax.text(0.02, 0.915, "One coherent recompute over the full projection record; no partial-record concatenation.",
-            fontsize=10, color=MUTED, va="top")
-    listed = len(models["models"]); processed = sum(1 for m in models["models"] if m.get("era_c_ensemble", True))
-    n_subset = len(subset["subset"]); n_parts = count_catalog_paths(catalog["variables"], "data/parquet/projections/")
-    n_ind = sum(1 for v in catalog["variables"] if "projections" in v.get("eras", []))
-    xs = (0.03, 0.35, 0.67)
-    box(ax, xs[0], 0.66, 0.30, 0.17, "1 · Inventory",
-        f"{listed} listed · {processed} processed\nDaily pr/tasmax/tasmin", BLUE)
-    box(ax, xs[1], 0.66, 0.30, 0.17, "2 · Regrid",
-        "Conservative precipitation\nBilinear temperature · 0.25°", BLUE)
-    box(ax, xs[2], 0.66, 0.30, 0.17, "3 · QDM",
-        "Cell × calendar month\nIMD 1981–2020\nFull SSP fit", ERA_C)
-    arrow(ax, 0.335, 0.745, 0.345, 0.745); arrow(ax, 0.655, 0.745, 0.665, 0.745)
-    arrow(ax, 0.82, 0.65, 0.82, 0.56)
-    box(ax, xs[2], 0.39, 0.30, 0.17, "4 · Indices",
-        "Hargreaves PET\nSPI/SPEI 1/3/6/12", ERA_C)
-    box(ax, xs[1], 0.39, 0.30, 0.17, "5 · Districts",
-        "LAEA overlap weights\n724-district fabric", ERA_C)
-    box(ax, xs[0], 0.39, 0.30, 0.17, "6 · Validation + subset",
-        f"1981–2014 gate\n8-metric rank to {n_subset} models", INK)
-    arrow(ax, 0.665, 0.475, 0.655, 0.475); arrow(ax, 0.345, 0.475, 0.335, 0.475)
-    arrow(ax, 0.18, 0.38, 0.18, 0.29)
-    box(ax, 0.03, 0.08, 0.44, 0.22, "7 · Ensemble products",
-        "Median · p25 · p75 · agreement\nDirection + exact denominator", PURPLE)
-    box(ax, 0.53, 0.08, 0.44, 0.22, "8 · Published partitions",
-        f"2 SSPs × {n_ind} indicators\n{n_parts:,} files\nCatalog + archive checksums", GREEN)
-    arrow(ax, 0.47, 0.19, 0.525, 0.19)
-    return fig, {"listed": listed, "processed": processed, "subset": n_subset, "partitions": n_parts,
-                 "indicators": n_ind, "reference": [1981, 2020], "comparison": [1981, 2014]}
 
 
 def fig03_coverage(meta: dict[str, Any], catalog: dict[str, Any]) -> tuple[Any, dict[str, Any]]:
@@ -729,11 +663,13 @@ def build() -> dict[str, Any]:
     from render_schematics import render_all
     if render_all(check=False) != 0:
         raise SystemExit("schematic rendering failed")
-    for stem, rec in json.loads((OUT / "schematics.json").read_text(encoding="utf-8"))["figures"].items():
+    schematic_manifest = json.loads((OUT / "schematics.json").read_text(encoding="utf-8"))
+    for stem, rec in schematic_manifest["figures"].items():
         figures[stem] = {"data": {"renderer": rec["renderer"], "caption": rec["caption"],
                                   "effective_label_pt": rec["effective_label_pt"],
-                                  "source": rec["source"]},
+                                  "source": rec["source"], "style": rec.get("style")},
                          "pdf": rec["pdf"], "png": rec["png"]}
+    schematic_floor = schematic_manifest.get("minimum_effective_label_pt") or 8.5
 
     inputs = ["data/metadata.json", "data/parquet/catalog.json", "data/data-source.json", "data/status.json",
               "data/imd_validation.json", "gcm-pipeline/config/models.yaml", "gcm-pipeline/validation/validation_report.json",
@@ -744,8 +680,10 @@ def build() -> dict[str, Any]:
     captures = sorted({rec["capture"] for fig in figures.values()
                        for rec in fig["data"].get("captures", [])})
     inputs += captures
-    payload = {"schema": "die-publication-figures/2.1", "generated": GENERATED, "seed": SEED,
-               "synthetic_data": False, "font": "Roboto", "minimum_font_pt": {"plotted": 10, "schematic": 8.5},
+    payload = {"schema": "die-publication-figures/2.2", "generated": GENERATED, "seed": SEED,
+               "synthetic_data": False, "font": "Roboto",
+               "minimum_font_pt": {"plotted": 10, "schematic": schematic_floor},
+               "schematic_style": schematic_manifest.get("style"),
                "width_in": WIDTH,
                "figures": figures, "inputs": [source_record(rel) for rel in inputs]}
     (HERE / "figure_data.json").write_text(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False)+"\n", encoding="utf-8", newline="\n")

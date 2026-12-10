@@ -2,10 +2,17 @@
 """Render the method-flow schematics from Mermaid sources with Pele.
 
 The plotted figures in this package are built by ``make_figures.py`` with
-matplotlib. The three method-flow schematics are authored as Mermaid text so
+matplotlib. The two method-flow schematics are authored as Mermaid text so
 that node sizes follow their labels (no clipped boxes) and are rendered here
 with Pele (https://pele.run), a MIT-licensed Mermaid renderer, in headless
 Chromium.
+
+Every source must declare ``curve: step`` so that connectors run as
+orthogonal elbows, and every node is a rounded rectangle drawn with one
+shared corner radius. Both properties are audited from the rendered SVG
+before a PDF is written: an edge that contains a diagonal segment or a free
+curve fails the run, as does a node with a corner radius below
+``MIN_CORNER_PX``. The audit result is recorded in ``schematics.json``.
 
 Outputs, per source in ``figures/source/*.mmd``:
 
@@ -30,6 +37,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -42,8 +50,11 @@ FONTS = HERE / "fonts"
 PELE_VERSION = "1.13.0"
 CDN = f"https://cdn.jsdelivr.net/npm/pele@{PELE_VERSION}/dist/pele.js"
 PUBLISHED_WIDTH_IN = 7.17  # A4 text width of the manuscript, 0.55 in side margins
-TARGET_MIN_PT = 8.5       # floor for schematic labels at the published width
+TARGET_MIN_PT = 10.0      # every schematic label must print at 10 pt or more
 FONT_SIZE_PX = 16
+CORNER_RADIUS_PX = 10     # one radius for every node in every schematic
+MIN_CORNER_PX = 6
+CORNER_TOL_PX = 18        # rounded elbow radius allowed inside a step connector
 SCALE = 3                 # 3 x 16 px/96 dpi -> 288 dpi raster
 
 # source stem -> (caption label used in the manifest, expected era accents)
@@ -69,13 +80,89 @@ def font_face(name: str, weight: int, path: Path) -> str:
     )
 
 
+_CMD = re.compile(r"([MLHVCSQTAZmlhvcsqtaz])([^MLHVCSQTAZmlhvcsqtaz]*)")
+_NUM = re.compile(r"-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
+_EPS = 0.05
+
+
+def _numbers(chunk: str) -> list[float]:
+    return [float(v) for v in _NUM.findall(chunk)]
+
+
+def audit_edge(path: str) -> list[str]:
+    """Return the problems that stop an edge from being an orthogonal elbow.
+
+    A compliant edge is built from horizontal and vertical ``L``/``H``/``V``
+    segments and short quadratic elbows whose control point shares one axis
+    with the segment start and its end point with the segment end.
+    """
+    problems: list[str] = []
+    x = y = None
+    for raw_cmd, chunk in _CMD.findall(path):
+        if raw_cmd != raw_cmd.upper():
+            problems.append(f"relative command {raw_cmd!r}")
+            continue
+        cmd = raw_cmd
+        values = _numbers(chunk)
+        if cmd == "Z":
+            continue
+        if cmd in "ML":
+            for i in range(0, len(values) - 1, 2):
+                nx, ny = values[i], values[i + 1]
+                if x is not None and abs(nx - x) > _EPS and abs(ny - y) > _EPS:
+                    problems.append(f"diagonal segment to ({nx:.1f}, {ny:.1f})")
+                x, y = nx, ny
+        elif cmd == "H":
+            if values:
+                x = values[-1]
+        elif cmd == "V":
+            if values:
+                y = values[-1]
+        elif cmd == "Q":
+            cx, cy, ex, ey = values[:4]
+            horizontal_elbow = abs(cx - x) <= _EPS and abs(ey - cy) <= _EPS
+            vertical_elbow = abs(cy - y) <= _EPS and abs(ex - cx) <= _EPS
+            if not (horizontal_elbow or vertical_elbow):
+                problems.append(f"non-orthogonal elbow near ({cx:.1f}, {cy:.1f})")
+            elif max(abs(cx - x), abs(cy - y), abs(ex - cx), abs(ey - cy)) > CORNER_TOL_PX:
+                problems.append(f"elbow radius above {CORNER_TOL_PX} px")
+            x, y = ex, ey
+        else:
+            problems.append(f"unsupported curve command {cmd!r}")
+    return problems
+
+
+def audit_style(audit: dict) -> tuple[list[str], dict]:
+    """Audit connector geometry and node corners; return problems and a record."""
+    problems: list[str] = []
+    edges = audit.get("edges") or []
+    radii = [float(r) for r in audit.get("radii") or []]
+    for index, path in enumerate(edges):
+        for problem in audit_edge(path or ""):
+            problems.append(f"edge {index + 1}: {problem}")
+    if not radii:
+        problems.append("no node rectangles found")
+    elif min(radii) < MIN_CORNER_PX:
+        problems.append(f"square node corner ({min(radii):.0f} px < {MIN_CORNER_PX} px)")
+    elif round(max(radii) - min(radii), 1) > 0.5:
+        problems.append(f"mixed node corner radii {sorted(set(round(r, 1) for r in radii))}")
+    record = {
+        "connectors": "step (orthogonal elbows)",
+        "nodes": "rounded rectangles",
+        "corner_radius_px": round(radii[0], 1) if radii else None,
+        "edges_checked": len(edges),
+        "nodes_checked": int(audit.get("nodes") or 0),
+    }
+    return problems, record
+
+
 def build_html(source: str, css_fonts: str) -> str:
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
 {css_fonts}
 :root{{
   --pele-bg:#ffffff; --pele-fg:#1b1b1b; --pele-line:#4a4a4a; --pele-border:#b6b6b6;
   --pele-surface:#f6f6f4; --pele-surface-alt:#eeeeec; --pele-muted:#5f5f5f;
-  --pele-font:'Roboto',sans-serif;
+  --pele-font:'Roboto',sans-serif; --pele-radius:{CORNER_RADIUS_PX}px;
 }}
 html,body{{margin:0;padding:0;background:#ffffff}}
 #d{{display:inline-block;width:max-content}}
@@ -96,6 +183,15 @@ try {{
   svg.setAttribute('width', String(r.width));
   svg.setAttribute('height', String(r.height));
   window.__size = {{ w: r.width, h: r.height }};
+  window.__audit = {{
+    edges: [...document.querySelectorAll('.pele-edge > path:not(.pele-marker)')]
+      .map(p => p.getAttribute('d')),
+    radii: [...document.querySelectorAll('.pele-node rect')].map(rect => {{
+      const value = getComputedStyle(rect).rx || rect.getAttribute('rx') || '0';
+      return parseFloat(value) || 0;
+    }}),
+    nodes: document.querySelectorAll('.pele-node').length
+  }};
   window.__status = 'ok';
 }} catch (error) {{
   window.__status = 'error: ' + error.message;
@@ -147,12 +243,15 @@ def render_all(check: bool) -> int:
             if not box or abs(box["width"] - w) > 1.5 or abs(box["height"] - h) > 1.5:
                 problems.append(f"{stem}: rendered box {box} differs from natural {w}x{h}")
 
+            style_problems, style_record = audit_style(page.evaluate("window.__audit"))
+            problems.extend(f"{stem}: {problem}" for problem in style_problems)
+
             natural_in = w / 96.0
             include_in = min(PUBLISHED_WIDTH_IN, natural_in)
             effective_pt = 12.0 * include_in / natural_in
             if effective_pt < TARGET_MIN_PT:
                 problems.append(f"{stem}: labels would print at {effective_pt:.1f} pt "
-                                f"(< {TARGET_MIN_PT} pt); shorten node labels")
+                                f"(< {TARGET_MIN_PT:.0f} pt); shorten node labels")
 
             pdf = OUT / f"{stem}.pdf"
             png = OUT / f"{stem}.png"
@@ -176,6 +275,7 @@ def render_all(check: bool) -> int:
                 "aspect": round(w / h, 4),
                 "include_width_in": round(include_in, 3),
                 "effective_label_pt": round(effective_pt, 2),
+                "style": style_record,
                 "pdf": {"path": f"figures/{stem}.pdf", "sha256": sha256(pdf),
                         "bytes": pdf.stat().st_size},
                 "png": {"path": f"figures/{stem}.png", "sha256": sha256(png),
@@ -194,7 +294,11 @@ def render_all(check: bool) -> int:
             "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "renderer": {"name": "Pele", "version": PELE_VERSION, "url": "https://pele.run",
                          "licence": "MIT", "font": "Roboto", "font_size_px": FONT_SIZE_PX},
+            "style": {"connectors": "step (orthogonal elbows)", "nodes": "rounded rectangles",
+                      "corner_radius_px": CORNER_RADIUS_PX, "audited": True},
             "published_width_in": PUBLISHED_WIDTH_IN,
+            "minimum_effective_label_pt": min((r["effective_label_pt"] for r in records.values()),
+                                             default=None),
             "figures": records,
         }
         (OUT / "schematics.json").write_text(

@@ -122,7 +122,7 @@ def main() -> int:
     font_floor = figure_data.get("minimum_font_pt")
     add("figure_typography", figure_data.get("font") == "Roboto"
         and isinstance(font_floor, dict) and font_floor.get("plotted") == 10
-        and font_floor.get("schematic", 0) >= 8.5 and figure_data.get("width_in") == 7.2,
+        and font_floor.get("schematic", 0) >= 10.0 and figure_data.get("width_in") == 7.2,
         {"font": figure_data.get("font"), "minimum_font_pt": font_floor, "width_in": figure_data.get("width_in")})
     add("roboto_files", (HERE / "fonts" / "Roboto-Regular.ttf").exists() and (HERE / "fonts" / "Roboto-Bold.ttf").exists() and (HERE / "fonts" / "OFL.txt").exists(), "Static Roboto Regular/Bold and OFL licence present")
 
