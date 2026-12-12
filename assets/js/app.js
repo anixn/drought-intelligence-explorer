@@ -153,8 +153,13 @@
       view: (document.querySelector('input[name="cmpView"]:checked') || {}).value || 'b'
     });
   }
-  const periodLabel = () => DIE.state.period.from + '–' + DIE.state.period.to +
-    (DIE.state.period.season === 'all' ? '' : ' · ' + $('seasonSelect').selectedOptions[0].textContent);
+  const periodLabel = () => {
+    const st = DIE.state;
+    const sel = $('seasonSelect');
+    const opt = sel && Array.from(sel.options).find((o) => o.value === st.period.season);
+    return st.period.from + '–' + st.period.to +
+      (st.period.season === 'all' || !opt ? '' : ' · ' + opt.textContent);
+  };
 
   /* ------------------------------------------------- busy cursor state --
    * `body.is-busy` shows the progress (waiting) cursor on every element so
@@ -199,6 +204,16 @@
     }
   }
 
+  /** Read one shared study-context parameter from the current URL hash.
+   *  Used at boot, before the permalink module has initialised. */
+  function urlShared(key) {
+    if (!DIE.Permalink) return null;
+    try {
+      const p = DIE.Permalink.parse(location.hash).params;
+      return p ? p.get(key) : null;
+    } catch (e) { return null; }
+  }
+
   async function init() {
     try {
       if (!window.L || !window.Papa) {
@@ -214,6 +229,17 @@
       setBoot('Loading dataset metadata…', 12);
       await DIE.loader.metadata();
 
+      // Restore the remembered study context before the first indicator is
+      // fetched, so a returning visit loads the indicator the user last used.
+      // An explicit `ind` in the URL still wins; an unknown id is ignored and
+      // the documented default stands (D12, R3).
+      const saved = DIE.Filters.savedContext ? DIE.Filters.savedContext() : null;
+      const linkedInd = urlShared('ind');
+      DIE.state.indicator =
+        (linkedInd && DIE.indicatorById.has(linkedInd)) ? linkedInd
+          : (saved && saved.indicator && DIE.indicatorById.has(saved.indicator))
+            ? saved.indicator : DIE.state.indicator;
+
       // Boundaries, registries and the current indicator CSV all load in
       // parallel; only parsing waits for the registry (browser-cache hit).
       setBoot('Loading boundaries, registries and indicator data…', 38);
@@ -228,9 +254,18 @@
       await DIE.loader.indicator(DIE.state.indicator);
 
       const ds0 = currentDataset();
-      DIE.state.dateIdx = DIE.Filters.defaultDateIdx(ds0);
-      DIE.state.period.from = +(ds0.availableFrom || DIE.meta.period.start).slice(0, 4);
-      DIE.state.period.to = +(ds0.availableTo || DIE.meta.period.end).slice(0, 4);
+      // Remembered context first (every value validated), then the documented
+      // default anchor. The permalink's shared parameters are applied later in
+      // routeFromHash() and therefore override anything restored here.
+      const restored = saved ? DIE.Filters.applySaved(saved) : false;
+      if (!restored) {
+        DIE.state.dateIdx = DIE.Filters.defaultDateIdx(ds0);
+        DIE.state.period.from = +(ds0.availableFrom || DIE.meta.period.start).slice(0, 4);
+        DIE.state.period.to = +(ds0.availableTo || DIE.meta.period.end).slice(0, 4);
+      }
+      if (DIE.state.dateIdx < 0) {
+        DIE.state.dateIdx = DIE.Filters.defaultDateIdx(ds0);
+      }
 
       setBoot('Building interface…', 84);
       DIE.Filters.renderIndicators();
@@ -3338,6 +3373,29 @@
     if (!container || container.dataset.ready) return;
     container.dataset.ready = '1';
     container.innerHTML =
+      '<div class="dl-group-title">Complete record (archived snapshot)</div>' +
+      '<div class="dl-card"><div class="dl-title">Dataset — every era, exact files</div>' +
+      '<div class="dl-desc">The archived district record as Parquet and wide CSV: Era A reconstruction, Era B gridded multi-source product, Era C projections and the Era A&nbsp;&harr;&nbsp;B cross-validation. Includes schema notes, per-era licences and SHA-256 checksums. Data are CC-BY-4.0; code is MIT.</div>' +
+      '<div class="dl-meta">' + (DIE.meta.data_snapshot ? 'snapshot ' + escHtml(DIE.meta.data_snapshot) + ' · ' : '') + 'immutable · DOI-pinned</div>' +
+      '<div class="dl-actions">' +
+      (DIE.meta.doi && DIE.meta.doi.dataset_v2_0_0_url
+        ? '<a class="btn btn-solid" href="' + escHtml(DIE.meta.doi.dataset_v2_0_0_url) + '" target="_blank" rel="noopener">Dataset DOI (Zenodo)</a>' : '') +
+      (DIE.meta.doi && DIE.meta.doi.v2_0_0_url
+        ? '<a class="btn" href="' + escHtml(DIE.meta.doi.v2_0_0_url) + '" target="_blank" rel="noopener">Software DOI</a>' : '') +
+      '<a class="btn" href="#data/l-governance">Licences &amp; governance</a>' +
+      '</div></div>' +
+
+      '<div class="dl-card"><div class="dl-title">Direct Parquet / CSV access (HTTP Range)</div>' +
+      '<div class="dl-desc">The same files the dashboard reads. Point DuckDB, R or Python at these URLs; a query fetches only the byte ranges it needs. Exact paths and column definitions are in <a href="#data/p-sql">Documentation P</a>.</div>' +
+      '<div class="dl-actions">' +
+      (DIE.loader && DIE.loader.dataUrl
+        ? '<a class="btn" href="' + escHtml(DIE.loader.dataUrl('data/parquet/catalog.json')) + '" download>catalog.json</a>' +
+          '<a class="btn" href="' + escHtml(DIE.loader.dataUrl('data/parquet/observed/variable=spi_03/part-0.parquet')) + '" download>sample Parquet (SPI-3)</a>' +
+          '<a class="btn" href="' + escHtml(DIE.loader.dataUrl('data/drought/spi_03.csv')) + '" download>Era B CSV (SPI-3)</a>'
+        : '') +
+      '</div>' +
+      '<div class="dl-meta">' + (DIE.dataBase ? 'snapshot base: ' + escHtml(DIE.dataBase) : 'served from this origin') + '</div></div>' +
+
       '<div class="dl-group-title">Time-series data (CSV · generated client-side)</div>' +
       '<div class="dl-card"><div class="dl-title">Region extract — long format</div>' +
       '<div class="dl-desc">All districts of the current region, full monthly record, with classification and equal-area district statistics. Includes a reproducibility metadata header (indicator, geography, periods, export date, methodology).</div>' +

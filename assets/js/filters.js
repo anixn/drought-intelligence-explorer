@@ -45,10 +45,151 @@
     return ds.availableEndIndex >= 0 ? ds.availableEndIndex : ds.dates.length - 1;
   }
 
+  /* ---------------------------------------------------------- remembered --
+   * The study context (indicator, geography, observation month, analysis
+   * period, map options) is remembered across visits so the rail does not
+   * snap back to defaults every time the page is opened. The URL still wins
+   * when it carries explicit shared parameters (permalink contract, M10.4):
+   * boot restores the saved context first, then `applyShared()` overrides
+   * whatever the link names. Nothing is fabricated on restore — every id and
+   * date is validated against the registry, metadata and the loaded dataset,
+   * and an unknown value is ignored (R2/R3/R10).
+   */
+  const SAVED_KEY = 'die.studyContext';
+  let savedTimer = null;
+  let pendingDateYm = null;      // preserves the month across an indicator switch
+
+  function contextSnapshot() {
+    const st = DIE.state;
+    const ds = DIE.datasets && DIE.datasets.get(st.indicator);
+    return {
+      v: 2,
+      indicator: st.indicator,
+      date: ds && ds.dates[st.dateIdx] ? ds.dates[st.dateIdx]
+        : (pendingDateYm || null),
+      extent: st.extent,
+      stateId: st.stateId,
+      districtId: st.districtId,
+      from: st.period.from,
+      to: st.period.to,
+      season: st.period.season,
+      map: {
+        districts: st.map.districts, states: st.map.states,
+        outline: st.map.outline, labels: st.map.labels
+      },
+      colourMode: st.colourMode,
+      basemap: st.basemap
+    };
+  }
+
+  function persistNow() {
+    // Never overwrite a good context while an indicator swap is in flight:
+    // the new dataset is not parsed yet, so its observation month is unknown.
+    if (!DIE.datasets || !DIE.datasets.get(DIE.state.indicator)) return;
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(contextSnapshot())); } catch (e) {}
+  }
+  /** Debounced write: slider drags emit a state change per pixel. */
+  function persistSoon() {
+    if (savedTimer) clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => { savedTimer = null; persistNow(); }, 250);
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('pagehide', persistNow);
+    window.addEventListener('beforeunload', persistNow);
+  }
+
+  /** Nearest observation index to a YYYY-MM, or -1. Used when restoring a
+   *  remembered month that now falls inside a record gap or outside a shorter
+   *  indicator; it snaps to the nearest available month rather than inventing
+   *  one (R10). */
+  function nearestDateIdx(ds, ym) {
+    if (!ds || !Array.isArray(ds.dates) || !ds.dates.length) return -1;
+    const lo = Math.max(0, ds.availableStartIndex || 0);
+    const hi = ds.availableEndIndex >= 0 ? ds.availableEndIndex : ds.dates.length - 1;
+    let best = lo;
+    for (let i = lo; i <= hi; i++) {
+      best = i;
+      if (ds.dates[i] >= ym) break;
+    }
+    return best;
+  }
+
+  /** Months that actually carry an observation in a given year, from the
+   *  dataset itself (never a complete 1–12 list: gaps and spin-up months must
+   *  not look selectable, R10). */
+  function monthsInYear(ds, year) {
+    if (!ds || !Array.isArray(ds.dates)) return [];
+    const lo = Math.max(0, ds.availableStartIndex || 0);
+    const hi = ds.availableEndIndex >= 0 ? ds.availableEndIndex : ds.dates.length - 1;
+    const pref = String(year) + '-';
+    const out = [];
+    for (let i = lo; i <= hi; i++) {
+      const d = ds.dates[i];
+      if (d && d.slice(0, 5) === pref) out.push(+d.slice(5, 7));
+    }
+    return out;
+  }
+
   const Filters = (DIE.Filters = {
     /** Default observation index (see DEFAULT_DATE above). */
     defaultDateIdx(ds) {
       return resolveDefaultDate(ds);
+    },
+    /** The remembered study context, or null. */
+    savedContext() {
+      try {
+        const raw = localStorage.getItem(SAVED_KEY);
+        if (!raw) return null;
+        const s = JSON.parse(raw);
+        return s && s.v === 2 ? s : null;
+      } catch (e) { return null; }
+    },
+    /** Apply a remembered context after metadata, registry and the indicator
+     *  dataset have loaded. Every field is validated against the live
+     *  registry/metadata/dataset; anything unknown is ignored, never faked.
+     *  Returns true when at least one field was restored. */
+    applySaved(saved) {
+      if (!saved || !DIE.registry) return false;
+      const st = DIE.state;
+      let applied = false;
+      if (saved.districtId && DIE.registry.districts.has(saved.districtId)) {
+        const d = DIE.registry.districts.get(saved.districtId);
+        st.extent = 'district'; st.stateId = d.sid; st.districtId = d.id;
+        applied = true;
+      } else if (saved.stateId && DIE.registry.states.has(saved.stateId)) {
+        st.extent = 'state'; st.stateId = saved.stateId; st.districtId = null;
+        applied = true;
+      } else if (saved.extent === 'india') {
+        st.extent = 'india'; st.stateId = null; st.districtId = null;
+        applied = true;
+      }
+      if (Number.isFinite(saved.from)) { st.period.from = saved.from; applied = true; }
+      if (Number.isFinite(saved.to)) { st.period.to = saved.to; applied = true; }
+      if (saved.season && DIE.meta.seasons && DIE.meta.seasons[saved.season]) {
+        st.period.season = saved.season; applied = true;
+      }
+      const ds = DIE.datasets.get(st.indicator);
+      if (saved.date && ds && ds.dateIndex) {
+        const idx = ds.dateIndex.get(saved.date);
+        st.dateIdx = idx !== undefined ? idx : nearestDateIdx(ds, saved.date);
+        applied = true;
+      } else if (ds && st.dateIdx < 0) {
+        st.dateIdx = resolveDefaultDate(ds);
+      }
+      if (saved.map) {
+        ['districts', 'states', 'outline', 'labels'].forEach((k) => {
+          if (typeof saved.map[k] === 'boolean') { st.map[k] = saved.map[k]; applied = true; }
+        });
+      }
+      const cm = $('colourMode'), bm = $('basemapSelect');
+      if (cm && Array.from(cm.options).some((o) => o.value === saved.colourMode)) {
+        st.colourMode = saved.colourMode; applied = true;
+      }
+      if (bm && Array.from(bm.options).some((o) => o.value === saved.basemap)) {
+        st.basemap = saved.basemap; applied = true;
+      }
+      if (applied) normalise();
+      return applied;
     },
     /* -------------------------------------------------------------- query -- */
     /** District ids currently in scope for the geographic selection.
@@ -112,6 +253,7 @@
           transient: !!(opts && opts.transient)
         });
         if (!(opts && opts.silentUI)) renderControls(payloadChanged);
+        persistSoon();
       }
       return changed;
     },
@@ -129,6 +271,7 @@
       try { if (DIE.Telemetry) DIE.Telemetry.track('reset_filters', {}); } catch (e) {}
       renderControls();
       DIE.bus.emit('state', { state: DIE.state, changed: ['extent', 'stateId', 'districtId', 'dateIdx', 'period', 'map'] });
+      persistSoon();
     }
   });
 
@@ -192,13 +335,34 @@
       const d = DIE.registry.districts.get(st.districtId);
       if (!d || (st.stateId && d.sid !== st.stateId)) st.districtId = null;
     }
+    // A district picked from the dropdown or the map moves the visible
+    // Geography scope to District. Without this the select kept reading
+    // "State" while a district was active, which looked like the selection
+    // had been reset. Clearing the district leaves the chosen scope alone.
+    if (st.districtId) st.extent = 'district';
     if (st.period.from == null) st.period.from = yMin;
     if (st.period.to == null) st.period.to = y1;
     st.period.from = Math.min(Math.max(st.period.from, yMin), y1);
     st.period.to = Math.min(Math.max(st.period.to, st.period.from), y1);
+    // An unknown season can arrive from a hand-edited link or an old saved
+    // context; fall back to the documented "All months" instead of leaving a
+    // select that reads blank and labels that cannot find their option.
+    if (!DIE.meta.seasons || !DIE.meta.seasons[st.period.season]) {
+      st.period.season = 'all';
+    }
   }
 
   function optionList(select, items, selected) {
+    // Never rebuild an option set that has not changed. Replacing the options
+    // of the select the user just used can move the visible selection (notably
+    // on mobile browsers and Safari), which is exactly the "the sidebar keeps
+    // resetting" symptom. A changed selection is applied in place.
+    const sig = items.map(([val, label, disabled]) =>
+      val + '\u0001' + label + '\u0001' + (disabled ? '1' : '0')).join('\u0002');
+    if (select._optSig === sig) {
+      if (select.value !== String(selected)) select.value = String(selected);
+      return;
+    }
     select.innerHTML = '';
     items.forEach(([val, label, disabled]) => {
       const o = document.createElement('option');
@@ -207,6 +371,8 @@
       if (val === selected) o.selected = true;
       select.appendChild(o);
     });
+    select._optSig = sig;
+    if (select.value !== String(selected)) select.value = String(selected);
   }
 
   /* --------------------------------------------------- sidebar rendering -- */
@@ -247,9 +413,13 @@
     const [yy, mm] = ym.split('-');
 
     optionList($('yearSelect'), years, yy);
-    optionList($('monthSelect'), DIE.dates.monthsShort.map((m, i) => [
-      String(i + 1).padStart(2, '0'), m
-    ]), mm);
+    // Only months that carry an observation in this year. A full 1–12 list
+    // let users pick months outside the record (or inside a gap); the pick was
+    // silently ignored and the control then snapped back on the next render.
+    const months = ds ? monthsInYear(ds, yy) : [];
+    const monthOpts = (months.length ? months : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+      .map((m) => [String(m).padStart(2, '0'), DIE.dates.monthsShort[m - 1]]);
+    optionList($('monthSelect'), monthOpts, mm);
 
     const slider = $('dateSlider');
     if (ds) {
@@ -326,12 +496,22 @@
     if (has('extent') || has('stateId') || has('districtId')) renderDistricts();
     if (has('indicator')) syncIndicatorChecks();
     if (has('indicator') || has('dateIdx') || has('period')) renderTemporal();
-    if (has('extent')) $('extentSelect').value = DIE.state.extent;
+    if (has('extent') || has('stateId') || has('districtId')) {
+      $('extentSelect').value = DIE.state.extent;
+    }
     if (has('map')) {
       $('tgDistricts').checked = DIE.state.map.districts;
       $('tgStates').checked = DIE.state.map.states;
       $('tgOutline').checked = DIE.state.map.outline;
       $('tgLabels').checked = DIE.state.map.labels;
+    }
+    // The map display controls live in the map panel, not the rail, but they
+    // read from the same state — keep them honest after a restored context.
+    if (has('colourMode') && $('colourMode').value !== DIE.state.colourMode) {
+      $('colourMode').value = DIE.state.colourMode;
+    }
+    if (has('basemap') && $('basemapSelect').value !== DIE.state.basemap) {
+      $('basemapSelect').value = DIE.state.basemap;
     }
   }
 
@@ -375,11 +555,13 @@
 
     $('indicatorList').addEventListener('change', (e) => {
       if (e.target.name === 'indicator') {
-        slow(() => Filters.set({
-          indicator: e.target.value,
-          dateIdx: -1,
-          period: { from: null, to: null }
-        }));
+        // Keep the observation month and the analysis period across an
+        // indicator switch. resync() re-applies the remembered month against
+        // the new record (nearest available if the record is shorter), and
+        // normalise() clamps the period to the new coverage. Resetting both
+        // here is what made the rail look like it had reverted.
+        pendingDateYm = Filters.dateYm();
+        slow(() => Filters.set({ indicator: e.target.value }));
       }
     });
 
@@ -396,15 +578,41 @@
       if (e.target.name === 'indicator') prefetchIndicator(e.target.value);
     });
 
+    let gapNotice = '';
     const applyYm = () => {
       const ds = DIE.datasets.get(DIE.state.indicator);
       if (!ds) return;
       const y = $('yearSelect').value, m = $('monthSelect').value;
       const ym = y + '-' + m;
       const idx = ds.dateIndex.get(ym);
-      if (idx !== undefined) Filters.set({ dateIdx: idx });
+      if (idx !== undefined) { Filters.set({ dateIdx: idx }); return; }
+      // A month inside the declared period can still be absent (record gap or
+      // spin-up). Restore the controls to the real observation and say why,
+      // rather than leaving a select that lies until the next render (R10).
+      syncTemporalValue();
+      if (gapNotice !== ym) {
+        gapNotice = ym;
+        if (DIE.toast) DIE.toast('No observation for ' + ym,
+          'That month falls outside the record or in a gap. Missing values are never imputed.', 'warn');
+      }
     };
-    $('yearSelect').addEventListener('change', applyYm);
+    $('yearSelect').addEventListener('change', () => {
+      const ds = DIE.datasets.get(DIE.state.indicator);
+      if (!ds) return;
+      const y = $('yearSelect').value;
+      const months = monthsInYear(ds, y);
+      if (!months.length) { syncTemporalValue(); return; }
+      // Keep the month when that year has it; otherwise take the nearest month
+      // that actually exists in the year (never an out-of-range pick).
+      let m = +$('monthSelect').value;
+      if (months.indexOf(m) === -1) {
+        const next = months.find((x) => x >= m);
+        m = next !== undefined ? next : months[months.length - 1];
+      }
+      const idx = ds.dateIndex.get(y + '-' + String(m).padStart(2, '0'));
+      if (idx !== undefined) Filters.set({ dateIdx: idx });
+      else syncTemporalValue();
+    });
     $('monthSelect').addEventListener('change', applyYm);
     // Dragging: update state + cheap controls only (transient views react to
     // the `transient` flag; charts wait for the final `change` event).
@@ -429,6 +637,13 @@
       slow(() => Filters.set(patch));
     });
     $('seasonSelect').addEventListener('change', (e) => {
+      // A hand-edited link or an old stored value can name a season the
+      // metadata does not define; restore the control instead of leaving it
+      // blank (normalise() also falls back to "All months").
+      if (!DIE.meta.seasons || !DIE.meta.seasons[e.target.value]) {
+        renderTemporal();
+        return;
+      }
       slow(() => Filters.set({ period: { season: e.target.value } }));
     });
 
@@ -458,6 +673,22 @@
   // Re-run availability clamping + control rendering after an indicator's
   // dataset has loaded. Filters.set() runs before the CSV is available, so
   // its first render cannot know a shorter record (e.g. VCI starts 2000-02).
-  Filters.resync = function () { normalise(); renderControls(); };
+  Filters.resync = function () {
+    // An indicator switch remembers the month the user was reading; apply it
+    // against the newly loaded record before the controls are re-rendered.
+    if (pendingDateYm) {
+      const ds = DIE.datasets.get(DIE.state.indicator);
+      if (ds) {
+        const idx = ds.dateIndex.get(pendingDateYm);
+        DIE.state.dateIdx = idx !== undefined
+          ? idx : nearestDateIdx(ds, pendingDateYm);
+      }
+      pendingDateYm = null;
+    }
+    normalise(); renderControls();
+    // The remembered month is only resolvable after the new dataset parsed
+    // (and the period is clamped to its coverage); write the final context.
+    persistSoon();
+  };
   Filters.wire = wire;
 })();
