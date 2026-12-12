@@ -5,7 +5,7 @@ manuscripts and one shared figure/verification area:
 
 | Path | Purpose |
 |---|---|
-| `main.tex`, `main.pdf` | EarthArXiv preprint, manuscript version 1.3 (self-contained bibliography) |
+| `main.tex` | EarthArXiv preprint source, manuscript version 1.3 (self-contained bibliography); its compiled PDF is archived with the v1.0.0 release, not tracked here |
 | `main_v2.tex`, `main_v2.pdf` | Version 2 working draft (three eras, engine and projections) |
 | `scientific-data/` | Scientific Data (Nature Portfolio) Data Descriptor submission package |
 | `figures/` | Preprint figures and the committed reproduction artifacts under `figures/reproduced/` |

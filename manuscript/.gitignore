@@ -1,4 +1,7 @@
-# LaTeX build artefacts (latexmk); main.pdf is the compiled output and is kept
+# LaTeX build artefacts (latexmk). The current compiled PDFs (main_v2.pdf,
+# scientific-data/manuscript.pdf) are committed; main.pdf belongs to the
+# archived v1.0.0 release, so a local build of main.tex stays untracked.
+main.pdf
 main.aux
 main.log
 main.out
