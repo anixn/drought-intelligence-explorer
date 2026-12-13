@@ -99,7 +99,15 @@ One **swap button** in the topbar, before the help utilities:
 - Direct links to advanced routes auto-select Scientific and update the control; no toast, no modal, no surprise. Auto-selection is **not persisted**: a later bare visit still asks once.
 - To keep the one-row topbar honest at 1441–1750 px, the descriptive **Data mode** chip is hidden in that band (it already was below 1440 px); Documentation → Data status still states it. The control then fits without lapping the word mark at 320–1920 px (measured).
 
-### 4.4 Narrative around the switch
+### 4.5 Mode chrome identity (added after the Owner's first review)
+
+The two modes are also visually distinct, so the switch is legible at a glance:
+
+- **General** carries one slate-blue chrome (`--exp #4d5f7a`, ink `#3c4c63`, soft/line variants): the topbar rule, focus rings, control hovers, the product underline and the lens-row accents all take it, and the header is slimmed — 52 px min-height, 30 px logo, no brand sub-line, no author link (the credit stays in the footer and Documentation), and the View/Availability chips hidden because the rail and panels state the same facts. The **era pill and the data-currency chip never hide** (R2 era honesty, D20 freshness).
+- **Scientific** keeps the committed per-surface hues of D22 (Overview sage, Historical blue, …) and the 64 px header with all chips. This is mode identity, not a theme picker: it follows `data-experience`, is never stored separately, and never touches data colour (R2/R9/D10).
+- Measured: General topbar 52 px (59 px on phones), slate border `rgb(77,95,122)`, accent `#4d5f7a`, logo 30 px, brand-sub/author/View/Availability `display:none`, era pill and currency chip visible, `scrollW = clientW` at 1286 and 390 px; Scientific restores 64 px, `#4e6b5a` on Overview and `#3f5f86` on Historical, all chips visible; 0 console errors. Chart chrome re-tints on a mode switch (`applyAccent()` in the change hook).
+
+### 4.6 Narrative around the switch
 
 - General intro line on Overview: "The short answer: where drought is, how severe, and how it has moved. Switch to Scientific for every lens, method and export."
 - Scientific intro: existing copy.

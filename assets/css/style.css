@@ -8383,3 +8383,59 @@ body[data-lang="hi"] .vi-detail p {
     display: none;
   }
 }
+
+/* ===========================================================================
+   M11.1c: mode identity (Owner instruction 2026-12-13: "a general version may
+   have a different colour header, more minimal look, and scientific a
+   different colour header"). General carries ONE slate-blue chrome for the
+   whole session; Scientific keeps the per-surface hues of D22. This is mode
+   identity, not a theme picker: it follows data-experience, is never stored
+   separately, and never touches data colour (R2/R9/D10).
+   =========================================================================== */
+:root {
+  --exp: #4d5f7a;                        /* General: slate-blue "field" chrome */
+  --exp-ink: #3c4c63;
+  --exp-soft: rgba(77, 95, 122, 0.12);
+  --exp-line: rgba(77, 95, 122, 0.32);
+}
+/* body-level override so it wins over body[data-tab] (D22) while in General */
+html[data-experience="general"] body {
+  --ws: var(--exp);
+  --accent: var(--exp);
+  --accent-ink: var(--exp-ink);
+  --accent-soft: var(--exp-soft);
+  --accent-line: var(--exp-line);
+  --focus: var(--exp);
+}
+html[data-experience="general"] .topbar {
+  min-height: 52px;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+html[data-experience="general"] .brand-logo {
+  width: 30px;
+  height: 30px;
+}
+html[data-experience="general"] .brand-sub,
+html[data-experience="general"] .brand-author {
+  /* Minimal one-row header: the credit lives in the footer and the
+     Documentation centre; the manuscript link stays in the Overview intro. */
+  display: none;
+}
+/* The view/availability chips restate what the rail and panels state; the era
+   pill and the data-currency chip stay — era honesty (R2) and freshness (D20)
+   are never hidden. */
+html[data-experience="general"] #chipDate,
+html[data-experience="general"] #chipAvail {
+  display: none;
+}
+html[data-experience="general"] .tab-group {
+  --tg: var(--exp);
+  --tg-ink: var(--exp-ink);
+  --tg-soft: var(--exp-soft);
+}
+@media (max-width: 760px) {
+  html[data-experience="general"] .topbar {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+  }
+}

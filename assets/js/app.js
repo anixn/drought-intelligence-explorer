@@ -243,6 +243,8 @@
             renderAll();
             DIE.Experience.applyView(currentTab);
             if (DIE.Permalink) DIE.Permalink.sync(currentTab);
+            // Mode identity: re-tint chart chrome to the active mode hue.
+            if (DIE.Charts && DIE.Charts.applyAccent) run(() => DIE.Charts.applyAccent());
           }
         };
         await DIE.Experience.init();
