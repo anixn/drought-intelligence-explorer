@@ -18,9 +18,9 @@ name: CI
 
 on:
   push:
-    branches: [v2-dev, master]
+    branches: [v2-dev, v2.1-dev, master]
   pull_request:
-    branches: [v2-dev, master]
+    branches: [v2-dev, v2.1-dev, master]
 
 jobs:
   verify:
