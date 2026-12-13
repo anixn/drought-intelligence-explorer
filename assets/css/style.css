@@ -8408,9 +8408,58 @@ html[data-experience="general"] body {
   --focus: var(--exp);
 }
 html[data-experience="general"] .topbar {
+  /* The General header is the slate itself — a visibly different colour
+     header, not just a border tint. Text and controls switch to ivory; the
+     era pill and chips keep their own light backgrounds (R2/D20). */
   min-height: 52px;
   padding-left: 14px;
   padding-right: 14px;
+  background: var(--exp);
+  border-bottom: 2px solid var(--exp-ink);
+  color: #F6F1E6;
+}
+html[data-experience="general"] .topbar .brand-title {
+  color: #F6F1E6;
+}
+html[data-experience="general"] .topbar .topnav a.top-util,
+html[data-experience="general"] .topbar .topnav button {
+  color: rgba(246, 241, 230, 0.88);
+}
+html[data-experience="general"] .topbar .topnav a.top-util:hover,
+html[data-experience="general"] .topbar .topnav button:hover {
+  background: rgba(246, 241, 230, 0.14);
+  color: #FFFFFF;
+}
+html[data-experience="general"] .topbar .exp-toggle,
+html[data-experience="general"] .topbar .lang-toggle {
+  background: rgba(246, 241, 230, 0.12);
+  border-color: rgba(246, 241, 230, 0.35);
+  color: #F6F1E6;
+}
+html[data-experience="general"] .topbar .exp-toggle:hover,
+html[data-experience="general"] .topbar .lang-toggle:hover {
+  background: rgba(246, 241, 230, 0.24);
+  border-color: rgba(246, 241, 230, 0.55);
+  color: #FFFFFF;
+}
+html[data-experience="general"] .topbar .era-pill {
+  /* The era pill is data (R2): keep its era coding, but give it an opaque
+     paper ground so it stays readable on the slate header. */
+  background: #F3EDDF;
+}
+html[data-experience="general"] .topbar .chip {
+  background: #F3EDDF;
+  border-color: rgba(60, 76, 99, 0.35);
+}
+html[data-experience="general"] .topbar .exp-toggle:focus-visible,
+html[data-experience="general"] .topbar .lang-toggle:focus-visible,
+html[data-experience="general"] .topbar a.top-util:focus-visible,
+html[data-experience="general"] .topbar button:focus-visible {
+  outline-color: #F6F1E6;
+}
+html[data-experience="general"] .topbar .nav-tip-anchor,
+html[data-experience="general"] .topbar .icon-btn {
+  color: rgba(246, 241, 230, 0.88);
 }
 html[data-experience="general"] .brand-logo {
   width: 30px;
@@ -8433,6 +8482,31 @@ html[data-experience="general"] .tab-group {
   --tg: var(--exp);
   --tg-ink: var(--exp-ink);
   --tg-soft: var(--exp-soft);
+}
+
+/* One line in General: the single Record product and its lenses share the
+   product row instead of stacking two bars (Owner 2026-12-13). The lens strip
+   keeps its horizontal scroll on phones. */
+html[data-experience="general"] .tab-nav {
+  display: flex;
+  align-items: stretch;
+}
+html[data-experience="general"] .tab-nav .tab-groups {
+  flex: 0 0 auto;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+html[data-experience="general"] .tab-nav .tab-lenses {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-left: 1px solid var(--hairline);
+}
+html[data-experience="general"] .tab-nav .tab-lenses .tabs {
+  border-bottom: 0;
+  border-radius: 0;
+}
+html[data-experience="general"] .lens-label {
+  display: none;
 }
 @media (max-width: 760px) {
   html[data-experience="general"] .topbar {
