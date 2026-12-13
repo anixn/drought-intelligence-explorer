@@ -109,29 +109,31 @@
 
   /** The survivor of a declared half-width pair takes the whole row. */
   function syncPairs(view) {
-    if (!view) return;
-    const grids = view.querySelectorAll('.panel-grid');
-    for (let g = 0; g < grids.length; g++) {
-      const cards = Array.prototype.filter.call(grids[g].children, function (el) {
-        return el.classList && el.classList.contains('panel') &&
-          (el.dataset.span === 'half' || el.dataset.promoted === '1');
-      });
-      const visible = cards.filter(function (el) {
-        return !el.hidden && getComputedStyle(el).display !== 'none';
-      });
-      if (mode === 'general' && visible.length === 1 &&
-          visible[0].dataset.span === 'half') {
-        visible[0].dataset.span = 'full';
-        visible[0].dataset.promoted = '1';
-      } else {
-        cards.forEach(function (el) {
-          if (el.dataset.promoted === '1') {
-            el.dataset.span = 'half';
-            delete el.dataset.promoted;
-          }
+    try {
+      if (!view) return;
+      const grids = view.querySelectorAll('.panel-grid');
+      for (let g = 0; g < grids.length; g++) {
+        const cards = Array.prototype.filter.call(grids[g].children, function (el) {
+          return el.classList && el.classList.contains('panel') &&
+            (el.dataset.span === 'half' || el.dataset.promoted === '1');
         });
+        const visible = cards.filter(function (el) {
+          return !el.hidden && getComputedStyle(el).display !== 'none';
+        });
+        if (mode === 'general' && visible.length === 1 &&
+            visible[0].dataset.span === 'half') {
+          visible[0].dataset.span = 'full';
+          visible[0].dataset.promoted = '1';
+        } else {
+          cards.forEach(function (el) {
+            if (el.dataset.promoted === '1') {
+              el.dataset.span = 'half';
+              delete el.dataset.promoted;
+            }
+          });
+        }
       }
-    }
+    } catch (e) { console.error('[experience]', e); }
   }
 
   /** Keep the active view honest after a mode switch or a tab entry. */

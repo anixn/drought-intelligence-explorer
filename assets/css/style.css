@@ -816,6 +816,17 @@ input[type="range"] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
 }
+/* M11.1d (D25 amendment): the Overview chart row must never leave an empty
+   column. The ranking + distribution stack sits beside the evolution panel;
+   in General the two compact cards are hidden, so the whole stack is hidden
+   with them and the animation takes the full row. Explicit grid-column on
+   the panels themselves would be inert (they are nested in .ov-stack) and
+   the direct-child rule below is the only one that can place anything. */
+@media (min-width: 1101px) {
+  html[data-experience="general"] #evoPanel {
+    grid-column: 1 / -1;
+  }
+}
 
 .hist-summary-panel .stat-grid {
   grid-template-columns: repeat(4, 1fr);

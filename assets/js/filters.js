@@ -12,6 +12,10 @@
 
   const DIE = (window.DIE = window.DIE || {});
   const $ = (id) => document.getElementById(id);
+  /** D28: message lookup, same contract as app.js (English template = key). */
+  const t = (key, vars) =>
+    (DIE.I18n && DIE.I18n.t) ? DIE.I18n.t(key, vars) :
+      (vars ? key.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m)) : key);
 
   const DEFAULTS = () => ({
     extent: 'india',
@@ -201,16 +205,17 @@
       return Array.from(DIE.registry.districts.keys());
     },
     regionLabel() {
+      const t = (s) => (DIE.I18n && DIE.I18n.t ? DIE.I18n.t(s) : s);
       const st = DIE.state;
       if (st.districtId) {
         const d = DIE.registry.districts.get(st.districtId);
-        return d ? d.name + ', ' + d.state : 'District';
+        return d ? d.name + ', ' + d.state : t('District');
       }
       if (st.stateId) {
         const s = DIE.registry.states.get(st.stateId);
-        return s ? s.name : 'State';
+        return s ? s.name : t('State');
       }
-      return 'All India';
+      return t('All India');
     },
     regionType() {
       return DIE.state.districtId ? 'district' : DIE.state.stateId ? 'state' : 'india';
@@ -429,8 +434,10 @@
       slider.max = String(b);
       slider.value = String(DIE.state.dateIdx);
       slider.disabled = false;
-      $('dateSliderLabel').textContent = DIE.dates.label(ym) + ' · obs ' +
-        (DIE.state.dateIdx - a + 1) + '/' + (b - a + 1);
+      $('dateSliderLabel').textContent = t('{d} · obs {n}/{t}', {
+        d: DIE.dates.label(ym),
+        n: DIE.state.dateIdx - a + 1, t: b - a + 1,
+      });
     } else {
       slider.disabled = true;
       $('dateSliderLabel').textContent = '—';

@@ -1555,7 +1555,9 @@
 
           <!-- District ranking paired with distribution; temporal evolution -->
           <div class="ov-grid">
-            <div class="ov-stack">
+            <!-- General hides the ranking/distribution pair, so the stack
+                 goes with them (the audit must not see an empty column). -->
+            <div class="ov-stack" data-x="scientific">
               <section class="panel chart-panel" id="rankPanel" data-x="scientific">
               <div class="panel-head">
                 <div class="panel-titles">

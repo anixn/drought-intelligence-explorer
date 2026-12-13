@@ -333,6 +333,64 @@
     };
   }
 
+  /** Page-by-page coverage probe (M11.4): walk the VISIBLE chrome and list
+   *  text that a Hindi reader still sees in English — prose the dictionaries
+   *  do not handle. Hidden views, skip zones, pure numbers/codes, indicator
+   *  labels and provenance/version strings are excluded by contract (D28).
+   *  Returns {lang, unhandled: [{n, sample}]} sorted by count. */
+  const COVERAGE_SKIP = 'script,style,svg,code,pre,kbd,samp,.mono,[data-i18n-skip],input,select,option,textarea,.js-plotly-plot,.leaflet-container,.ev-how,.fs-seg';
+  const COVERAGE_ALLOW = [
+    /^(research-|v\d|20\d\d-)/,                       // versions, snapshots
+    /^(SPI|SPEI|VCI|NDVI|MODIS|CHIRPS|ERA5|IMD|CMIP)/, // codes and providers
+    /^(Soil Moisture Anomaly|Vegetation Condition Index)/,
+    /^(methodology|page revised|subset|status as of)/,
+    /(page revised)/,
+    /^(censored)$/,
+    /^(Drought Intelligence Explorer)/,
+    /^(Era [ABC])/,
+    /^(India Drought Monitor|Google Earth Engine)/,
+    /^(Complete record|archived snapshot|Zenodo|DOI|doi)/,
+    // data values: state, district and scenario names are proper nouns
+    /^(SSP\d)/,
+  ];
+  function auditCoverage() {
+    const out = [];
+    if (lang !== 'hi') return { lang: lang, unhandled: out };
+    const seen = new Map();
+    const names = new Set();
+    try {
+      if (DIE.registry) {
+        (DIE.registry.states || new Map()).forEach(function (s) { names.add(s.name); });
+        (DIE.registry.districts || new Map()).forEach(function (d) { names.add(d.name); });
+      }
+    } catch (e) { /* probe only */ }
+    SCOPES.forEach(function (sel) {
+      const root = document.querySelector(sel);
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      let n;
+      while ((n = walker.nextNode())) {
+        const p = n.parentElement;
+        if (!p) continue;
+        if (p.closest(COVERAGE_SKIP)) continue;
+        if (p.closest('[hidden]')) continue;          // only what is on screen
+        const raw = (n.nodeValue || '').replace(/\s+/g, ' ').trim();
+        if (raw.length < 4) continue;
+        if (hi.text[raw] !== undefined) continue;
+        if (!/[A-Za-z]{3,}/.test(raw)) continue;      // numbers/units are Latin
+        if (/[\u0900-\u097F]/.test(raw)) continue;    // already Hindi
+        if (COVERAGE_ALLOW.some(function (re) { return re.test(raw); })) continue;
+        if (names.has(raw)) continue;                 // proper nouns (R3)
+        const head = raw.slice(0, 48);
+        if (!seen.has(head)) seen.set(head, 0);
+        seen.set(head, seen.get(head) + 1);
+      }
+    });
+    seen.forEach(function (count, head) { out.push({ n: count, sample: head }); });
+    out.sort(function (a, b) { return b.n - a.n; });
+    return { lang: lang, unhandled: out };
+  }
+
   DIE.I18n = {
     init: init,
     set: set,
@@ -344,6 +402,7 @@
     formatMonth: formatMonth,
     lang: function () { return lang; },
     audit: audit,
+    auditCoverage: auditCoverage,
   };
 
   function wire() {

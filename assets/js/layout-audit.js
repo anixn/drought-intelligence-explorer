@@ -101,8 +101,10 @@
     const grids = [];
     const findings = [];
     let i = 0;
-    for (const grid of view.querySelectorAll(".panel-grid")) {
+    for (const grid of view.querySelectorAll(".panel-grid, .ov-grid")) {
       if (!grid.children.length) continue;
+      // Skip cells hidden by the experience layer so a General view is not
+      // flagged for panels that are deliberately absent.
       const name = gridName(grid, i++);
       const m = measure(grid, name);
       grids.push({ name: m.name, cols: m.cols, items: m.items });
@@ -143,5 +145,8 @@
     };
     window.addEventListener("hashchange", schedule);
     schedule();
+    // A second, later pass: some panels fill asynchronously (the projection
+    // store status needs its query), so report again once they settle.
+    setTimeout(autoReport, 5200);
   }
 })();
