@@ -72,7 +72,7 @@ Declared in markup with `data-x="scientific"` on the panel, lens button or produ
 |---|---|---|
 | Overview | intro, KPI strip, `mapPanel`, `tsPanel` | ask band, `rankPanel`, `distPanel`, `evoPanel` |
 | Historical (lens) | — | whole lens (`#tabHistorical`, `#viewHistorical`) |
-| Events | `catPanel`, `evtTimelinePanel` | `evtDistPanel`, `evtDetailPanel`, `sensPanel` (detail still opens from the catalogue) |
+| Events | `catPanel`, `evtTimelinePanel`, plus `evtDetailPanel` when an event is opened | `evtDistPanel`, `sensPanel` |
 | Propagation (lens) | — | whole lens; route opens Scientific |
 | Cross-validation (lens) | — | whole lens; route opens Scientific |
 | District profile | `dpHeadlinePanel`, `dpTrendPanel` | `dpStripPanel`, `dpEventPanel`, `dpEraPanel` |
@@ -88,13 +88,14 @@ Panel counts are a **maximum**, not a target: if a panel is empty for the select
 
 ### 4.3 The control
 
-A two-segment control in the topbar, before the help utilities:
+One **swap button** in the topbar, before the help utilities:
 
-- Labels **General** / **Scientific**; Hindi **सामान्य** / **वैज्ञानिक**.
-- 30 px tall, 9 px radius on desktop; 34 px on phones (D23). At ≤900 px the control shows the active label only and opens a two-item menu (`role="menu"`), so the topbar does not overflow at 375 px.
-- `aria-pressed` on the active segment; a visible focus ring from `--accent` (D22); keyboard operable (Enter/Space/Arrow keys).
+- It names the view you would switch **to** — **General** in Scientific, **Scientific** in General — with a two-arrow icon; Hindi **सामान्य** / **वैज्ञानिक**. The current mode is stated by the button's position in the flow, its tooltip (“Currently: Scientific view”) and the chooser copy; the action is never ambiguous.
+- 30 px tall, 9 px radius on desktop; 34 px on phones (D23). The text label shows above 1420 px; from 1101–1420 px it is icon-only (30 px) and at ≤1100 px it is a 38 px icon target. `aria-label` and the shared `data-tip` explainer carry the words at every width.
+- `aria-pressed` is deliberately **not** used: this is an action (“switch to X”), not a toggle that reports its own state. Keyboard: Enter/Space activates, focus ring from `--accent` (D22).
 - Switching marks every view dirty and re-renders the current view, so Plotly/Leaflet size themselves in visible containers. It never reloads data or the indicator.
-- Direct links to advanced routes auto-select Scientific and update the control; no toast, no modal, no surprise.
+- Direct links to advanced routes auto-select Scientific and update the control; no toast, no modal, no surprise. Auto-selection is **not persisted**: a later bare visit still asks once.
+- To keep the one-row topbar honest at 1441–1750 px, the descriptive **Data mode** chip is hidden in that band (it already was below 1440 px); Documentation → Data status still states it. The control then fits without lapping the word mark at 320–1920 px (measured).
 
 ### 4.4 Narrative around the switch
 
@@ -283,6 +284,15 @@ All ten automated checks green, Owner signs the glossary and 20-string sample, z
 Rollback: remove the two script tags and the topbar controls; the `data-x` attributes and the dictionary are inert. No migration, no schema, no data rollback.
 
 ---
+
+## 10b. Implementation log
+
+| Task | State | Measured |
+|---|---|---|
+| **M11.1 Experience core** | **BUILT 2026-12-13** (`data-experience`, `experience.js`, chooser, topbar swap button, `data-x` registry, survivor promotion, `exp` URL, `Permalink` integration) | 11 routes × both modes: 0 console errors, `scrollW = clientW` at 320/375/390/760/1024/1100/1286/1420/1440/1500/1600/1750/1800/1920; General panels — Overview `mapPanel, tsPanel`, Events `catPanel, evtTimelinePanel`, District `dpHeadlinePanel, dpTrendPanel`, Projections `projControlPanel, projMapPanel`, Atlas `atlasControlPanel, atlasMapPanel, atlasCaveatPanel`, Summary `sumControlPanel, sumMapPanel, sumTrajPanel, sumCaveatPanel`; Atlas/Projections survivor promoted to 964 px and restored to `half` in Scientific; `DIE.panelAudit()` 0 findings in both modes; KPI values identical (`2,509,579 km²`, `1,485,214 km²`, `−1.25`, `508 / 724`); chooser: Escape → Scientific, focus returns to the swap button, shared/docs links bypass it, blocked localStorage boots; deep `#historical`/`#propagation` upgrades to Scientific without persisting; Copy link carries one `exp` key; `selftest.py` 82 PASS, `regression_check.py` 735 PASS, `build_status.py --check` PASS |
+| M11.2 i18n core | pending | — |
+| M11.3 Chrome dictionary | pending | — |
+| M11.4 QA + release | pending | — |
 
 ## 11. Open items
 

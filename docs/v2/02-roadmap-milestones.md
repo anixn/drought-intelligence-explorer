@@ -258,7 +258,7 @@ Work Tier 2 (O01–O12) in worth order; Tier 3 items only when their data/licenc
 | Task | Content | Gate |
 |---|---|---|
 | M11.0 | Plan, register D27/D28, roadmap and tracker entry (docs only) | docs consistent; no code change |
-| M11.1 | **Experience core:** `data-experience` on `<html>`, `experience.js`, topbar General/Scientific control, one-time accessible chooser, storage + `exp` URL, panel/lens `data-x="scientific"` registry, General re-render and survivor promotion | 11 routes × 2 modes: 0 console errors, `panelAudit()` 0, KPI/table numbers identical, advanced deep links auto-Scientific |
+| M11.1 | **Experience core — BUILT 2026-12-13:** `data-experience` on `<html>`, `experience.js`, topbar General/Scientific control, one-time accessible chooser, storage + `exp` URL, panel/lens `data-x="scientific"` registry, General re-render and survivor promotion | 11 routes × 2 modes: 0 console errors, `panelAudit()` 0, KPI/table numbers identical, advanced deep links auto-Scientific |
 | M11.2 | **i18n core:** Noto Devanagari tokens and link, `i18n.js`, `hi.json` skeleton, language control, month names, dynamic `t()` sites, English fallback and lossless switch-back | English mode behaviour byte-identical; Hindi toggle renders, no tofu, no overflow at 320–390 px |
 | M11.3 | **Chrome dictionary:** nav, rail, panel titles/notes, KPI, buttons, toasts, chooser, tour; `i18n_audit.py` + CI gate | audit 100 % of declared scope; 0 district-name collisions; Owner sample review |
 | M11.4 | **QA + release:** 2×2 route battery at 1286/390 px, export identity, manuscript capture suffix, docs/tour, release notes v2.1.0 | exit gate below; Owner signs glossary and β removal |

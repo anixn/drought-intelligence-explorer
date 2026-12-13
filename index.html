@@ -34,6 +34,27 @@
       content="Ankit Deshmukh, Ph.D. — Pandit Deendayal Energy University"
     />
     <meta name="theme-color" content="#F6F1E6" />
+    <!-- D27: resolve the experience before first paint so a General reader
+         never sees the Scientific layout flash. experience.js validates the
+         values again at boot; this only sets the attribute. -->
+    <script>
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search);
+          var h = (location.hash || "").split("?")[1] || "";
+          var v = String(
+            q.get("exp") || new URLSearchParams(h).get("exp") || "",
+          ).toLowerCase();
+          if (v !== "general" && v !== "scientific") {
+            v = localStorage.getItem("die.experience");
+          }
+          if (v !== "general" && v !== "scientific") v = "scientific";
+          document.documentElement.setAttribute("data-experience", v);
+        } catch (e) {
+          document.documentElement.setAttribute("data-experience", "scientific");
+        }
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg?v=2026-11-26c" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -49,7 +70,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-11-26c" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-13b" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -103,6 +124,33 @@
            reserved for eras/products that render data; "How to use" opens the
            standalone tour, Documentation opens the docs workspace. -->
       <nav class="topnav" aria-label="Help and reference">
+        <!-- D27: one control, two experiences. The label names the view you
+             would switch TO; the tooltip and the chooser explain both. -->
+        <button
+          type="button"
+          class="exp-toggle"
+          id="expToggle"
+          aria-label="Switch to General view"
+          data-tip-title="Two ways to read the record"
+          data-tip-body="General keeps the essential answer: the map, the headline numbers and one trend. Scientific shows every lens, method and export. Switch at any time."
+        >
+          <svg
+            class="tu-ic"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7h13M13 3l4 4-4 4" />
+            <path d="M20 17H7M11 21l-4-4 4-4" />
+          </svg>
+          <span class="exp-toggle-label" id="expToggleLabel">General</span>
+        </button>
         <a
           class="top-util"
           id="tourLink"
@@ -779,6 +827,7 @@
             </a>
             <a
               class="tab-group tab-group-tool"
+              data-x="scientific"
               href="#engine"
               data-group="tools"
               data-tip-title="Engine Lab"
@@ -827,6 +876,7 @@
                 type="button"
                 role="tab"
                 id="tabHistorical"
+                data-x="scientific"
                 data-lens="historical"
                 aria-selected="false"
                 aria-controls="viewHistorical"
@@ -881,6 +931,7 @@
                 type="button"
                 role="tab"
                 id="tabPropagation"
+                data-x="scientific"
                 data-lens="propagation"
                 aria-selected="false"
                 aria-controls="viewPropagation"
@@ -910,6 +961,7 @@
                 type="button"
                 role="tab"
                 id="tabCrossval"
+                data-x="scientific"
                 data-lens="crossval"
                 aria-selected="false"
                 aria-controls="viewCrossval"
@@ -1075,6 +1127,7 @@
                 type="button"
                 role="tab"
                 id="tabEngine"
+                data-x="scientific"
                 data-lens="engine"
                 aria-selected="false"
                 aria-controls="viewEngine"
@@ -1173,7 +1226,7 @@
                workspace that holds the evidence. The cards never re-state a
                number — they point at where the number, its window and its
                sample size live. -->
-          <section class="ask-band" aria-labelledby="askHeading">
+          <section class="ask-band" data-x="scientific" aria-labelledby="askHeading">
             <div class="ask-head">
               <h2 id="askHeading">Ask the record</h2>
               <p>
@@ -1444,7 +1497,7 @@
           <!-- District ranking paired with distribution; temporal evolution -->
           <div class="ov-grid">
             <div class="ov-stack">
-              <section class="panel chart-panel" id="rankPanel">
+              <section class="panel chart-panel" id="rankPanel" data-x="scientific">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Most affected districts</h2>
@@ -1476,7 +1529,7 @@
               <p class="chart-foot" id="rankFoot">—</p>
               </section>
 
-              <section class="panel chart-panel" id="distPanel">
+              <section class="panel chart-panel" id="distPanel" data-x="scientific">
                 <div class="panel-head">
                   <div class="panel-titles">
                     <h2 class="panel-title">Severity distribution</h2>
@@ -1488,7 +1541,7 @@
               </section>
             </div>
 
-            <section class="panel chart-panel" id="evoPanel">
+            <section class="panel chart-panel" id="evoPanel" data-x="scientific">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Drought evolution</h2>
@@ -2039,7 +2092,7 @@
               <div class="chart-box" id="evtTimelineChart"></div>
               <p class="chart-foot" id="evtTimelineFoot">—</p>
             </section>
-            <section class="panel chart-panel" id="evtDistPanel">
+            <section class="panel chart-panel" id="evtDistPanel" data-x="scientific">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">
@@ -2077,7 +2130,7 @@
           </section>
 
           <!-- Sensitivity -->
-          <section class="panel" id="sensPanel">
+          <section class="panel" id="sensPanel" data-x="scientific">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">Event definition sensitivity</h2>
@@ -2568,7 +2621,7 @@
           <div class="proj-banner" id="projBanner" role="note"></div>
 
           <div class="panel-grid">
-            <section class="panel" id="projStatusPanel" data-span="half" aria-label="Projection store status">
+            <section class="panel" id="projStatusPanel" data-span="half" data-x="scientific" aria-label="Projection store status">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Store status</h2>
@@ -2688,7 +2741,7 @@
             </section>
           </div>
 
-          <section class="panel" id="projCheckPanel" aria-label="Selection check">
+          <section class="panel" id="projCheckPanel" data-x="scientific" aria-label="Selection check">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">Selection check</h2>
@@ -2714,7 +2767,7 @@
           </section>
 
           <div class="panel-grid" id="projViewsGrid">
-            <section class="panel" id="projBandPanel" aria-label="Ensemble band chart">
+            <section class="panel" id="projBandPanel" data-x="scientific" aria-label="Ensemble band chart">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Ensemble band</h2>
@@ -2747,7 +2800,7 @@
             </section>
           </div>
 
-          <section class="panel" id="projRankingPanel" aria-label="Model ranking">
+          <section class="panel" id="projRankingPanel" data-x="scientific" aria-label="Model ranking">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">Model ranking</h2>
@@ -2780,7 +2833,7 @@
             <p class="table-help" id="projRankingNote"></p>
           </section>
 
-          <section class="panel" id="projDivPanel" aria-label="SPI-SPEI divergence map">
+          <section class="panel" id="projDivPanel" data-x="scientific" aria-label="SPI-SPEI divergence map">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">SPI&#8211;SPEI divergence</h2>
@@ -2796,7 +2849,7 @@
             <p class="table-help" id="projDivNote"></p>
           </section>
 
-          <section class="panel" id="projEventsPanel" aria-label="Future drought events">
+          <section class="panel" id="projEventsPanel" data-x="scientific" aria-label="Future drought events">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">Future drought events</h2>
@@ -2833,7 +2886,7 @@
             <p class="table-help" id="projEventsNote"></p>
           </section>
 
-          <section class="panel" id="projRoadmapPanel" aria-label="Maintenance and known limits">
+          <section class="panel" id="projRoadmapPanel" data-x="scientific" aria-label="Maintenance and known limits">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">Maintenance &amp; known limits</h2>
@@ -3010,7 +3063,7 @@
               </p>
             </section>
 
-            <section class="panel" id="sumStatePanel" aria-label="Per-state summary">
+            <section class="panel" id="sumStatePanel" data-x="scientific" aria-label="Per-state summary">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Per-state summary</h2>
@@ -3179,7 +3232,7 @@
               <p class="table-help" id="atlasMapNote">loading…</p>
             </section>
 
-            <section class="panel" id="atlasSharePanel" data-span="half" aria-label="Class shares">
+            <section class="panel" id="atlasSharePanel" data-span="half" data-x="scientific" aria-label="Class shares">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Drought-class shares</h2>
@@ -3444,7 +3497,7 @@
               <p class="table-help" id="dpReceipts"></p>
             </section>
 
-            <section class="panel panel-span-all" id="dpStripPanel" aria-label="All indicators this month">
+            <section class="panel panel-span-all" id="dpStripPanel" data-x="scientific" aria-label="All indicators this month">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">All indicators this month</h2>
@@ -3467,7 +3520,7 @@
               <p class="chart-foot" id="dpTrendFoot"></p>
             </section>
 
-            <section class="panel" id="dpEventPanel" aria-label="Drought events for this district">
+            <section class="panel" id="dpEventPanel" data-x="scientific" aria-label="Drought events for this district">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Drought events</h2>
@@ -3493,7 +3546,7 @@
               <p class="table-help" id="dpEventNote"></p>
             </section>
 
-            <section class="panel" id="dpEraPanel" aria-label="Era context">
+            <section class="panel" id="dpEraPanel" data-x="scientific" aria-label="Era context">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Era context</h2>
@@ -5697,6 +5750,66 @@ LIMIT 15;</pre>
       aria-live="polite"
     ></div>
 
+    <!-- ================= EXPERIENCE CHOOSER (D27) =================
+         Asked once on a bare first visit, never when the URL already carries
+         an experience, a shared study context or an analytical route. The
+         data loads behind it; closing chooses Scientific (the published
+         default) and remembers the answer. -->
+    <div class="exp-chooser" id="expChooser" hidden>
+      <div
+        class="exp-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="expChooserTitle"
+        aria-describedby="expChooserDesc"
+      >
+        <button
+          type="button"
+          class="icon-btn exp-close"
+          id="expChooserClose"
+          aria-label="Close and use the Scientific view"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+        <div class="exp-eyebrow">Welcome</div>
+        <h2 id="expChooserTitle">How would you like to read the record?</h2>
+        <p class="exp-desc" id="expChooserDesc">
+          Both views read the same data. You can switch at any time from the
+          top bar, and your choice is remembered on this device.
+        </p>
+        <div class="exp-options">
+          <button type="button" class="exp-card" data-exp-choice="general">
+            <span class="exp-card-kicker">Essential</span>
+            <span class="exp-card-title">General</span>
+            <span class="exp-card-body"
+              >The short answer: where drought is, how severe it is, and how it
+              has moved. A map, the headline numbers and one trend.</span
+            >
+            <span class="exp-card-go">Start simple &rarr;</span>
+          </button>
+          <button type="button" class="exp-card" data-exp-choice="scientific">
+            <span class="exp-card-kicker">Full instrument</span>
+            <span class="exp-card-title">Scientific</span>
+            <span class="exp-card-body"
+              >Every lens, method, uncertainty note and export &mdash; the
+              complete research view.</span
+            >
+            <span class="exp-card-go">Open the full analysis &rarr;</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- boot overlay -->
     <div class="boot-overlay" id="bootOverlay">
       <div class="boot-card">
@@ -5755,7 +5868,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-13a";
+        var ASSET_VERSION = "2026-12-13b";
         var LIBS = {
           L: {
             local: "assets/js/vendor/leaflet.js",
@@ -5778,6 +5891,7 @@ LIMIT 15;</pre>
         };
         var MODULES = [
           "data-loader",
+          "experience",
           "stats",
           "filters",
           "telemetry",

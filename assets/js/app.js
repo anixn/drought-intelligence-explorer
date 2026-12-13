@@ -226,6 +226,25 @@
         toast('Running from the file system',
           'Browsers block fetch() on file:// — start a local server, e.g. python3 -m http.server', 'warn');
       }
+
+      // D27: resolve the experience before the first render. On a bare first
+      // visit this is the one-time chooser; otherwise it applies the stored
+      // preference or the URL. The data loads behind the dialog.
+      if (DIE.Experience) {
+        DIE.Experience.onChange = function (next) {
+          Object.keys(DIRTY).forEach(function (k) { DIRTY[k] = true; });
+          if (!DIE.App || !DIE.App.ready) return;   // boot renders with the mode already set
+          if (next === 'general' && DIE.Experience.isAdvanced(currentTab)) {
+            switchTab('overview', true);
+          } else {
+            renderAll();
+            DIE.Experience.applyView(currentTab);
+            if (DIE.Permalink) DIE.Permalink.sync(currentTab);
+          }
+        };
+        await DIE.Experience.init();
+      }
+
       setBoot('Loading dataset metadata…', 12);
       await DIE.loader.metadata();
 
@@ -295,6 +314,7 @@
       syncTopbarHeight();
       await routeFromHash();
       if (DIE.Permalink) DIE.Permalink.init();
+      DIE.App.ready = true;
 
       setBoot('Ready', 100);
       setTimeout(() => { $('bootOverlay').classList.add('is-hidden'); busy(false); }, 250);
@@ -321,6 +341,12 @@
     const tab = TABS.find((t) => t.id === which) || TABS[0];
     currentTab = tab.id;
     DIE.currentTab = tab.id;
+    // D27: an analytical surface is a Scientific surface. A link/hash change
+    // to one upgrades silently; the control label follows.
+    if (DIE.Experience && DIE.Experience.mode() === 'general' &&
+        DIE.Experience.isAdvanced(tab.id)) {
+      DIE.Experience.set('scientific', { persist: false, notify: false });
+    }
     TABS.forEach((t) => {
       const view = $(t.view), btn = $(t.btn);
       const active = t.id === tab.id;
@@ -338,6 +364,9 @@
     } else if (push !== false && location.hash !== '#' + tab.id) {
       history.replaceState(null, '', '#' + tab.id);
     }
+    // D27: promote the survivor of a declared half-width panel pair when the
+    // General view hides its partner (D25 R3), and re-check on every entry.
+    if (DIE.Experience) DIE.Experience.applyView(tab.id);
     // Lazy init + render only when the tab needs it. DIRTY starts true for
     // every tab and is set on state changes while the tab is hidden.
     if (DIRTY[tab.id]) {
@@ -3541,6 +3570,8 @@
   DIE.App = {
     init, toast, renderAll, switchTab, Views,
     citationText, citationLines, shareCard,
+    ready: false,
+    Experience: DIE.Experience,
   };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

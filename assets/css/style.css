@@ -8093,3 +8093,213 @@ td .sparse-tag,
     min-width: 74px;
   }
 }
+
+/* ===========================================================================
+   M11.1: two experiences (D27)
+   The mode only hides declared chrome. `data-x="scientific"` marks a panel,
+   lens or product that needs the research view; General leaves everything
+   else (including every era/caveat note) in place. No markup is removed and
+   no number is recomputed. The chooser is the one-time first-visit gate.
+   =========================================================================== */
+[data-experience="general"] [data-x="scientific"] {
+  display: none !important;
+}
+
+/* One control in the topbar. The label names the mode you would switch TO,
+   so the action is unambiguous; it becomes icon-only where the bar is tight
+   (the aria-label and tooltip carry the words). */
+.exp-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--ctl-h);
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--ctl-r);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: var(--t-12);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.exp-toggle:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-ink);
+}
+.exp-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.exp-toggle .tu-ic {
+  flex: 0 0 auto;
+  opacity: 0.85;
+}
+@media (max-width: 1420px) {
+  .exp-toggle .exp-toggle-label {
+    display: none;
+  }
+  .exp-toggle {
+    width: var(--ctl-h);
+    padding: 0;
+    justify-content: center;
+  }
+  .topbar {
+    gap: 14px;
+  }
+}
+
+/* --- one-time chooser ---------------------------------------------------- */
+body.exp-choosing {
+  overflow: hidden;
+}
+.exp-chooser {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(46, 40, 32, 0.42);
+}
+.exp-chooser[hidden] {
+  display: none;
+}
+.exp-dialog {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: calc(100dvh - 36px);
+  overflow: auto;
+  padding: 30px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(46, 40, 32, 0.22);
+  text-align: left;
+}
+.exp-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.exp-eyebrow {
+  font-size: var(--t-10);
+  font-weight: 700;
+  letter-spacing: var(--track-eyebrow-wide);
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.exp-dialog h2 {
+  margin: 8px 0 8px;
+  font-family: var(--serif);
+  font-size: 25px;
+  line-height: 1.22;
+  color: var(--ink-strong);
+}
+.exp-desc {
+  margin: 0 0 20px;
+  max-width: 62ch;
+  font-size: var(--t-13);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.exp-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.exp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px 18px 16px;
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, transform 0.12s;
+}
+.exp-card:hover,
+.exp-card:focus-visible {
+  border-color: var(--accent);
+  background: var(--surface);
+  outline: none;
+}
+.exp-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.exp-card-kicker {
+  font-size: var(--t-10);
+  font-weight: 700;
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.exp-card-title {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+.exp-card-body {
+  font-size: var(--t-13);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.exp-card-go {
+  margin-top: 8px;
+  font-size: var(--t-12);
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+@media (max-width: 640px) {
+  .exp-chooser {
+    padding: 12px;
+  }
+  .exp-dialog {
+    padding: 22px 18px;
+    max-height: calc(100dvh - 24px);
+  }
+  .exp-dialog h2 {
+    font-size: 21px;
+  }
+  .exp-options {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exp-toggle,
+  .exp-card {
+    transition: none;
+  }
+}
+
+/* The 800 px rule above (short labels) comes later in the file than the
+   620 px icon-only rule, so between 320 and 620 px it re-showed the labels.
+   With the experience control in the topbar the phone row needs the icons
+   only; the links keep their aria-labels. */
+@media (max-width: 620px) {
+  .topnav .tu-full,
+  .topnav .tu-short {
+    display: none;
+  }
+}
+
+/* Above 1440 px the "Data mode" status chip re-appeared and widened the
+   status cluster by 227 px, squeezing the brand below its word mark once the
+   experience control joined the nav. It is descriptive, not a live state
+   (Documentation -> Data status carries it), so keep it out of the one-row
+   topbar until there is room for the brand, the utilities and all chips. */
+@media (max-width: 1750px) {
+  .topbar-status #chipDataMode {
+    display: none;
+  }
+}
