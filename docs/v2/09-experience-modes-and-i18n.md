@@ -76,11 +76,13 @@ Declared in markup with `data-x="scientific"` on the panel, lens button or produ
 | Propagation (lens) | — | whole lens; route opens Scientific |
 | Cross-validation (lens) | — | whole lens; route opens Scientific |
 | District profile | `dpHeadlinePanel`, `dpTrendPanel` | `dpStripPanel`, `dpEventPanel`, `dpEraPanel` |
+| Projections (product) | — | whole product (both lenses); route opens Scientific (Owner: "projections we don't need in this") |
+| Drought to 2100 (lens) | — | whole lens; route opens Scientific |
+| Atlas (product) | — | whole product; route opens Scientific |
 | Engine Lab (product) | — | whole product; route opens Scientific |
-| Projections | `projControlPanel`, `projMapPanel` (the view intro keeps "simulations, never forecasts") | `projStatusPanel`, `projCheckPanel`, `projBandPanel`, `projRankingPanel`, `projDivPanel`, `projEventsPanel`, `projRoadmapPanel` |
-| Drought to 2100 | `sumControlPanel`, `sumMapPanel`, `sumTrajPanel`, `sumCaveatPanel` | `sumStatePanel` |
-| Atlas | `atlasControlPanel`, `atlasMapPanel`, `atlasCaveatPanel` | `atlasSharePanel` |
 | Documentation | all sections | none (reference material is not an analytics lens) |
+
+General therefore offers **one product — Record** (Overview, Drought Events, District profile) plus Documentation. Controls and the mandatory caveat/era panels are never counted as answer panels and are never hidden.
 
 Panel counts are a **maximum**, not a target: if a panel is empty for the selected indicator it still hides through its existing empty-state logic. The caveat/reading-guide panels are never hidden where they carry the "projections are not forecasts" or era statement (R2/R9). A General view must never be left without its honest caveat.
 
@@ -290,8 +292,9 @@ Rollback: remove the two script tags and the topbar controls; the `data-x` attri
 | Task | State | Measured |
 |---|---|---|
 | **M11.1 Experience core** | **BUILT 2026-12-13** (`data-experience`, `experience.js`, chooser, topbar swap button, `data-x` registry, survivor promotion, `exp` URL, `Permalink` integration) | All 11 routes exercised across both modes (5 General views + district profile + 4 advanced deep links + Documentation): 0 console errors, `scrollW = clientW` at 320/375/390/760/1024/1100/1286/1420/1440/1500/1600/1750/1800/1920; General panels — Overview `mapPanel, tsPanel`, Events `catPanel, evtTimelinePanel`, District `dpHeadlinePanel, dpTrendPanel`, Projections `projControlPanel, projMapPanel`, Atlas `atlasControlPanel, atlasMapPanel, atlasCaveatPanel`, Summary `sumControlPanel, sumMapPanel, sumTrajPanel, sumCaveatPanel`; Atlas/Projections survivor promoted to 964 px and restored to `half` in Scientific; `DIE.panelAudit()` 0 findings in both modes; KPI values identical (`2,509,579 km²`, `1,485,214 km²`, `−1.25`, `508 / 724`); chooser: Escape → Scientific, focus returns to the swap button, shared/docs links bypass it, blocked localStorage boots; deep `#historical`/`#propagation` upgrades to Scientific without persisting; Copy link carries one `exp` key; `selftest.py` 82 PASS, `regression_check.py` 735 PASS, `build_status.py --check` PASS |
-| M11.2 i18n core | pending | — |
-| M11.3 Chrome dictionary | pending | — |
+| **M11.1b General simplification** | **BUILT 2026-12-13 (Owner: "General can be simplified, less complex terminology, hide lots of tab and merge; projections we don't need in this")** | Projections (both lenses) and Atlas join Engine Lab as hidden products, so General carries exactly one data product — Record (Overview, Drought Events, District profile) — plus Documentation; deep links to `#projections`, `#summary`, `#atlas` auto-open Scientific without persisting. A plainer-English wording layer (`assets/i18n/simple-en.json`, 26 strings + 5 attributes, applied only in General) renames the jargon chrome: Study context → Settings, Observation date → Month on the map, Geography → Where to look, Drought indicator → Drought measure, Analysis period → Years compared, Mean indicator → Average condition, z-score panels keep their units, Data mode → Data type, Availability → Data quality. Verified: General shows only the Record product, `panelAudit()` 0, 0 console errors; the Projections R3 finding seen mid-verification was a timing artifact (the store-status query fills after boot; at settle the pair is 442/431 px, the session-83 11 px) |
+| **M11.2 i18n core** | **BUILT 2026-12-13** (`assets/js/i18n.js`, Noto Sans/Serif Devanagari link + `--font-hi`/`--serif-hi` tokens, topbar language control, `lang` URL/persistence, browser-language default, English fallback, scoped MutationObserver) | Toggle EN ↔ हिंदी: `<html lang>` and `body[data-lang]` follow; Devanagari renders in Noto (fonts loaded), no tofu, no overflow at 390 px (brandRight 206 < navLeft 220); switching back to English restores every string losslessly; a first visit from a `hi` browser opens the chooser in Hindi; exports stay English (Events CSV byte-identical across `?exp=scientific&lang=en` and `?exp=general&lang=hi`); 0 console errors |
+| **M11.3 Chrome dictionary + audit** | **BUILT 2026-12-13** (`assets/i18n/hi.json` ~230 strings + 34 attributes; `scripts/i18n_audit.py` `--check` in CI) | Audit: 232 chrome strings in scope — 216 translated by hi.json, 17 allow-listed as intentionally English (brand name, SQL, year windows, citations, legend placeholders); 0 collisions with district/state names; `--check` PASS. Dynamic strings still English (topbar chips, receipts row, KPI sub-lines, selected-district read-outs) — the M11.4 `t()` pass covers those |
 | M11.4 QA + release | pending | — |
 
 ## 11. Open items

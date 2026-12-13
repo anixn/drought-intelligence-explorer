@@ -62,6 +62,13 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400&display=swap"
       rel="stylesheet"
     />
+    <!-- D28: Devanagari faces. Poppins is rejected — it has no Devanagari
+         glyphs. Inter/Literata stay first so Latin keeps its published voice;
+         Devanagari falls through per glyph to Noto. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
     <link
       rel="stylesheet"
       href="assets/css/leaflet.css"
@@ -70,7 +77,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-13b" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-13c" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -150,6 +157,33 @@
             <path d="M20 17H7M11 21l-4-4 4-4" />
           </svg>
           <span class="exp-toggle-label" id="expToggleLabel">General</span>
+        </button>
+        <!-- D28: language control. The label names the language you would
+             switch TO; numbers, charts, names and downloads stay English. -->
+        <button
+          type="button"
+          class="lang-toggle"
+          id="langToggle"
+          aria-label="Switch language to Hindi"
+          data-tip-title="Language / भाषा"
+          data-tip-body="Switch the interface language. Numbers, charts, district names and downloads stay in English so the science never changes."
+        >
+          <svg
+            class="tu-ic"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z" />
+          </svg>
+          <span class="lang-toggle-label" id="langToggleLabel">हिंदी</span>
         </button>
         <a
           class="top-util"
@@ -807,6 +841,7 @@
             </a>
             <a
               class="tab-group"
+              data-x="scientific"
               href="#projections"
               data-group="projections"
               data-tip-title="Projections · 2015–2100"
@@ -817,6 +852,7 @@
             </a>
             <a
               class="tab-group"
+              data-x="scientific"
               href="#atlas"
               data-group="atlas"
               data-tip-title="Atlas · 1901–2025"
@@ -1025,6 +1061,7 @@
                 type="button"
                 role="tab"
                 id="tabProjections"
+                data-x="scientific"
                 data-lens="projections"
                 aria-selected="false"
                 aria-controls="viewProjections"
@@ -1053,6 +1090,7 @@
                 type="button"
                 role="tab"
                 id="tabSummary"
+                data-x="scientific"
                 data-lens="summary"
                 aria-selected="false"
                 aria-controls="viewSummary"
@@ -1091,6 +1129,7 @@
                 type="button"
                 role="tab"
                 id="tabAtlas"
+                data-x="scientific"
                 data-lens="atlas"
                 aria-selected="false"
                 aria-controls="viewAtlas"
@@ -5868,7 +5907,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-13b";
+        var ASSET_VERSION = "2026-12-13c";
         var LIBS = {
           L: {
             local: "assets/js/vendor/leaflet.js",
@@ -5891,6 +5930,7 @@ LIMIT 15;</pre>
         };
         var MODULES = [
           "data-loader",
+          "i18n",
           "experience",
           "stats",
           "filters",

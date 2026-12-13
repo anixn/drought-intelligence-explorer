@@ -22,7 +22,7 @@
   const DIE = (window.DIE = window.DIE || {});
   const KEY = 'die.experience';
   const MODES = ['general', 'scientific'];
-  const ADVANCED = { historical: 1, propagation: 1, crossval: 1, engine: 1 };
+  const ADVANCED = { historical: 1, propagation: 1, crossval: 1, engine: 1, projections: 1, summary: 1, atlas: 1 };
   const SHARED = ['ind', 'date', 'ext', 'state', 'dist', 'from', 'to', 'season'];
   const $ = (id) => document.getElementById(id);
 
@@ -101,6 +101,10 @@
     mode = normalise(v) || 'scientific';
     document.documentElement.setAttribute('data-experience', mode);
     toggleLabel();
+    // D28: the plainer-English wording follows the mode in English.
+    if (DIE.I18n && DIE.I18n.onMode) {
+      try { DIE.I18n.onMode(); } catch (e) { console.error(e); }
+    }
   }
 
   /** The survivor of a declared half-width pair takes the whole row. */

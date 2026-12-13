@@ -230,6 +230,9 @@
       // D27: resolve the experience before the first render. On a bare first
       // visit this is the one-time chooser; otherwise it applies the stored
       // preference or the URL. The data loads behind the dialog.
+      if (DIE.I18n) {
+        await DIE.I18n.init();
+      }
       if (DIE.Experience) {
         DIE.Experience.onChange = function (next) {
           Object.keys(DIRTY).forEach(function (k) { DIRTY[k] = true; });

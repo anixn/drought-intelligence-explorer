@@ -1,0 +1,364 @@
+/* ===========================================================================
+ * i18n.js — language layer and General-mode wording (D28)
+ * ---------------------------------------------------------------------------
+ *  One engine, two dictionaries, both keyed by the exact rendered English
+ *  string (or attribute value):
+ *    · assets/i18n/hi.json        — Hindi (Devanagari) chrome;
+ *    · assets/i18n/simple-en.json — plainer English wording for General mode.
+ *
+ *  Invariants:
+ *    - numbers, dates in data, district/state names, indicator codes, units,
+ *      chart internals, citation strings, export headers and code stay
+ *      English — they are never dictionary keys and exports never touch the
+ *      DOM (R2/R10/D15);
+ *    - a missing key falls back to the English text by construction, so a
+ *      partial dictionary can never blank the interface;
+ *    - the original text is kept on the node, so switching back is lossless;
+ *    - `scripts/i18n_audit.py --check` fails CI on any chrome string that is
+ *      neither translated nor explicitly allow-listed as English.
+ * =========================================================================== */
+(function () {
+  'use strict';
+
+  const DIE = (window.DIE = window.DIE || {});
+  const KEY = 'die.language';
+  const LANGS = ['en', 'hi'];
+  const ATTRS = ['title', 'aria-label', 'placeholder', 'data-tip-title', 'data-tip-body'];
+  const SKIP = 'script,style,svg,code,pre,kbd,samp,.mono,[data-i18n-skip]';
+  const SCOPES = ['#topbar', '#sidebar', '#workspace', '#toastStack', '#navTip', '#expChooser', 'footer'];
+  const MONTHS_HI = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून',
+    'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+  const $ = (id) => document.getElementById(id);
+
+  let lang = 'en';
+  let hi = null;      // { text: {}, attrs: {}, meta: {} }
+  let simple = null;  // { text: {}, attrs: {} }
+  let applying = false;
+  let scheduled = 0;
+  let observer = null;
+  let pendingNodes = [];
+
+  function normalise(v) {
+    v = String(v == null ? '' : v).toLowerCase();
+    return LANGS.indexOf(v) >= 0 ? v : null;
+  }
+
+  function stored() {
+    try { return normalise(localStorage.getItem(KEY)); } catch (e) { return null; }
+  }
+
+  function persist(v) {
+    try { localStorage.setItem(KEY, v); } catch (e) { /* private mode */ }
+  }
+
+  function urlLang() {
+    try {
+      const q = new URLSearchParams(location.search);
+      const h = String(location.hash || '').split('?')[1] || '';
+      return normalise(q.get('lang')) || normalise(new URLSearchParams(h).get('lang'));
+    } catch (e) { return null; }
+  }
+
+  function stripSearchLang() {
+    try {
+      const u = new URL(location.href);
+      if (!u.searchParams.has('lang')) return;
+      u.searchParams.delete('lang');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (e) { /* ignore */ }
+  }
+
+  function experienceMode() {
+    return document.documentElement.getAttribute('data-experience') || 'scientific';
+  }
+
+  function versioned(path) {
+    const v = (typeof window.ASSET_VERSION === 'string') ? window.ASSET_VERSION : null;
+    return v ? path + '?v=' + v : path;
+  }
+
+  function loadJSON(path) {
+    return fetch(versioned(path), { cache: 'force-cache' })
+      .then(function (r) { if (!r.ok) throw new Error(path + ' -> ' + r.status); return r.json(); });
+  }
+
+  /* ---- dictionaries active right now ------------------------------------ */
+  function textDict() {
+    if (lang === 'hi') return hi && hi.text ? hi.text : null;
+    if (experienceMode() === 'general') return simple && simple.text ? simple.text : null;
+    return null;
+  }
+
+  function attrDict() {
+    if (lang === 'hi') return hi && hi.attrs ? hi.attrs : null;
+    if (experienceMode() === 'general') return simple && simple.attrs ? simple.attrs : null;
+    return null;
+  }
+
+  /* ---- apply / restore --------------------------------------------------- */
+  function walkText(root, dict) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = walker.nextNode())) {
+      const parent = n.parentElement;
+      if (!parent || parent.closest(SKIP)) continue;
+      const raw = n.nodeValue;
+      if (!raw || !raw.trim()) continue;
+      if (n.__dieI18n !== undefined) continue;           // already translated
+      const key = raw.replace(/\s+/g, ' ').trim();
+      const rep = dict[key];
+      if (rep === undefined || rep === key) continue;
+      const lead = raw.slice(0, raw.length - raw.replace(/^\s+/, '').length);
+      const trail = raw.slice(raw.replace(/\s+$/, '').length);
+      n.__dieI18n = raw;
+      n.nodeValue = lead + rep + trail;
+    }
+  }
+
+  function walkAttrs(root, dict) {
+    let base = root;
+    if (base.nodeType !== 1) {
+      base = base.parentElement;   // a text node carries no attributes
+      if (!base) return;
+    }
+    const els = [base].concat(Array.prototype.slice.call(base.querySelectorAll('*')));
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      if (el.__dieAttr) continue;
+      for (let a = 0; a < ATTRS.length; a++) {
+        const attr = ATTRS[a];
+        const val = el.getAttribute(attr);
+        if (!val) continue;
+        const rep = dict[val];
+        if (rep === undefined || rep === val) continue;
+        el.__dieAttr = el.__dieAttr || {};
+        el.__dieAttr[attr] = val;
+        el.setAttribute(attr, rep);
+      }
+    }
+  }
+
+  function restore(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.__dieI18n !== undefined) {
+        n.nodeValue = n.__dieI18n;
+        delete n.__dieI18n;
+      }
+    }
+    let base = root;
+    if (base.nodeType !== 1) {
+      base = base.parentElement;
+      if (!base) return;
+    }
+    const els = [base].concat(Array.prototype.slice.call(base.querySelectorAll('*')));
+    els.forEach(function (el) {
+      if (!el.__dieAttr) return;
+      Object.keys(el.__dieAttr).forEach(function (attr) {
+        el.setAttribute(attr, el.__dieAttr[attr]);
+      });
+      delete el.__dieAttr;
+    });
+  }
+
+  /** Translate (or restore) one subtree under the currently active dicts. */
+  function apply(root) {
+    const target = root || document.body;
+    if (!target) return;
+    applying = true;
+    try {
+      restore(target);
+      const dict = textDict();
+      if (dict) walkText(target, dict);
+      const attrs = attrDict();
+      if (attrs) walkAttrs(target, attrs);
+    } catch (e) { console.error('[i18n]', e); }
+    applying = false;
+  }
+
+  function applyAll() {
+    SCOPES.forEach(function (sel) {
+      const el = document.querySelector(sel);
+      if (el) apply(el);
+    });
+  }
+
+  /* ---- observer for lazily rendered panels ------------------------------- */
+  function schedule() {
+    if (scheduled) return;
+    scheduled = window.setTimeout(function () {
+      scheduled = 0;
+      if (applying) return;
+      const dict = textDict();
+      const attrs = attrDict();
+      if (!dict && !attrs) return;
+      applying = true;
+      try {
+        // Only subtrees that changed since the last pass are walked; restore()
+        // is skipped here so text an engine just wrote is not reverted first.
+        const pending = pendingNodes;
+        pendingNodes = [];
+        pending.forEach(function (n) {
+          if (dict) walkText(n, dict);
+          if (attrs) walkAttrs(n, attrs);
+        });
+      } catch (e) { console.error('[i18n]', e); }
+      applying = false;
+    }, 60);
+  }
+
+  function observe() {
+    if (observer || typeof MutationObserver === 'undefined') return;
+    observer = new MutationObserver(function (records) {
+      if (applying) return;
+      for (let i = 0; i < records.length; i++) {
+        const r = records[i];
+        if (r.type === 'characterData') {
+          if (r.target && r.target.parentElement && !r.target.parentElement.closest(SKIP)) {
+            pendingNodes.push(r.target.parentElement);
+          }
+          continue;
+        }
+        for (let j = 0; j < r.addedNodes.length; j++) {
+          const n = r.addedNodes[j];
+          if (n.nodeType === 1 && n.closest && n.closest(SKIP)) continue;
+          pendingNodes.push(n);
+        }
+      }
+      if (pendingNodes.length) schedule();
+    });
+    SCOPES.forEach(function (sel) {
+      const el = document.querySelector(sel);
+      if (el) observer.observe(el, { childList: true, subtree: true, characterData: true });
+    });
+  }
+
+  /* ---- public surface ----------------------------------------------------- */
+  function label() {
+    const btn = $('langToggle');
+    const label = $('langToggleLabel');
+    if (!btn) return;
+    const next = lang === 'en' ? 'हिंदी' : 'EN';
+    if (label) label.textContent = next;
+    btn.setAttribute('aria-label', lang === 'en' ? 'Switch language to Hindi' : 'Switch language to English');
+    btn.setAttribute('data-tip-title', lang === 'en' ? 'Language / भाषा' : 'Language');
+    btn.setAttribute('data-tip-body', lang === 'en'
+      ? 'Switch the interface language. Numbers, charts, district names and downloads stay in English so the science never changes.'
+      : 'Switch the interface language back to English.');
+  }
+
+  /** Public setter. Loads the dictionary on first use, then repaints. */
+  function set(v, opts) {
+    opts = opts || {};
+    const next = normalise(v);
+    if (!next) return lang;
+    const go = function () {
+      lang = next;
+      document.documentElement.setAttribute('lang', next);
+      document.body.setAttribute('data-lang', next);
+      persist(next);
+      stripSearchLang();
+      label();
+      applyAll();
+    };
+    if (next === 'hi' && !hi) {
+      return loadJSON('assets/i18n/hi.json').then(function (d) {
+        hi = d;
+        go();
+        observe();
+        return lang;
+      }).catch(function (e) {
+        console.error('[i18n] Hindi dictionary unavailable:', e);
+        return lang;
+      });
+    }
+    go();
+    return Promise.resolve(lang);
+  }
+
+  /** General/Scientific hook: plainer English wording when mode changes. */
+  function onMode() {
+    if (lang !== 'en') return;   // Hindi is authored plainly; no second pass
+    applyAll();
+  }
+
+  function init() {
+    label();
+    const load = Promise.all([
+      loadJSON('assets/i18n/hi.json').then(function (d) { hi = d; })
+        .catch(function (e) { console.error('[i18n] Hindi dictionary unavailable:', e); }),
+      loadJSON('assets/i18n/simple-en.json').then(function (d) { simple = d; })
+        .catch(function (e) { console.error('[i18n] General wording unavailable:', e); }),
+    ]);
+    const explicit = urlLang();
+    const chosen = explicit || stored() ||
+      ((navigator.languages || [navigator.language || 'en']).some(function (l) {
+        return String(l || '').toLowerCase().indexOf('hi') === 0;
+      }) ? 'hi' : 'en');
+    observe();
+    // Dictionaries first, so the first paint (including the chooser) is in the
+    // chosen language and General already carries its plainer wording.
+    return load.then(function () {
+      return set(chosen, { persist: true });
+    }).then(function () { return lang; });
+  }
+
+  /** Dynamic template lookup: t('Updated · {v}', { v: 'Sep 2026' }). */
+  function t(key, vars) {
+    const d = lang === 'hi' && hi && hi.text ? hi.text : null;
+    let out = (d && d[key] !== undefined) ? d[key] : key;
+    if (vars) Object.keys(vars).forEach(function (k) {
+      out = out.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+    });
+    return out;
+  }
+
+  function monthName(m) { return MONTHS_HI[(m - 1 + 12) % 12]; }
+
+  /** '2002-07' -> 'जुलाई 2002' (Latin digits keep the data readable). */
+  function formatMonth(ym) {
+    const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+    if (!m) return String(ym || '');
+    return monthName(+m[2]) + ' ' + m[1];
+  }
+
+  function audit() {
+    return {
+      lang: lang,
+      activeDict: textDict() ? (lang === 'hi' ? 'hi' : 'simple-en') : null,
+      keys: hi ? Object.keys(hi.text || {}).length : 0,
+      attrs: hi ? Object.keys(hi.attrs || {}).length : 0,
+      simple: simple ? Object.keys(simple.text || {}).length : 0,
+    };
+  }
+
+  DIE.I18n = {
+    init: init,
+    set: set,
+    t: t,
+    apply: apply,
+    applyAll: applyAll,
+    onMode: onMode,
+    monthName: monthName,
+    formatMonth: formatMonth,
+    lang: function () { return lang; },
+    audit: audit,
+  };
+
+  function wire() {
+    const btn = $('langToggle');
+    if (btn && !btn.__dieLangWired) {
+      btn.__dieLangWired = true;
+      btn.addEventListener('click', function () {
+        set(lang === 'en' ? 'hi' : 'en');
+      });
+    }
+    label();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wire);
+  } else {
+    wire();
+  }
+})();

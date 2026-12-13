@@ -1,0 +1,41 @@
+{
+  "_meta": {
+    "purpose": "General-mode English wording (D27). Applied only when lang=en and experience=general; plainer chrome, same numbers.",
+    "updated": "2026-12-13"
+  },
+  "text": {
+    "Study context": "Settings",
+    "— applies to every Record view": "— used by every view",
+    "Observation date": "Month on the map",
+    "Geography": "Where to look",
+    "Geographic extent": "Area shown",
+    "All India": "Whole of India",
+    "State / Union Territory": "A state or UT",
+    "State / UT": "State",
+    "Drought indicator": "Drought measure",
+    "Analysis period": "Years compared",
+    "From year": "From",
+    "To year": "To",
+    "Season": "Months included",
+    "Latest observation": "Latest month",
+    "Mean indicator": "Average condition",
+    "Area-weighted mean indicator": "Area-weighted average",
+    "Mild drought or worse · equal-area km²": "Mild drought or worse · area km²",
+    "Severe and extreme classes · equal-area km²": "Severe and extreme · area km²",
+    "Drought time series": "How this month compares",
+    "Data mode · —": "Data type · —",
+    "Availability · —": "Data quality · —",
+    "· Gridded Product": "· Gridded data",
+    "Colour": "Colours",
+    "Severity classes": "Drought classes",
+    "Continuous scale": "Smooth scale",
+    "Basemap": "Base map"
+  },
+  "attrs": {
+    "Observation year": "Year shown",
+    "Observation month": "Month shown",
+    "Observation date slider": "Month slider",
+    "Drought indicator": "Drought measure",
+    "Study context": "Settings"
+  }
+}

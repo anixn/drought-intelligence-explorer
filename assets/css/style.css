@@ -8303,3 +8303,83 @@ body.exp-choosing {
     display: none;
   }
 }
+
+/* ===========================================================================
+   M11.2: language layer (D28) — Devanagari faces, language control, and the
+   plainer-English General wording partner (simple-en.json). Data colours,
+   severity ramps and era labels are untouched (R2/R9/D10).
+   =========================================================================== */
+:root {
+  --font-hi:
+    "Inter", "Noto Sans Devanagari", "IBM Plex Sans", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --serif-hi:
+    "Literata", "Noto Serif Devanagari", "Source Serif 4", "Iowan Old Style",
+    "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+}
+body[data-lang="hi"] {
+  --font: var(--font-hi);
+  --serif: var(--serif-hi);
+  --font-display: var(--serif-hi);
+  --font-reading: var(--serif-hi);
+}
+/* Matras need a looser line box than the Latin 1.55 prose rhythm. */
+body[data-lang="hi"] p,
+body[data-lang="hi"] .panel-note,
+body[data-lang="hi"] .side-note,
+body[data-lang="hi"] .exp-card-body,
+body[data-lang="hi"] .vi-hint,
+body[data-lang="hi"] .vi-detail p {
+  line-height: 1.68;
+}
+
+/* The language control shares the experience control's compact scale (D23). */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--ctl-h);
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--ctl-r);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: var(--t-12);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.lang-toggle:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-ink);
+}
+.lang-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lang-toggle .tu-ic {
+  flex: 0 0 auto;
+  opacity: 0.85;
+}
+@media (max-width: 760px) {
+  .lang-toggle {
+    height: 38px;
+    padding: 0 7px;
+  }
+  .lang-toggle .tu-ic {
+    display: none;
+  }
+}
+
+/* With two controls in the nav, fullscreen — the utility the browser already
+   owns with F11 — leaves the bar between 1101 and 1420 px so the word mark
+   never laps the controls. */
+@media (min-width: 1101px) and (max-width: 1420px) {
+  .topnav .icon-btn#fullscreenBtn {
+    display: none;
+  }
+}
