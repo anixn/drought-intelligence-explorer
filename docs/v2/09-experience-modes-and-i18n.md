@@ -1,0 +1,305 @@
+# DIE v2.1 — Experience Modes and Hindi (Devanagari) Language Layer
+
+*Doc 9 of the v2 suite. Planning record for milestone **M11** (post-release, 2026-12-13). Owner request: a top-of-page control offering a **General** (essential, few panels) and a **Scientific** (current, full) experience, workspace by workspace, plus **Hindi/Devanagari** support. This document is the implementation contract: what changes, what must not, and how each claim is verified. Decision register: **D27** (experience modes) and **D28** (language layer). The code remains the source of truth; if this document and the code disagree, the code wins and this document is corrected.*
+
+---
+
+## 1. Goal and non-goals
+
+### Goal
+
+1. A first-time visitor is asked once, in plain language, which experience they want: **General** or **Scientific**.
+2. **General** shows the same record with **one or two answer panels per view**, no analytics lenses that need a methods primer, and no Engine Lab. It is not a reduced dataset: every number is identical to Scientific.
+3. **Scientific** is the current v2.0.0 interface, unchanged in content and behaviour.
+4. A **हिंदी / English** control switches the interface chrome to Devanagari, without changing a single number, chart value, classification or export.
+
+### Non-goals (phase 1)
+
+- No change to data, pipelines, Parquet, the catalog, metadata or any statistic (R1/R2/R10).
+- No translation of: chart axes/legends/tooltips (Plotly canvas/SVG), dataset names (724 districts, 36 States/UTs), indicator codes (SPI-3, SPEI-12, VCI), units (`z`, `km²`, `%`), citation/DOI strings, export headers, code/SQL, methodology prose, figure captions or the manuscript.
+- No new analysis, no new route, no re-derivation of any number.
+- No dark mode, no PWA, no district-name transliteration, no voices, no latest-by-default (all separate adoption items, not this milestone).
+
+---
+
+## 2. Invariants that cannot break
+
+| # | Invariant | Why | How it is protected |
+|---|---|---|---|
+| V1 | All 11 hash routes and `#/district/<id>` resolve | R8, published links | Route cycle in both modes and both languages |
+| V2 | Shared study context and panel permalinks restore exactly | D14/D26 | Permalink round-trip with `exp`/`lang` present and absent |
+| V3 | Numbers, classes, events, trends identical across modes/languages | R1/R2/R10 | DOM text extraction: KPI values, table first rows, CSV byte-equality |
+| V4 | Exports (CSV/text/PNG/share card) unchanged, English, with citation headers | D15/R2 | Hash the exported CSV in General-Hindi vs Scientific-English |
+| V5 | Charts and maps render at full size and stay interactive | D9/I1/D25 | Re-render on mode/language switch; `invalidateSize`/Plotly resize checks |
+| V6 | `.panel-grid` rules D25 still hold (≤2 columns, no >100 px holes) | D25 | `DIE.panelAudit()` on every view in both modes |
+| V7 | Keyboard, ARIA, focus order, 320–390 px overflow-free | R8/M7.3 | Chooser focus trap + Escape; axe/Lighthouse spot checks; scrollWidth = clientWidth |
+| V8 | No console errors or warnings on any route | Standing gate | 11 routes × 2 modes × 2 languages |
+| V9 | `selftest.py` 82 assertions + `regression_check.py` 735 values stay green | R7/M1.9 | Run before every commit |
+| V10 | Boot remains usable if a preference is corrupt or storage is blocked | R3 | Try/catch, validation, English fallback |
+
+---
+
+## 3. Decision summary (recorded as D27/D28)
+
+**D27 — Two experiences, one DOM.**
+`document.documentElement.dataset.experience` is `general` or `scientific`. The mode only **hides declared panels and chrome**; it never removes markup, rewrites a number, or forks a rendering path. Advanced routes (`#historical`, `#propagation`, `#crossval`, `#engine`) open Scientific automatically, because a link to an analytical surface is an explicit request for it. The choice is asked once, then remembered in `localStorage['die.experience']`; an explicit `?exp=`/`#…?exp=` wins.
+
+**D28 — Language is a chrome layer, not a data layer.**
+`document.documentElement.lang` is `en` or `hi` and `body.dataset.lang` drives the Devanagari font stack. A dictionary maps **exact English strings** (and a few attribute values) to Hindi; no key is invented for a number. Missing entries fall back to English by construction, and `scripts/i18n_audit.py --check` fails on any untranslated string inside the declared chrome scope. Exports, charts, names and methodology stay English and are labelled as such.
+
+---
+
+## 4. Experience modes
+
+### 4.1 Where the state lives
+
+| Layer | Implementation | Rule |
+|---|---|---|
+| DOM | `<html data-experience="general\|scientific">` | One attribute; CSS and JS read it |
+| CSS | `[data-experience="general"] [data-x="scientific"] { display: none !important }` | Hiding only; no layout clones |
+| JS | `assets/js/experience.js` → `DIE.Experience` | `init()`, `set(mode, {persist, push})`, `applyView(tabId)`, `audit()` |
+| Storage | `localStorage['die.experience']` | Validated to the two values; try/catch |
+| URL | `exp=general\|scientific` (hash shared parameter and `?exp=` query) | Explicit URL wins over storage; Copy link includes it |
+| Boot | chooser shown when: no stored value **and** no `exp` **and** no advanced route **and** no shared study parameters | Otherwise the documented default (Scientific) applies without friction |
+
+**Why "ask once" is safe:** the chooser is rendered only after metadata is available and before the first view render; the data loads behind it. Choosing resolves a promise that `init()` awaits at the `routeFromHash()` step, so there is no double render and no flash of the wrong layout. Closing the dialog (Escape / ×) chooses Scientific and persists it, so the question is never asked twice. `?exp=scientific` bypasses it entirely — this is what the manuscript capture script will use.
+
+### 4.2 Panel registry (General keeps one or two answer panels)
+
+Declared in markup with `data-x="scientific"` on the panel, lens button or product group. Default (no attribute) = visible in both modes.
+
+| View | General keeps | Hidden in General (`data-x="scientific"`) |
+|---|---|---|
+| Overview | intro, KPI strip, `mapPanel`, `tsPanel` | ask band, `rankPanel`, `distPanel`, `evoPanel` |
+| Historical (lens) | — | whole lens (`#tabHistorical`, `#viewHistorical`) |
+| Events | `catPanel`, `evtTimelinePanel` | `evtDistPanel`, `evtDetailPanel`, `sensPanel` (detail still opens from the catalogue) |
+| Propagation (lens) | — | whole lens; route opens Scientific |
+| Cross-validation (lens) | — | whole lens; route opens Scientific |
+| District profile | `dpHeadlinePanel`, `dpTrendPanel` | `dpStripPanel`, `dpEventPanel`, `dpEraPanel` |
+| Engine Lab (product) | — | whole product; route opens Scientific |
+| Projections | `projControlPanel`, `projMapPanel` (the view intro keeps "simulations, never forecasts") | `projStatusPanel`, `projCheckPanel`, `projBandPanel`, `projRankingPanel`, `projDivPanel`, `projEventsPanel`, `projRoadmapPanel` |
+| Drought to 2100 | `sumControlPanel`, `sumMapPanel`, `sumTrajPanel`, `sumCaveatPanel` | `sumStatePanel` |
+| Atlas | `atlasControlPanel`, `atlasMapPanel`, `atlasCaveatPanel` | `atlasSharePanel` |
+| Documentation | all sections | none (reference material is not an analytics lens) |
+
+Panel counts are a **maximum**, not a target: if a panel is empty for the selected indicator it still hides through its existing empty-state logic. The caveat/reading-guide panels are never hidden where they carry the "projections are not forecasts" or era statement (R2/R9). A General view must never be left without its honest caveat.
+
+**Declared pairs (D25 R3):** where a hidden panel was one half of a declared `data-span="half"` pair (Projections status+selection, Atlas class shares+reading guide), the surviving card is promoted to full width by `applyView()` so a lone half-width card cannot leave an empty column. `DIE.panelAudit()` is the proof.
+
+### 4.3 The control
+
+A two-segment control in the topbar, before the help utilities:
+
+- Labels **General** / **Scientific**; Hindi **सामान्य** / **वैज्ञानिक**.
+- 30 px tall, 9 px radius on desktop; 34 px on phones (D23). At ≤900 px the control shows the active label only and opens a two-item menu (`role="menu"`), so the topbar does not overflow at 375 px.
+- `aria-pressed` on the active segment; a visible focus ring from `--accent` (D22); keyboard operable (Enter/Space/Arrow keys).
+- Switching marks every view dirty and re-renders the current view, so Plotly/Leaflet size themselves in visible containers. It never reloads data or the indicator.
+- Direct links to advanced routes auto-select Scientific and update the control; no toast, no modal, no surprise.
+
+### 4.4 Narrative around the switch
+
+- General intro line on Overview: "The short answer: where drought is, how severe, and how it has moved. Switch to Scientific for every lens, method and export."
+- Scientific intro: existing copy.
+- The switch is also present in `tour.html` as a text link (`index.html?exp=general` / `?exp=scientific`) so onboarding teaches both doors.
+- Reset filters does **not** reset the experience or language (they are preferences, not study context, D26).
+
+---
+
+## 5. Hindi (Devanagari) layer
+
+### 5.1 Fonts — correction to the supplied snippet
+
+**Poppins has no Devanagari coverage**, so the supplied Google Fonts link would render Hindi with a system fallback (or tofu). The committed pairing:
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+```
+
+- New tokens `--font-hi` and `--serif-hi` in `:root`; `body[data-lang="hi"]` remaps `--font` and `--serif` to `"Inter", "Noto Sans Devanagari", …` and `"Literata", "Noto Serif Devanagari", …`. Latin glyphs stay Inter/Literata; Devanagari glyphs fall through per glyph.
+- `--mono` is unchanged (IBM Plex Mono); code, units and SQL stay Latin.
+- `line-height` for `[lang="hi"]` body copy is raised one step (matras clip in tight 1.15 line boxes); buttons/chips are tested at 30/34 px and 10.5 px micro-copy.
+- `display=swap` + preconnect; no render-blocking font load, no layout shift beyond the existing topbar remeasure.
+
+### 5.2 Engine
+
+`assets/js/i18n.js` (loaded before `app.js`), dictionary `assets/i18n/hi.json` (fetched only when Hindi is active):
+
+```
+DIE.I18n = {
+  lang,                     // 'en' | 'hi'
+  ready(),                  // resolves after the dictionary loads
+  set(lang, {persist, push}),
+  t(key, vars),             // dynamic templates: "Updated · {v}"
+  apply(root),              // translate a subtree now
+  formatMonth(ym),          // "जुलाई 2002" with Latin digits
+  audit()                   // coverage report in the console
+}
+```
+
+- **Dictionary keyed by exact English text** (not by hand-assigned ids). This is deliberate: `index.html` is 286 KB of hand-formatted markup and re-serialising it to inject 700 `data-i18n` attributes is the largest breakage risk in the whole milestone. Text keys leave the HTML byte-identical, and a missing key is visible to the audit rather than silently untranslated.
+- Text nodes are walked with a `TreeWalker`; nodes under `script, style, code, pre, kbd, samp, .mono, .plotly, .leaflet-container, [data-i18n-skip]` are skipped. Leading/trailing whitespace is preserved. Original English text is kept in a `Map` so switching back is lossless.
+- A scoped `MutationObserver` (`#topbar`, `#sidebar`, `#workspace`, `#toastStack`) translates nodes added by lazy panels. A `WeakSet` and a re-entrancy flag prevent loops; work is debounced 50 ms. Hidden views are skipped until shown.
+- Attribute translation covers `title`, `aria-label`, `placeholder`, `data-tip-title`, `data-tip-body` from a second dictionary section (`"@attributes"`), so tooltips do not stay English behind a Hindi button.
+- Dynamic strings are changed at their call sites to `DIE.I18n.t('Updated · {v}', {v})` (topbar chips, availability, KPI sub-labels, toasts, "Showing X of Y", "n = …" notes). About 20 call sites, listed by `rg "textContent = '"`.
+- `document.title`, `<html lang>`, `meta[name=description]` (optional) follow the active language.
+- **Persistence/URL:** `localStorage['die.language']`, `?lang=hi`/`#…?lang=hi`; explicit URL wins. First visit: `navigator.languages` starting `hi` selects Hindi, otherwise English. No language chooser, no reload.
+- **Export guard:** `DIE.App.citationText()`, CSV/text headers and the share card are hard-coded English and explicitly excluded from translation (D15). A Hindi user downloads the same scientific artefact as an English user.
+
+### 5.3 Chrome scope (phase 1)
+
+Translate: product/lens labels, topbar utilities and status chips, sidebar headings/labels/options where they are prose (not indicator codes), panel titles, panel notes and reading guides, KPI labels/sub-labels, table headers, buttons, toggles, empty states, toasts, the mode chooser, the tour's navigation chrome, and the ~50 glossary terms in §7.
+
+Explicitly **not** translated and marked with `data-i18n-skip` where needed: district/state names, indicator ids/labels (`SPI-1`…), chart internals, numeric values, dates in axes, citation/DOI, export headers, SQL, code, units, manuscript links, and methodology/doc bodies. A short Hindi note appears once in Documentation: "तकनीकी दस्तावेज़ अंग्रेज़ी में हैं" (technical documentation remains in English), which is honest rather than a half-translated page.
+
+### 5.4 Translation honesty
+
+- The dictionary carries `_meta: { language: "hi", review: "pending-owner", updated: "2026-12-13" }`. Until the Owner signs off, the language control shows **हिंदी (β)**; after review it becomes **हिंदी**.
+- Technical terms use the standard Hindi term with the English acronym in Latin on first use in a view: e.g. "मानकीकृत वर्षा सूचकांक (SPI)".
+- No machine-generated district names, no invented official terminology, no translated numbers.
+
+---
+
+## 6. File-level change map
+
+| File | Change | Risk control |
+|---|---|---|
+| `index.html` | topbar mode + language controls; chooser dialog markup; `data-x="scientific"` attributes; Devanagari font link; two script tags; ASSET_VERSION bump | Additive markup; IDs new; no existing id changed |
+| `assets/css/style.css` | mode/chooser/segmented-control styles; `[data-experience]` rules; `body[data-lang="hi"]` font remap and line-height; tokens `--font-hi`, `--serif-hi` | New block, no existing rule rewritten except the font token remap scoped to `[data-lang=hi]` |
+| `assets/js/experience.js` | new module (mode state, chooser, URL/storage, `applyView`, `audit`) | Standalone; no analytics imports |
+| `assets/js/i18n.js` | new module (text/attribute translation, observer, month names) | Standalone; no-op in English |
+| `assets/i18n/hi.json` | new dictionary (chrome keys + attributes + `_meta`) | Additive data file; audited |
+| `assets/js/app.js` | boot await for chooser; `switchTab` → `Experience.applyView`; mode switch re-render; ~20 `t()` call sites | Small named hooks; existing flow untouched otherwise |
+| `assets/js/permalink.js` | serialise/apply `exp` and `lang` | Validated values only; unknown ignored |
+| `assets/js/filters.js` | no behavioural change; translate dynamic labels via `t()` | Same numbers, same defaults |
+| `tour.html` | mode links + language chrome (optional phase 2 of the milestone) | Static page, same design system |
+| `scripts/i18n_audit.py` | new: coverage/placeholder/attribute audit, `--check` for CI | Fails on missing chrome strings |
+| `scripts/capture_screenshots.py` (manuscript) | append `?exp=scientific` to all captures | Preserves published figures |
+| `.github/workflows/ci.yml` | add `i18n_audit.py --check` | New gate only |
+| `docs/v2/05-decision-register.md` | D27, D28 | This document is the long form |
+| `docs/v2/02-roadmap-milestones.md` | M11 task table + exit gate | Plan |
+| `PROGRESS.md` | session log, next task, status | Required by R6 |
+
+No file under `data/`, `data-pipeline/`, `gcm-pipeline/`, `atlas-pipeline/`, `validation-studies/`, `scripts/regression_check.py` or `manuscript/` changes except the capture URL suffix.
+
+---
+
+## 7. Glossary to lock before translation (Owner review)
+
+| English | Hindi (proposed) | Note |
+|---|---|---|
+| drought | सूखा | |
+| drought conditions | सूखे की स्थिति | |
+| severity | तीव्रता | |
+| duration | अवधि | |
+| frequency | आवृत्ति | |
+| recovery | सुधार | "recovery to non-drought" |
+| district | ज़िला | |
+| State / UT | राज्य / केंद्रशासित प्रदेश | |
+| indicator | सूचकांक | SPI/SPEI codes stay Latin |
+| rainfall | वर्षा | |
+| temperature | तापमान | |
+| soil moisture | मृदा नमी | |
+| vegetation condition | वनस्पति स्थिति | VCI stays Latin |
+| drought-affected area | सूखा-प्रभावित क्षेत्र | |
+| severe / extreme | गंभीर / अत्यधिक | severity classes |
+| trend | प्रवृत्ति | |
+| projection | अनुमान (परिदृश्य) | never "पूर्वानुमान" (forecast) |
+| scenario | परिदृश्य | |
+| model agreement | मॉडल सहमति | |
+| record / archive | अभिलेख | |
+| observation | प्रेक्षण | |
+| era | कालखंड | Era A/B/C labels stay Latin |
+| data source | डेटा स्रोत | |
+| quality | गुणवत्ता | |
+| missing data | अनुपलब्ध डेटा | never "imputed" |
+| analysis period | विश्लेषण अवधि | |
+| all months | सभी महीने | |
+| latest | नवीनतम | |
+| download | डाउनलोड | |
+| documentation | दस्तावेज़ | |
+
+Rule: "projection" is never translated as "forecast"; the standing caveat keeps its meaning. The Owner signs the final column before the β label is removed.
+
+---
+
+## 8. Risks and mitigations
+
+| Risk | Trigger | Mitigation | Proof |
+|---|---|---|---|
+| Manuscript captures hit the chooser | capture script opens bare routes after v2.1 deploy | `?exp=scientific` appended in the same commit; chooser bypass tested | capture route returns Scientific, `#mapPanel` present |
+| Hidden panel initialised at 0 px | General first render, then switch to Scientific | mode switch marks all views dirty and re-renders; existing `invalidateSize` paths run | Plotly width > 300, Leaflet centre set, no blank panel |
+| Lone half-width card after hiding its pair | Projections/Atlas General | `applyView()` promotes the survivor to full width; D25 audit | `panelAudit()` 0 findings |
+| Text-key translation hits a data value | e.g. a district named like a UI word | dictionary collision check against `data/districts.csv`/`states.csv`; skip `.mono`, `[data-i18n-skip]`, `[data-value]` | collision report = 0 |
+| Double translation / observer loop | dynamic panels | WeakSet + re-entrancy flag + original-text Map | no growth in DOM text, CPU stable |
+| Devanagari clipping | 30 px buttons, 10.5 px chips | raise line-height, test matras (`कि`, `क्ष`, `ज्ञ`) at 320/375 px | no clipped glyph, no overflow |
+| Font CDN blocked | offline/office network | system Devanagari fallback in the stack; layout still readable | block fonts, page renders, no tofu |
+| Hindi misstates a scientific term | translation quality | glossary + Owner review + β marker; charts/docs stay English | Owner sign-off recorded |
+| Deep link silently changes mode | `#propagation` opened | auto-Scientific, control visibly updates; documented | control state + `data-experience` agree |
+| Storage blocked/corrupt | private mode | try/catch; English + Scientific defaults; URL still works | storage disabled run |
+| Two render paths diverge | future feature added to Scientific only | registry lives in markup next to the panel; audit lists unclassified panels | `Experience.audit()` reports every panel without a mode decision |
+
+---
+
+## 9. Verification plan (what "done" means)
+
+### Automated
+
+1. `python data-pipeline/selftest.py` — 82 assertions PASS.
+2. `python scripts/regression_check.py` — 735 values PASS (no data change expected).
+3. `python scripts/build_status.py --check` — PASS.
+4. `python scripts/i18n_audit.py --check` — 0 missing chrome strings, 0 placeholder mismatches, 0 HTML in values, 0 collisions with district/state names.
+5. `node --check assets/js/{experience,i18n}.js` (or browser parse) — no syntax errors.
+6. Playwright route battery: 11 routes × {general, scientific} × {en, hi} at 1286 px and 390 px — 0 console errors, scrollWidth = clientWidth, `DIE.panelAudit()` 0 findings, mode control and `data-experience` agree.
+7. Chooser battery: fresh storage → dialog; General → stored; reload → no dialog; Scientific via Escape → stored; `?exp=general` bypass; `#propagation` → scientific; Reset does not clear either preference.
+8. Permalink round-trip: `exp` and `lang` survive Copy link; without them the stored preferences apply; an explicit link wins.
+9. Numerical identity: scrape the 3 KPI values, the first 5 ranking rows and the district-profile headline in all four combinations — identical strings (numbers unchanged; only labels differ).
+10. Export identity: `SPI-3` CSV in General-Hindi vs Scientific-English — byte-identical after stripping the generated timestamp line.
+11. Font check: computed font-family on a Hindi node contains `Noto Sans Devanagari`; no `.notdef`/tofu boxes in a screenshot; topbar height stable before/after language switch.
+
+### Manual (Owner)
+
+- Read the General Overview and District profile as a first-time officer: is the answer obvious without opening Scientific?
+- Read 20 Hindi chrome strings and the glossary; approve or correct.
+- Confirm the chooser wording is respectful and short.
+
+### Exit gate M11
+
+All ten automated checks green, Owner signs the glossary and 20-string sample, zero console errors on the route battery, `selftest`/`regression`/`status` green, and the manuscript capture script carries `?exp=scientific`. Only then is the β marker removed and v2.1.0 tagged.
+
+---
+
+## 10. Session breakdown
+
+| Task | Content | Size | Gate |
+|---|---|---|---|
+| **M11.0** | This plan + D27/D28 + roadmap/PROGRESS entry | S | Docs consistent, no code |
+| **M11.1** | Experience core: attribute, CSS, `experience.js`, topbar control, chooser, persistence/URL, `applyView`, `data-x` on panels/lenses, General re-render | M | Route battery both modes; panelAudit; numbers identical |
+| **M11.2** | i18n core: tokens/fonts, `i18n.js`, `hi.json` skeleton, language control, month names, dynamic `t()` sites, English fallback | M | English mode byte-identical behaviour; Hindi toggle works; no missing glyph |
+| **M11.3** | Chrome dictionary complete (nav, rail, panel titles/notes, KPI, buttons, toasts, chooser, tour) + `i18n_audit.py` + CI | M | Audit 100 % of declared scope; Owner sample review |
+| **M11.4** | QA pass across 4 combinations/mobile, manuscript capture suffix, docs/tour update, release notes v2.1.0 | S | Exit gate M11 |
+
+Rollback: remove the two script tags and the topbar controls; the `data-x` attributes and the dictionary are inert. No migration, no schema, no data rollback.
+
+---
+
+## 11. Open items
+
+| # | Item | Default until resolved |
+|---|---|---|
+| O1 | Final UI words: **General/Scientific** vs Simple/Scientific vs Essential/Scientific | General/Scientific (neutral, not condescending; Owner may rename in one CSS/JSON change) |
+| O2 | Hindi district/state names (724 + 36) | English names in both languages; transliteration table is a later, Owner-reviewed deliverable |
+| O3 | Chart legend/axis language | English in phase 1, labelled; bilingual charts only after a design decision |
+| O4 | Hindi long-form documentation | English, with a one-line Hindi note; translation is a content project, not chrome |
+| O5 | Browser-language auto-selection on first visit | Yes for language (`hi*` → Hindi), no for mode (always ask once) |
+| O6 | Default mode when a shared link has no `exp` | Scientific (the current published experience); the recipient is asked only on a bare entry |
+
+---
+
+## 12. What this buys, in the audit's terms
+
+- Barrier 1 (language): a real Hindi chrome, not a promise; English scientific layer preserved where translation would risk meaning.
+- Barrier 3 (density): General shows one or two answer panels per view; the four lenses that need a methods primer move behind Scientific.
+- Barrier 5 (mobile-first gap): fewer panels and a compact chooser reduce the first screen's cognitive and network load; charts lazy-mount only on the views that show them.
+- It does **not** solve timeliness (the 54-day lag), decision-trigger mapping (Manual for Drought Management) or the one-page District Brief — those remain separate adoption tasks and are deliberately out of scope here.
