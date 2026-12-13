@@ -8,9 +8,9 @@
 
 | Role | Source | Notes |
 |---|---|---|
-| Rainfall (SPI/SPEI) | **CHIRPS daily precipitation v2.0 Final** via Google Earth Engine `UCSB-CHG/CHIRPS/DAILY` | Monthly totals, 1981–2025. Climate Hazards Center; public domain. The local download route in `config.yaml` targets CHIRPS v3.0. |
-| Potential evapotranspiration and soil moisture (SPEI/SMA) | **ERA5-Land monthly aggregates** via Google Earth Engine `ECMWF/ERA5_LAND/MONTHLY_AGGR` | 0.1°, 1981–2025. Potential evaporation and volumetric soil water layers 1–3 (0–100 cm). Copernicus licence (attribution). |
-| Vegetation condition (VCI) | **MODIS/Terra MOD13A3 v061 NDVI** via Google Earth Engine `MODIS/061/MOD13A3` | 1 km monthly, 2000-02–2025-12. VCI therefore starts in 2000, not 1981. NASA LP DAAC open data. |
+| Rainfall (SPI/SPEI) | **CHIRPS daily precipitation v2.0 Final** via Google Earth Engine `UCSB-CHG/CHIRPS/DAILY` | Monthly totals, 1981–present. Climate Hazards Center; public domain. The local download route in `config.yaml` targets CHIRPS v3.0. |
+| Potential evapotranspiration and soil moisture (SPEI/SMA) | **ERA5-Land monthly aggregates** via Google Earth Engine `ECMWF/ERA5_LAND/MONTHLY_AGGR` | 0.1°, 1981–present. Potential evaporation and volumetric soil water layers 1–3 (0–100 cm). Copernicus licence (attribution). |
+| Vegetation condition (VCI) | **MODIS/Terra MOD13A3 v061 NDVI** via Google Earth Engine `MODIS/061/MOD13A3` | 1 km monthly, 2000-02–present. VCI therefore starts in 2000, not 1981. NASA LP DAAC open data. |
 | District/state boundaries | Community-maintained India district GeoJSON (2011-census demarcation) — https://github.com/udit-001/india-maps-data | 724 districts, 36 states/UTs. Generalised for the web (coordinate precision ~100 m, median district area error 0.03%). Simplification, equal-area statistics and registries produced by `data-pipeline/prepare_boundaries.py`. |
 | District areas / centroids | Computed by `data-pipeline/prepare_boundaries.py` | Lambert Azimuthal Equal-Area projection centred on India (22.5° N, 79.5° E). |
 

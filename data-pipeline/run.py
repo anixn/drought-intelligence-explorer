@@ -150,6 +150,12 @@ def _publish_parquet() -> int:
         if rc != 0:
             print(f"  FAILED: {label} (exit {rc})")
             return rc
+    # The record just moved: every surface that restates the era-B span has to
+    # follow it, so the consistency gate runs here (reporting, not fatal — a
+    # refresh should not be blocked by a copy fix that is one edit away).
+    common.banner("Cross-surface consistency (report)")
+    subprocess.call([sys.executable, str(root / "scripts" / "consistency_check.py")],
+                    cwd=str(root))
     print("\nParquet store, national pre-aggregate and catalog are current.")
     print("Next: review the data diff, then run "
           "`python scripts/regression_check.py --bless` if the drift is a "

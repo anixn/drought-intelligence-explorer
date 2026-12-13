@@ -29,10 +29,10 @@
   }
 
   /* ------------------------------------------------------------ memo cache --
-   * Heavy aggregates (724 districts × 540 months) are recomputed several
-   * times by different panels with identical inputs. Memoise per dataset
-   * object; keys describe the region, period and options. The cache clears
-   * when it grows, so switching indicators cannot leak memory. */
+   * Heavy aggregates (724 districts × the whole monthly record) are recomputed
+   * several times by different panels with identical inputs. Memoise per
+   * dataset object; keys describe the region, period and options. The cache
+   * clears when it grows, so switching indicators cannot leak memory. */
   function memoize(fn, keyFn) {
     const cache = new WeakMap();
     return function () {

@@ -509,13 +509,15 @@
   const ERA_BY_TAB = { atlas: 'a', projections: 'c', summary: 'c' };
   /* The Era-B span is extended by the monthly refresh, so every year range is
    * read from the contract (metadata.period) instead of being hard-coded: a
-   * stale "1981–2025" in the nav or the pill would be an era-honesty defect
-   * (R2) the moment the record moves on. */
+   * stale year in the nav or the pill would be an era-honesty defect (R2) the
+   * moment the record moves on. consistency-check: allow */
   function recordSpan() {
-    const p = (DIE.meta && DIE.meta.period) || {};
-    const start = String(p.start || '1981-01');
-    const end = String(p.end || p.start || '1981-01');
-    return start.slice(0, 4) + '–' + end.slice(0, 4);
+    return DIE.recordSpan ? DIE.recordSpan() : '';
+  }
+  /** The span as it reads inside a sentence; before metadata has loaded the
+   *  honest wording is "full", never a guessed year. */
+  function recordSpanWords() {
+    return recordSpan() || 'full';
   }
   const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'];
@@ -566,7 +568,7 @@
     const key = tabId === 'summary' ? 'c-minus-b'
       : tabId === 'crossval' ? 'a-vs-b' : ERA_BY_TAB[tabId] || 'b';
     const copy = ERA_COPY[key];
-    const long = copy.long.replace(/%SPAN%/g, recordSpan());
+    const long = copy.long.replace(/%SPAN%/g, recordSpanWords());
     pill.dataset.era = key === 'c-minus-b' ? 'c'
       : key === 'a-vs-b' ? 'ab' : key;
     pill.innerHTML = '<span class="era-dot" aria-hidden="true"></span>' + copy.short;
@@ -1719,7 +1721,12 @@
       }).join('') + '</tbody>';
 
     $('sidebarFootMeta') && ($('sidebarFootMeta').textContent = '');
-    $('footPeriod').textContent = 'Gridded Multi-Source Product ' + DIE.meta.period.start + ' – ' + DIE.meta.period.end;
+    // Composed through the message layer with a stable template key: the span
+    // moves every month, so a dictionary key that embedded the dates would go
+    // stale on the next refresh (the Hindi line would silently revert to
+    // English). Numbers stay Latin by contract (D28).
+    const footSpan = DIE.meta.period.start + ' \u2013 ' + DIE.meta.period.end;
+    $('footPeriod').textContent = t('Gridded Multi-Source Product {span}', { span: footSpan });
     $('footRes').textContent = t(DIE.meta.temporal_resolution) + ' · ' + t(DIE.meta.spatial_units);
     $('footMode').textContent = isDemo()
       ? t('Demonstration dataset (synthetic · seed {s})', { s: DIE.meta.random_seed })

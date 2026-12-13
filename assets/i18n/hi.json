@@ -367,7 +367,7 @@
     ", never a forecast. The same selection also drives the band chart, the map and the events panel.": " है — कभी पूर्वानुमान नहीं। यही चुनाव पट्टी, नक्शा और घटना पैनल भी चलाता है।",
     "Tour · querying the record": "टूर · डेटा से पूछें",
     "SQL runs inside your browser on the published Parquet store — nothing is uploaded and no server is involved.": "SQL आपके ब्राउज़र में ही चलता है — कुछ अपलोड नहीं होता, कोई सर्वर नहीं।",
-    "Gridded Multi-Source Product 1981-01 – 2026-09": "ग्रिड डेटा (मल्टी-सोर्स) 1981-01 – 2026-09",
+    "Gridded Multi-Source Product {span}": "ग्रिड डेटा (मल्टी-सोर्स) {span}",
     "with the Era-B Gridded Multi-Source Product or Era-C projections: the 1981–2025 overlap is cross-validation material (the #crossval panel), never one continuous line.": "कालखंड B के ग्रिड डेटा या कालखंड C के अनुमान के साथ नहीं — 1981–2025 का ओवरलैप तुलना-जाँच की सामग्री है (#crossval पैनल), सतत एक लाइन नहीं।",
     "· Projections": "· अनुमान",
     "· Atlas 1901–2025": "· एटलस 1901–2025",

@@ -207,11 +207,30 @@
    * fills it in. Every choice maps to a published column (district_id, year,
    * month, value) and the catalog's exact files, so nothing is synthesised. */
 
-  const BUILDER_ERAS = [
-    { id: "observed", label: "Record (Era B) \u00b7 1981\u20132026" },
-    { id: "atlas", label: "Atlas (Era A) \u00b7 1901\u20132025" },
-    { id: "projections", label: "Projections (Era C) \u00b7 2015\u20132100" },
-  ];
+  /* Era labels carry their span, and the span is read from the committed
+   * contract/catalog — the era-B end moves with the monthly refresh, so a
+   * hard-coded year here would go stale the moment the record is extended. */
+  function builderEras() {
+    const span = (years, fallback) => {
+      const ys = (years || []).map(Number).filter((y) => Number.isFinite(y));
+      return ys.length
+        ? Math.min.apply(null, ys) + "\u2013" + Math.max.apply(null, ys)
+        : fallback;
+    };
+    const meta = DIE.meta || {};
+    const eras = (builderCatalog && builderCatalog.eras) || {};
+    const eb = meta.period
+      ? span([meta.period.start && String(meta.period.start).slice(0, 4),
+        meta.period.end && String(meta.period.end).slice(0, 4)], "1981\u2013present")
+      : span(eras.observed && eras.observed.years, "1981\u2013present");
+    return [
+      { id: "observed", label: "Record (Era B) \u00b7 " + eb },
+      { id: "atlas", label: "Atlas (Era A) \u00b7 " +
+        span(eras.atlas && eras.atlas.years, "1901\u20132025") },
+      { id: "projections", label: "Projections (Era C) \u00b7 " +
+        span(eras.projections && eras.projections.years, "2015\u20132100") },
+    ];
+  }
   const BUILDER_STATS = ["median", "p25", "p75", "agreement_moderate", "agreement_severe"];
   const builder = {
     era: "observed", variable: "spi_03", scenario: "ssp245", stat: "median",
@@ -253,8 +272,11 @@
     // metadata does (available_from/available_to).
     const id = String(builder.variable || "").replace(/_0(\d)$/, "_$1");
     const ind = ((DIE.meta && DIE.meta.indicators) || []).find((i) => i.id === id);
-    const a = ind && ind.available_from ? Number(String(ind.available_from).slice(0, 4)) : 1981;
-    const b = ind && ind.available_to ? Number(String(ind.available_to).slice(0, 4)) : 2026;
+    const period = (DIE.meta && DIE.meta.period) || {};
+    const startYear = Number(String(period.start || "1981-01").slice(0, 4));
+    const endYear = Number(String(period.end || period.start || "1981-01").slice(0, 4));
+    const a = ind && ind.available_from ? Number(String(ind.available_from).slice(0, 4)) : startYear;
+    const b = ind && ind.available_to ? Number(String(ind.available_to).slice(0, 4)) : endYear;
     return [a, b];
   }
 
@@ -346,7 +368,7 @@
   function builderPopulateEras() {
     const sel = $("elBuilderEra");
     if (!sel || sel.options.length) return;
-    sel.innerHTML = BUILDER_ERAS.map((e) =>
+    sel.innerHTML = builderEras().map((e) =>
       '<option value="' + e.id + '">' + esc(e.label) + "</option>").join("");
     sel.value = builder.era;
   }
@@ -401,7 +423,13 @@
       // century-long era, the near future of the projection era
       if (builder.era === "observed") { builder.from = min; builder.to = max; }
       else if (builder.era === "atlas") { builder.from = Math.max(min, max - 29); builder.to = max; }
-      else { builder.from = Math.max(min, 2026); builder.to = Math.min(max, builder.from + 24); }
+      else {
+        // near future = the year after the record ends, clamped to the horizon
+        const pe = (DIE.meta && DIE.meta.period && DIE.meta.period.end)
+          ? Number(String(DIE.meta.period.end).slice(0, 4)) + 1 : min;
+        builder.from = Math.max(min, Math.min(pe, max - 1));
+        builder.to = Math.min(max, builder.from + 24);
+      }
     }
     if (builder.from > builder.to) builder.from = builder.to;
     fromEl.value = String(builder.from);
@@ -440,7 +468,7 @@
     const sqlEl = $("elSql");
     if (!sqlEl) return;
     const files = builderFiles();
-    const era = BUILDER_ERAS.find((e) => e.id === builder.era);
+    const era = builderEras().find((e) => e.id === builder.era);
     if (!files.length) {
       if (note) {
         note.textContent = "No published files for this choice (" +

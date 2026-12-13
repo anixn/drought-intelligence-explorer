@@ -251,6 +251,7 @@ Verified on all 11 routes at desktop and 390 × 844: **zero console errors, zero
 4. Mobile drawer, keyboard operability, ARIA roles verified after every UI task.
 5. `selftest.py` stays green; the CSV fallback stays functional with the CDN unreachable.
 6. Any UI change ships with the verification line in PROGRESS.md ("tabs cycled, zero console errors, mobile pass").
+7. No surface restates a canonical fact by hand (session 97): era-B spans, SQL year windows, quoted DOIs, the module inventory and the `?v=` cache token are all compared with `data/metadata.json` and the repository by `scripts/consistency_check.py --check` (CI + the end of `run.py refresh`). A restated span reads `DIE.recordSpan()`; a restated span in a dictionary uses a `{span}` template, never a literal date — the monthly refresh must not be able to leave stale copy behind.
 
 **Definition of success for this doc:** a user who never opens the new surfaces notices nothing except the currency banner — and a user who opens them gets three honest eras with their seams visible.
 

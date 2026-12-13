@@ -68,7 +68,7 @@ The same four columns everywhere, so one query shape works across all three eras
 | Column | Type | Meaning |
 |---|---|---|
 | `district_id` | `dictionary<string>` | District slug: `state-district`, lower-case, hyphenated — e.g. `gujarat-ahmedabad`, `andaman-and-nicobar-islands-nicobars`. 724 values in era B, 718 in era A (six island districts have no Atlas grid cells), 720 in era C. |
-| `year` | `int16` | Calendar year (1901–2025 era A · 1981–2025 era B · 2015–2100 era C). |
+| `year` | `int16` | Calendar year (1901–2025 era A · 1981–present era B, currently to 2026 · 2015–2100 era C). |
 | `month` | `int8` | Calendar month, **1–12** (not zero-based). |
 | `value` | `float32` | The indicator value in its own units: z-score for SPI/SPEI, **percent** for soil-moisture anomaly, 0–100 for VCI. |
 
@@ -244,7 +244,6 @@ SELECT district_id,
        count(*) FILTER (WHERE value <= -1.0) AS drought_months,
        round(100.0 * count(*) FILTER (WHERE value <= -1.0) / count(*), 1) AS pct
 FROM OBS_SPI3
-WHERE year BETWEEN 1981 AND 2025
 GROUP BY district_id
 ORDER BY pct DESC
 LIMIT 20;
@@ -264,7 +263,7 @@ ORDER BY year, month;
 ```sql
 SELECT year, avg(value)::DOUBLE AS annual
 FROM OBS_SPI3
-WHERE district_id = 'gujarat-ahmedabad' AND year BETWEEN 1981 AND 2025
+WHERE district_id = 'gujarat-ahmedabad'
 GROUP BY year HAVING count(*) >= 9
 ORDER BY year;
 ```
@@ -356,17 +355,25 @@ LIMIT 15;
 ### R12 · Completeness audit (gaps without imputation)
 
 ```sql
-WITH per AS (
-  SELECT district_id, count(*) AS n
-  FROM OBS_SPI3 GROUP BY district_id
+WITH span AS (
+  SELECT max(year::INT * 12 + month) - min(year::INT * 12 + month) + 1 AS expected_months
+  FROM OBS_SPI3
+),
+per AS (
+  SELECT district_id, count(*) AS n FROM OBS_SPI3 GROUP BY district_id
 )
-SELECT district_id, n, 540 AS expected_months, 540 - n AS missing
-FROM per
-WHERE n < 540
+SELECT per.district_id, per.n, span.expected_months,
+       span.expected_months - per.n AS missing
+FROM per, span
+WHERE per.n < span.expected_months
 ORDER BY missing DESC;
 ```
 
-540 = 45 years × 12 months for 1981–2025. VCI is shorter by design (MODIS starts in 2000).
+`expected_months` is derived from the file's own calendar span, never a hard-coded length: the
+era-B record is extended every month, so a literal would go stale. The query returns only districts
+with a real gap — currently one row for VCI (`lakshadweep-lakshadweep`, 310 of 320 months, 10
+missing), which is the documented MODIS gap; SPI-3 and SPEI-3 return no rows because they are
+complete. Missing months are never filled (R10).
 
 ### R13 · Per-model spread (members) for one district-month
 
@@ -417,7 +424,7 @@ In the browser, read `catalog.json` instead: `catalog.variables[]` has `id`, `la
 | `IO Error: No files found` | glob over HTTP | pass an explicit list (catalog-driven) |
 | Query returns far fewer rows than expected | a filter on a **dictionary** column compared to a non-string literal | compare with a quoted string, e.g. `district_id = 'gujarat-ahmedabad'` |
 | National mean does not match the dashboard | unweighted `avg(value)` over districts | use `_national_monthly.parquet` |
-| Trend differs from the dashboard | annual series without the ≥ 9-months rule, or a different period | filter `HAVING count(*) >= 9` and the same 1981–2025 window |
+| Trend differs from the dashboard | annual series without the ≥ 9-months rule, or a different period | filter `HAVING count(*) >= 9` and the same era-B record window |
 | Values end in `…00023841858` | `float32` storage | cast `::DOUBLE` in the select list |
 | `date` comparisons fail in the cross-validation tables | `date` is a **string** there (`YYYY-MM`) | compare as `substr(date,1,4)::INT` or `date >= '2002-07'` |
 | Event count higher than the UI | runs merged across gaps, or truncation ≠ −1.00 | derive `t` from the calendar (R7) and use the published truncation |

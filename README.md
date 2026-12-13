@@ -43,7 +43,7 @@ The sidebar is the study context for the Record lenses (observation date, geogra
 
 ## Features
 
-- **10 drought indicators** at district resolution, monthly, 1981–2025 (SPI-1/3/6/12, SPEI-1/3/6/12, Soil-Moisture Anomaly) and 2000–2025 for the Vegetation Condition Index, which is limited by the MODIS NDVI record.
+- **10 drought indicators** at district resolution, monthly, 1981–present (currently to 2026-09; SPI-1/3/6/12, SPEI-1/3/6/12, Soil-Moisture Anomaly) and 2000–present for the Vegetation Condition Index, which is limited by the MODIS NDVI record.
 - **Interactive Leaflet choropleth** with discrete severity classes *and* a continuous colour scale, hover tooltips, click-to-inspect popups, state/outline layers, optional place labels, offline default basemap. Clicking a district focuses every tab on it.
 - **KPI cards computed live from the data**: drought-affected area (equal-area km² and %), severe/extreme area, area-weighted mean intensity with classification, district counts — with explicit N/A for missing data and the change versus the previous observation.
 - **Scientific charts** (Plotly): time series with drought threshold lines, range selector/slider, optional OLS trend (≥ 120 valid months); severity distribution; frequency-by-year; district ranking; event timeline and distributions; lag-correlation with bootstrap CI; correlation heatmap; trend chart with Sen slope.

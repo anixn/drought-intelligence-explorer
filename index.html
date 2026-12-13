@@ -77,7 +77,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-13f" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-13g" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -2702,10 +2702,10 @@
                 <div><dt>PET</dt><dd id="projStatusPet">—</dd></div>
               </dl>
               <p class="table-help" id="projSeamNote">
-                Era B (Gridded Multi-Source Product): 1981-01 → 2025-12 ·
+                Era B (Gridded Multi-Source Product): 1981-01 → present ·
                 Projections (era
                 C): from 2015 · <b>The two are never spliced</b> — the
-                2015–2025 overlap holds free-running model realisations, not
+                2015–present overlap holds free-running model realisations, not
                 observations.
               </p>
             </section>
@@ -5543,7 +5543,6 @@ ORDER BY year;</pre>
        count(*) FILTER (WHERE value &lt;= -1.0) AS drought_months,
        round(100.0 * count(*) FILTER (WHERE value &lt;= -1.0) / count(*), 1) AS pct
 FROM read_parquet(['data/parquet/observed/variable=spi_03/part-0.parquet'])
-WHERE year BETWEEN 1981 AND 2025
 GROUP BY district_id
 ORDER BY pct DESC
 LIMIT 20;</pre>
@@ -5929,7 +5928,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-13f";
+        var ASSET_VERSION = "2026-12-13g";
         var LIBS = {
           L: {
             local: "assets/js/vendor/leaflet.js",

@@ -61,5 +61,8 @@ jobs:
       - name: i18n chrome audit (D28)
         run: python scripts/i18n_audit.py --check
 
+      - name: Cross-surface consistency (record span, DOIs, asset cache, modules)
+        run: python scripts/consistency_check.py --check
+
       - name: GCM pipeline selftests (steps 02-09)
         run: python gcm-pipeline/selftest_gcm.py

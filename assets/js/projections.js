@@ -125,10 +125,11 @@
     return (catalog.variables || []).find((v) => v.id === id) || null;
   }
 
+  // consistency-check: allow (historical note, not a current span)
   // Published Era-C record window, read from the COMMITTED catalog (never
-  // hard-coded): 2015-2050 while the SSP inputs stopped at 2050, 2015-2100
-  // once the full record is published. Every clamp, custom-range bound and
-  // the late-century window option derive from this.
+  // hard-coded): it was 2015-2050 while the SSP inputs stopped at 2050 and is
+  // 2015-2100 now that the full record is published. Every clamp,
+  // custom-range bound and the late-century window option derive from this.
   function projRecordRange() {
     const ec = eraC();
     const ys = ((ec && ec.years) || []).map(Number).filter(Number.isFinite);
@@ -215,7 +216,8 @@
       "not noise to hide (agreement layers default first, X2).";
     const eraLine =
       "<b>Era labels:</b> Era C (simulations, " + esc(ec.label) +
-      ") is never spliced with Era B (1981–2025, Gridded Multi-Source Product) — the two eras are " +
+      ") is never spliced with Era B (" + (DIE.recordSpan() || "1981–present") +
+      ", Gridded Multi-Source Product) — the two eras are " +
       "presented side by side only, with the seam visible.";
     // UX pass (audit F5): the first screenful of Projections used to be four
     // dense methodology paragraphs. Keep one sentence and put the rest behind

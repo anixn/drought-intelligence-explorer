@@ -535,4 +535,16 @@
       return ind ? prefetchText(ind.file) : Promise.resolve(null);
     }
   };
+
+  /** The era-B record span from the data contract, e.g. '1981–2026'.
+   *  Every surface that restates the span reads it here, so a monthly refresh
+   *  cannot leave a stale year behind in the copy (R2). Empty until metadata
+   *  has loaded, which is exactly when no surface has rendered yet. */
+  DIE.recordSpan = function recordSpan() {
+    const p = (DIE.meta && DIE.meta.period) || {};
+    const start = String(p.start || '').slice(0, 4);
+    const end = String(p.end || p.start || '').slice(0, 4);
+    if (!start) return '';
+    return start === end ? start : start + '\u2013' + end;
+  };
 })();

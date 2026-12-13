@@ -347,7 +347,8 @@
 
     el.innerHTML =
       '<div class="dp-era-card" data-era="b"><h3>Era B · Gridded Multi-Source Product</h3>' +
-        "<p>1981–2025 record, " + (stats ? stats.validMonths + " valid months (" +
+        "<p>" + (DIE.recordSpan() || "1981–present") + " record, " +
+        (stats ? stats.validMonths + " valid months (" +
         pct(stats.completeness, 1) + ")" : "no valid months") +
         ". Sources: CHIRPS precipitation, ERA5-Land PET/soil moisture, MODIS NDVI.</p>" +
         '<a href="' + linkRecord + '">Open this district in the Record →</a></div>' +
@@ -415,7 +416,8 @@
 
     $("dpBanner").innerHTML =
       "<b>One district, labelled eras.</b> The headline and indicator strip read the " +
-      "Era-B Gridded Multi-Source Product (1981–2025) at the selected month; trend and " +
+      "Era-B Gridded Multi-Source Product (" + (DIE.recordSpan() || "1981–present") +
+      ") at the selected month; trend and " +
       "events use the shared analysis period (" + period.from + "–" + period.to + ", " +
       (SEASON_LABEL[period.season] || period.season) + "). Era A (Atlas) and Era C " +
       "(projections) are shown as context only and are never spliced into this record (R2).";
