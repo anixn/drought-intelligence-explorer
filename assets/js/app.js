@@ -185,29 +185,34 @@
   }
 
   /* ============================================================== BOOT == */
-  /* ==================================================== PHONE TOPBAR HEIGHT ==
-   * `--topbar-h` is a static design token, but on phones the topbar wraps into
-   * two or three rows (brand row, utility row, status row). Publishing the
-   * measured height keeps the drawer, the sticky view strip and the map heights
-   * aligned with the chrome actually on screen. Only phones are measured; the
-   * desktop token is left alone. */
+  /* ==================================================== TOPBAR HEIGHT ======
+   * `--topbar-h` is a static design token, but the topbar's real height moves:
+   * on phones it wraps into two or three rows, and at any width browser zoom,
+   * a large-text preference, a longer translated brand or a wrapped chip can
+   * change it. The sticky stack (product bar, drawer, map panels, doc anchors)
+   * is positioned from this token, so a stale value either overlaps the header
+   * or leaves a dead band. Publish the measured height at every width; the
+   * stylesheet value stays as the pre-JS fallback and the check is idempotent,
+   * so the observer below cannot loop. */
   let topbarH = 0;
+  let topbarObserver = null;
   function syncTopbarHeight() {
     const bar = document.querySelector('.topbar');
     if (!bar) return;
     const root = document.documentElement;
-    if (window.innerWidth > 760) {
-      if (topbarH) {
-        root.style.removeProperty('--topbar-h');
-        topbarH = 0;
-      }
-      return;
-    }
     const h = Math.ceil(bar.getBoundingClientRect().height);
-    if (h > 0 && h !== topbarH) {
-      topbarH = h;
-      root.style.setProperty('--topbar-h', h + 'px');
-    }
+    if (!h) return;                        // hidden (print, transitional paint)
+    if (h === topbarH) return;
+    topbarH = h;
+    root.style.setProperty('--topbar-h', h + 'px');
+  }
+  function watchTopbarHeight() {
+    syncTopbarHeight();
+    if (topbarObserver || typeof ResizeObserver === 'undefined') return;
+    const bar = document.querySelector('.topbar');
+    if (!bar) return;
+    topbarObserver = new ResizeObserver(syncTopbarHeight);
+    topbarObserver.observe(bar);
   }
 
   /** Read one shared study-context parameter from the current URL hash.
@@ -308,7 +313,7 @@
       wireChrome();
       wireNavTips();
       wireRailConsoles();
-      syncTopbarHeight();
+      watchTopbarHeight();
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(syncTopbarHeight).catch(() => {});
       }
@@ -456,7 +461,14 @@
     }
     const hasLenses = !!GROUP_WITH_LENSES[group];
     const wrap = $('tabLenses');
-    if (wrap) wrap.hidden = !hasLenses;
+    if (wrap) {
+      wrap.hidden = !hasLenses;
+      // The lens row paints itself from the owning product's palette, so the
+      // parent/child colour hierarchy is a property of the DOM state rather
+      // than a coincidence of which tab happens to be selected.
+      if (hasLenses) wrap.dataset.group = group;
+      else delete wrap.dataset.group;
+    }
     document.querySelectorAll('[data-group-panel]').forEach((panel) => {
       panel.hidden = !hasLenses || panel.dataset.groupPanel !== group;
     });

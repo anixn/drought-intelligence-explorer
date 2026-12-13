@@ -328,6 +328,19 @@ The review's "question-first, not technique-first" principle is implemented as a
 - The four era-B lenses are **not** merged: they answer different questions (current state, statistics/trends, individual events, cross-indicator lag) about one gridded multi-source record. The structure makes that relationship visible instead of presenting four peer products.
 - Fixed group tokens preserve product identity across lenses; the paper accent is not used for the band.
 
+### 9.5d Tab colour hierarchy and scale robustness (session 98, 2026-12-13)
+
+The two-tier bar now states its parent/child relationship in colour instead of only in position, and survives scaling:
+
+- **One palette, two consumers.** The product palette (`--tg`, `--tg-ink`, `--tg-soft`, `--tg-line`, `--tg-wash`, `--tg-hair`) is declared once on `.tab-group[data-group=x]` **and** `.tab-lenses[data-group=x]`, so the parent chip and the child row cannot drift apart. `syncNavGroup()` stamps `data-group` on `#tabLenses` from `TAB_GROUP`, so the relationship is a property of the DOM state, not of which tab happens to be selected.
+- **Three levels.** (1) Product: active chip tinted with the product hue and a 2 px underline in it. (2) Lens row: washed with the *parent* hue and separated from the product bar by a hairline in it — the row reads as the product's child. (3) Selected lens: keeps its own surface hue (D22) for icon and underline, and flows into the workspace chrome. Unselected lens icons wear the parent hue at 60 %, so the row shows one family with one chosen destination instead of six competing hues.
+- **General mode** has one product and one identity: both levels take `--exp` (clay, D27).
+- **Type floor.** `.tg-years` and `.lens-label` moved from 9.5 px / 8.5 px to the documented 10.5 px uppercase floor; measured contrast is 7.0:1 (active/label) and 5.3:1 (inactive), both above AA.
+- **Scale robustness.** `--topbar-h` is now published from the *measured* topbar height at every width (ResizeObserver + font-ready + resize), not only on phones: browser zoom, a large-text preference, a longer translated brand or a wrapped chip all move the real height, and the sticky stack is positioned from it. The stylesheet values remain the pre-JS fallback; the update is idempotent so the observer cannot loop.
+- **Overflow at any zoom.** The product bar scrolls with an edge fade (all widths, not just phones) and `scroll-snap-type: x proximity`, so a clipped product is discoverable and a snapped one is never half-cut; neither row may widen the document.
+- **Forced colours.** `@media (forced-colors: active)` restores borders for the active product, the row divider and the selected lens, because the OS replaces the tints the hierarchy normally uses.
+- **Audit.** `DIE.navAudit()` (also logged with `?audit=1`) checks N1 the lens row belongs to the active product, N2 parent and child resolve to the same hue, N3 `--topbar-h` equals the rendered topbar, N4 no page-level horizontal overflow, N5 the selected lens is inside its scroll strip.
+
 ### 9.5b Guided tour (`tour.html`, 2026-11-22 — register I8)
 
 `tour.html` is a standalone, static page in the same Sepia Paper system (it links `assets/css/style.css` and only adds tour-local layout). It exists because the dashboard is dense and the documentation centre is reference, not onboarding:
