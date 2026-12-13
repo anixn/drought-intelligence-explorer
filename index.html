@@ -77,7 +77,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-13e" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-13f" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -1261,6 +1261,26 @@
             </div>
           </div>
 
+          <!-- General-only insight flashcard (Owner 2026-12-13): facts are
+               computed from the loaded record or are standing guardrails;
+               nothing is invented (R3/R9). assets/js/insights.js rotates
+               them; Scientific keeps the "Ask the record" band instead. -->
+          <section class="insight-card" id="insightCard" data-x="general" aria-label="Record insight">
+            <span class="insight-kicker" id="insightKicker">Did you know</span>
+            <p class="insight-fact" id="insightFact" aria-live="polite">—</p>
+            <button
+              type="button"
+              class="icon-btn insight-next"
+              id="insightNext"
+              aria-label="Show the next insight"
+              title="Next insight"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </button>
+          </section>
+
           <!-- Answers first: one question per card, each routing to the
                workspace that holds the evidence. The cards never re-state a
                number — they point at where the number, its window and its
@@ -1580,7 +1600,7 @@
               </section>
             </div>
 
-            <section class="panel chart-panel" id="evoPanel" data-x="scientific">
+            <section class="panel chart-panel" id="evoPanel">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Drought evolution</h2>
@@ -5907,7 +5927,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-13e";
+        var ASSET_VERSION = "2026-12-13f";
         var LIBS = {
           L: {
             local: "assets/js/vendor/leaflet.js",
@@ -5932,6 +5952,7 @@ LIMIT 15;</pre>
           "data-loader",
           "i18n",
           "experience",
+          "insights",
           "stats",
           "filters",
           "telemetry",

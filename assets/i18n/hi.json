@@ -257,7 +257,17 @@
     "Moderately wet": "नमी",
     "Severely wet": "ज़्यादा नमी",
     "Extremely wet": "बहुत ज़्यादा नमी",
-    "No data": "डेटा नहीं"
+    "No data": "डेटा नहीं",
+    "Did you know": "क्या आप जानते हैं?",
+    "In {m} {y}, {n} of 724 districts were in drought.": "{y} के {m} में 724 में से {n} ज़िलों में सूखा था।",
+    "{d} has spent {k} of the last {t} months in drought.": "{d} में पिछले {t} महीनों में से {k} महीने सूखा रहा।",
+    "The longest drought here lasted {k} months (until {e}).": "यहाँ सबसे लंबा सूखा {k} महीने चला ({e} तक)।",
+    "This explorer holds {n} monthly maps of 724 districts for {ind} since {s}.": "इस टूल में {s} से {ind} के 724 ज़िलों के {n} मासिक नक्शे हैं।",
+    "A month counts as drought when the index reads −1.0 or lower — the moderate class or worse.": "जब सूचक −1.0 या उससे कम हो, तो वह महीना सूखा गिना जाता है — मध्यम दर्जा या उससे गंभीर।",
+    "This record runs 1901–2100 in three labelled eras — reconstruction, satellite-era observations, and model futures. They are never mixed.": "यह डेटा 1901–2100 तक तीन अलग कालखंडों में है — पुनर्निर्माण, सैटेलाइट युग के अवलोकन और मॉडल का भविष्य। इन्हें कभी मिलाया नहीं जाता।",
+    "This is a research archive, not an operational warning. For live warnings, see IMD or the India Drought Monitor.": "यह रिसर्च आर्काइव है, चालू चेतावनी नहीं। ताज़ा चेतावनी के लिए IMD या India Drought Monitor देखें।",
+    "Show the next insight": "अगली बात दिखाएँ",
+    "Next insight": "अगली बात"
   },
   "attrs": {
     "Switch to General view": "आसान दृश्य पर जाएँ",

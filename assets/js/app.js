@@ -320,6 +320,8 @@
       await routeFromHash();
       if (DIE.Permalink) DIE.Permalink.init();
       DIE.App.ready = true;
+      // General-only insight card: first facts once the record is on screen.
+      if (DIE.Insights) run(() => DIE.Insights.init());
 
       setBoot('Ready', 100);
       setTimeout(() => { $('bootOverlay').classList.add('is-hidden'); busy(false); }, 250);
@@ -3552,6 +3554,7 @@
       renderSelectedInfo(); renderRegionSummary();
       renderTimeSeries(); renderDistChart(); renderRanking();
       Evo.ready ? Evo.render(true) : Evo.init();
+      if (DIE.Insights) run(() => DIE.Insights.refresh());
       setTimeout(() => { DIE.MapView.evoMap && DIE.MapView.evoMap.invalidateSize(); }, 60);
     },
     historical() { Historical.ready ? Historical.renderAll() : Historical.init(); },
@@ -3569,6 +3572,7 @@
   function renderAll() {
     DIE.Filters.resync();
     Views[currentTab] && Views[currentTab]();
+    if (DIE.Insights) run(() => DIE.Insights.refresh());
   }
 
   /* ------------------------------------------------------------- public -- */

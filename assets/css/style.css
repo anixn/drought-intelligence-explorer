@@ -8393,10 +8393,10 @@ body[data-lang="hi"] .vi-detail p {
    separately, and never touches data colour (R2/R9/D10).
    =========================================================================== */
 :root {
-  --exp: #4d5f7a;                        /* General: slate-blue "field" chrome */
-  --exp-ink: #3c4c63;
-  --exp-soft: rgba(77, 95, 122, 0.12);
-  --exp-line: rgba(77, 95, 122, 0.32);
+  --exp: #8f5127;                        /* General: warm clay "field" chrome (Owner 2026-12-13: "some earthy warm color") */
+  --exp-ink: #6f3d1c;
+  --exp-soft: rgba(143, 81, 39, 0.12);
+  --exp-line: rgba(143, 81, 39, 0.35);
 }
 /* body-level override so it wins over body[data-tab] (D22) while in General */
 html[data-experience="general"] body {
@@ -8449,7 +8449,7 @@ html[data-experience="general"] .topbar .era-pill {
 }
 html[data-experience="general"] .topbar .chip {
   background: #F3EDDF;
-  border-color: rgba(60, 76, 99, 0.35);
+  border-color: rgba(111, 61, 28, 0.35);
 }
 html[data-experience="general"] .topbar .exp-toggle:focus-visible,
 html[data-experience="general"] .topbar .lang-toggle:focus-visible,
@@ -8507,6 +8507,71 @@ html[data-experience="general"] .tab-nav .tab-lenses .tabs {
 }
 html[data-experience="general"] .lens-label {
   display: none;
+}
+
+/* The General-only insight flashcard: facts from the shipped record or
+   standing guardrails, rotated in place; Scientific keeps the ask band. */
+[data-experience="scientific"] [data-x="general"] {
+  display: none !important;
+}
+.insight-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 18px 12px 16px;
+  margin: 0 0 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: 10px;
+}
+.insight-kicker {
+  flex: 0 0 auto;
+  padding-top: 2px;
+  font-size: var(--t-10);
+  font-weight: 700;
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.insight-fact {
+  flex: 1 1 auto;
+  min-height: 40px;
+  margin: 0;
+  font-size: var(--t-13);
+  line-height: 1.5;
+  color: var(--ink);
+  opacity: 1;
+  transition: opacity 0.22s ease;
+}
+.insight-fact.is-swapping {
+  opacity: 0;
+}
+.insight-next {
+  flex: 0 0 auto;
+}
+.insight-next:hover {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+@media (max-width: 640px) {
+  .insight-card {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .insight-kicker {
+    width: 100%;
+    padding-top: 0;
+  }
+  .insight-fact {
+    min-height: 0;
+    flex: 1 1 calc(100% - 40px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .insight-fact {
+    transition: none;
+  }
 }
 @media (max-width: 760px) {
   html[data-experience="general"] .topbar {

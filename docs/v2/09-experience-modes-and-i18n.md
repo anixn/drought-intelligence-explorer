@@ -70,7 +70,7 @@ Declared in markup with `data-x="scientific"` on the panel, lens button or produ
 
 | View | General keeps | Hidden in General (`data-x="scientific"`) |
 |---|---|---|
-| Overview | intro, KPI strip, `mapPanel`, `tsPanel` | ask band, `rankPanel`, `distPanel`, `evoPanel` |
+| Overview | intro, KPI strip, **insight flashcard**, `mapPanel`, `tsPanel`, `evoPanel` (the animated evolution — Owner: "animation is useful for people") | ask band, `rankPanel`, `distPanel` |
 | Historical (lens) | — | whole lens (`#tabHistorical`, `#viewHistorical`) |
 | Events | `catPanel`, `evtTimelinePanel`, plus `evtDetailPanel` when an event is opened | `evtDistPanel`, `sensPanel` |
 | Propagation (lens) | — | whole lens; route opens Scientific |
@@ -103,9 +103,18 @@ One **swap button** in the topbar, before the help utilities:
 
 The two modes are also visually distinct, so the switch is legible at a glance:
 
-- **General** carries one slate-blue chrome (`--exp #4d5f7a`, ink `#3c4c63`, soft/line variants): the **header itself is the slate** — ivory title and controls, opaque paper grounds for the era pill and chips so their data coding stays readable — plus focus rings, control hovers and the product underline. The header is slimmed — 52 px min-height, 30 px logo, no brand sub-line, no author link (the credit stays in the footer and Documentation), and the View/Availability chips hidden because the rail and panels state the same facts. The **era pill and the data-currency chip never hide** (R2 era honesty, D20 freshness), and the product row carries its lenses on **one line** (General has a single product, so the two bars merge; the lens strip keeps its horizontal scroll on phones).
+- **General** carries one warm **clay** chrome (`--exp #8f5127`, ink `#6f3d1c`, soft/line variants — Owner: "some earthy warm color"): the **header itself is the clay** — ivory title and controls, opaque paper grounds for the era pill and chips so their data coding stays readable — plus focus rings, control hovers and the product underline. The header is slimmed — 52 px min-height, 30 px logo, no brand sub-line, no author link (the credit stays in the footer and Documentation), and the View/Availability chips hidden because the rail and panels state the same facts. The **era pill and the data-currency chip never hide** (R2 era honesty, D20 freshness), and the product row carries its lenses on **one line** (General has a single product, so the two bars merge; the lens strip keeps its horizontal scroll on phones).
 - **Scientific** keeps the committed per-surface hues of D22 (Overview sage, Historical blue, …) and the 64 px header with all chips. This is mode identity, not a theme picker: it follows `data-experience`, is never stored separately, and never touches data colour (R2/R9/D10).
-- Measured: General topbar 52 px slate (`rgb(77,95,122)`) with ivory title, one-line product+lens row (`groupsTop = lensesTop = 64`, nav 33 px tall, lens label hidden), chips on opaque paper `#F3EDDF`, `scrollW = clientW` at 1286 and 390 px (phones scroll the lens strip inside the line, nav 40 px); Scientific restores the two-row paper header, `#4e6b5a` on Overview and `#3f5f86` on Historical, all chips visible. Route sweep: 11 routes × 2 modes × 2 languages = 44 combinations, 0 console errors, 0 overflow. Chart chrome re-tints on a mode switch (`applyAccent()` in the change hook).
+- Measured: General topbar 52 px clay (`rgb(143,81,39)`, accent `#8f5127`) with ivory title, one-line product+lens row (`groupsTop = lensesTop`, nav 33 px tall, lens label hidden), chips on opaque paper `#F3EDDF`, `scrollW = clientW` at 1286 and 390 px (phones scroll the lens strip inside the line, nav 40 px); Scientific restores the two-row paper header, `#4e6b5a` on Overview and `#3f5f86` on Historical, all chips visible. Route sweep: 11 routes × 2 modes × 2 languages = 44 combinations, 0 console errors, 0 overflow (re-run after the flashcard landed). Chart chrome re-tints on a mode switch (`applyAccent()` in the change hook).
+
+### 4.7 Insight flashcard (added after the Owner's first review, General only)
+
+A rotating **"Did you know"** card sits where the ask band sits in Scientific (`#insightCard`, `data-x="general"`, so it is invisible in Scientific). Facts are of two kinds only:
+
+- **Computed from the loaded record** (`assets/js/insights.js`, counts over the shipped values, never invented — R3/R10): drought-district count for the observed month ("In Jul 2002, 410 of 724 districts were in drought"), months-in-drought for the selected district ("Surat has spent 57 of the last 547 months in drought"), the district's longest qualifying run, and the record's own size ("547 monthly maps for SPI-3 since 1981-03"). A selected district leads the rotation with its own story.
+- **Standing guardrails** (R2/R9): the drought definition (index ≤ −1.0), the three-era statement ("…never mixed"), and "this is a research archive, not an operational warning — for live warnings see IMD or the India Drought Monitor."
+
+Rotation is 8 s with a crossfade, pauses on hover/focus, is disabled under `prefers-reduced-motion` (the next button still works), refreshes on every rotation and on `renderAll`, and all wording goes through `DIE.I18n.t()` so Hindi uses the same templates. Measured: General shows `mapPanel, tsPanel, evoPanel` plus the card; Scientific shows the ask band and 5 panels; the district permalink updates the card ("Surat… 57 of 547"); the card is idle (not rotating) while Scientific is active.
 
 ### 4.6 Narrative around the switch
 
