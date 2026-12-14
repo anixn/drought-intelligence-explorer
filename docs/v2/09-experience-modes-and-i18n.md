@@ -164,7 +164,7 @@ DIE.I18n = {
 - Attribute translation covers `title`, `aria-label`, `placeholder`, `data-tip-title`, `data-tip-body` from a second dictionary section (`"@attributes"`), so tooltips do not stay English behind a Hindi button.
 - Dynamic strings are changed at their call sites to `DIE.I18n.t('Updated · {v}', {v})` (topbar chips, availability, KPI sub-labels, toasts, "Showing X of Y", "n = …" notes). About 20 call sites, listed by `rg "textContent = '"`.
 - `document.title`, `<html lang>`, `meta[name=description]` (optional) follow the active language.
-- **Persistence/URL:** `localStorage['die.language']`, `?lang=hi`/`#…?lang=hi`; explicit URL wins. First visit: `navigator.languages` starting `hi` selects Hindi, otherwise English. No language chooser, no reload.
+- **Persistence/URL:** `localStorage['die.language']`, `?lang=hi`/`#…?lang=hi`; explicit URL wins. **Default is English for every first visit** (amended 2026-12-14 at the Owner's instruction: "make default language english only"): the browser's `navigator.languages` is not consulted, so a Hindi reader on an English browser — or a shared screen — opens in English. Hindi is entered by the topbar control, a stored `die.language`, or an explicit `?lang=hi` link, and that choice persists. No language chooser, no reload.
 - **Export guard:** `DIE.App.citationText()`, CSV/text headers and the share card are hard-coded English and explicitly excluded from translation (D15). A Hindi user downloads the same scientific artefact as an English user.
 
 ### 5.2b The standing i18n rule (added in M11.4: "use some standard js library or framework… follow some rule so this will work everywhere")
@@ -348,7 +348,7 @@ Rollback: remove the two script tags and the topbar controls; the `data-x` attri
 | O2 | Hindi district/state names (724 + 36) | English names in both languages; transliteration table is a later, Owner-reviewed deliverable |
 | O3 | Chart legend/axis language | English in phase 1, labelled; bilingual charts only after a design decision |
 | O4 | Hindi long-form documentation | English, with a one-line Hindi note; translation is a content project, not chrome |
-| O5 | Browser-language auto-selection on first visit | Yes for language (`hi*` → Hindi), no for mode (always ask once) |
+| O5 | Browser-language auto-selection on first visit | **Resolved 2026-12-14: removed.** English is the default for every first visit (the browser locale is ignored — Owner: "make default language english only"); Hindi is entered by the control, a stored preference or `?lang=hi`. Mode still asks once |
 | O6 | Default mode when a shared link has no `exp` | Scientific (the current published experience); the recipient is asked only on a bare entry |
 
 ---

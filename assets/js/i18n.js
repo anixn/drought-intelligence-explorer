@@ -301,10 +301,12 @@
         .catch(function (e) { console.error('[i18n] General wording unavailable:', e); }),
     ]);
     const explicit = urlLang();
-    const chosen = explicit || stored() ||
-      ((navigator.languages || [navigator.language || 'en']).some(function (l) {
-        return String(l || '').toLowerCase().indexOf('hi') === 0;
-      }) ? 'hi' : 'en');
+    // English is the default for every first visit. The browser's own locale
+    // is not a choice the reader made (a Hindi reader may run an English
+    // browser or share the screen), so it is never used as the starting
+    // language. Hindi is entered deliberately — the topbar control, a stored
+    // `die.language`, or an explicit `?lang=hi` link — and is remembered.
+    const chosen = explicit || stored() || 'en';
     observe();
     // Dictionaries first, so the first paint (including the chooser) is in the
     // chosen language and General already carries its plainer wording.
