@@ -285,7 +285,10 @@ def check_dictionary_drift(problems: list[str]) -> int:
         for section in ("text", "attrs"):
             for key in (data.get(section) or {}):
                 checks += 1
-                if re.search(r"20\d\d-\d\d", key):
+                # Month literal only ('1981-01'): a year RANGE ('2081-2100',
+                # '1981-2014') is a fixed scientific window that does not move
+                # with the record, so it may live in a key.
+                if re.search(r"\b\d{4}-\d{2}\b", key):
                     problems.append(
                         f"{path.relative_to(ROOT)} {section}: key {key!r} embeds a "
                         f"date that moves with the record - use a {{span}} template"

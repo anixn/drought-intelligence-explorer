@@ -2279,7 +2279,7 @@
 
       $('freqMeta').textContent = label + ' · ' + periodLabel();
       $('freqStats').innerHTML =
-        statBlk(h.droughtMonths, 'months in drought', 'of ' + h.validScopeMonths + ' valid') +
+        statBlk(h.droughtMonths, 'months in drought', t('of {n} valid', { n: h.validScopeMonths })) +
         statBlk(h.nEvents, h.nEvents === 1 ? 'drought event' : 'drought events', 'runs ≥ 3 months') +
         statBlk(DIE.fmt.pct(h.droughtMonths / Math.max(1, h.validScopeMonths) * 100),
           'of valid months', 'share in drought');
@@ -2423,26 +2423,27 @@
           statCell('[' + sen.ci[0].toFixed(4) + ', ' + sen.ci[1].toFixed(4) + ']', '90% confidence interval') +
           statCell(mk.Z.toFixed(2), 'Mann-Kendall Z') +
           statCell(sigClass + sig + '</span>', 'two-sided significance') +
-          statCell(String(mk.n), 'valid ' + (gran === 'annual' ? 'years' : 'months') + ' (n)') +
+          statCell(String(mk.n), 'valid ' + (gran === 'annual' ? 'years (n)' : 'months (n)')) +
           statCell(mk.hr.applied ? 'yes (n* = ' + mk.hr.nEff.toFixed(1) + ')' : 'not triggered',
             'Hamed–Rao autocorrelation correction') +
           '</div>' +
           '<p class="rail-note">' +
           (mk.hr.applied
-            ? 'Significant serial autocorrelation detected; the reported Z and p use the Hamed–Rao corrected variance. ' +
-              (mk.hr.significantLags.slice(0, 4).map((l) => 'r' + l.k + '=' + l.r.toFixed(2)).join(', ')) + ' without correction: ' +
-              'Z = ' + S().mannKendall(vals).Z.toFixed(2) + '. '
-            : 'No significant serial autocorrelation at the 5% level; the plain Mann-Kendall variance is valid. ') +
+            ? t('Significant serial autocorrelation detected; the reported Z and p use the Hamed–Rao corrected variance. {lags} without correction: Z = {z}. ',
+                { lags: mk.hr.significantLags.slice(0, 4).map((l) => 'r' + l.k + '=' + l.r.toFixed(2)).join(', '),
+                  z: S().mannKendall(vals).Z.toFixed(2) })
+            : t('No significant serial autocorrelation at the 5% level; the plain Mann-Kendall variance is valid. ')) +
           (mk.p < 0.05
-            ? 'The ' + (gran === 'annual' ? 'annual' : 'monthly') + ' series shows a statistically significant ' +
-              (sen.slope < 0 ? 'declining (drying)' : 'rising (wetting)') + ' tendency over ' + periodLabel() + '.'
-            : 'No statistically significant tendency at the 5% level over ' + periodLabel() + ' — the Sen slope is a descriptive estimate only.') +
+            ? t('The {gran} series shows a statistically significant {dir} tendency over {period}.', {
+                gran: gran === 'annual' ? t('annual') : t('monthly'),
+                dir: sen.slope < 0 ? t('declining (drying)') : t('rising (wetting)'),
+                period: periodLabel() })
+            : t('No statistically significant tendency at the 5% level over {period} — the Sen slope is a descriptive estimate only.',
+                { period: periodLabel() })) +
           '</p>';
       }
-      $('trendFoot').textContent = 'Non-parametric Mann-Kendall test with tie-corrected variance; Sen slope = median pairwise slope with rank-based 90% CI (Gilbert 1987). ' +
-        'When significant autocorrelation exists the Hamed–Rao (1998) variance correction is applied (effective sample size n*). ' +
-        'Default input: annual area-weighted means over the analysis period' +
-        (DIE.state.period.season === 'all' ? '' : ' restricted to the selected season') + '.';
+      $('trendFoot').textContent = t('Non-parametric Mann-Kendall test with tie-corrected variance; Sen slope = median pairwise slope with rank-based 90% CI (Gilbert 1987). When significant autocorrelation exists the Hamed–Rao (1998) variance correction is applied (effective sample size n*). Default input: annual area-weighted means over the analysis period{tail}.',
+        { tail: DIE.state.period.season === 'all' ? '' : t(' restricted to the selected season') });
     },
 
     renderRecurrence() {
@@ -2454,15 +2455,14 @@
 
       const rp = rec.returnPeriods.map((r) =>
         statCell(Number.isFinite(r.returnPeriod) ? r.returnPeriod.toFixed(1) + ' yr' : '—',
-          'severity ≥ Q' + Math.round(r.quantile * 100) + ' (' + r.threshold.toFixed(1) + ') · ' + r.nExceeding + ' events'));
+          t('severity ≥ Q{q} ({thr}) · {n} events', { q: Math.round(r.quantile * 100), thr: r.threshold.toFixed(1), n: r.nExceeding })));
       $('recurStats').innerHTML =
         statCell(rec.nEvents, 'events identified') +
         statCell(Number.isFinite(rec.meanInterArrival) ? rec.meanInterArrival.toFixed(1) : '—', 'mean inter-arrival (months)') +
         statCell(Number.isFinite(rec.medianInterArrival) ? rec.medianInterArrival : '—', 'median inter-arrival (months)') +
         rp.join('');
-      $('recurFoot').textContent = 'Empirical, non-parametric recurrence on the regional series: return period = ' +
-        'observation years ÷ number of events reaching the severity quantile. No fitted distribution is assumed; ' +
-        'with ' + h.nEvents + ' events these estimates carry wide, unquantified uncertainty and are indicative only.';
+      $('recurFoot').textContent = t('Empirical, non-parametric recurrence on the regional series: return period = observation years ÷ number of events reaching the severity quantile. No fitted distribution is assumed; with {n} events these estimates carry wide, unquantified uncertainty and are indicative only.',
+        { n: h.nEvents });
     }
   };
 
