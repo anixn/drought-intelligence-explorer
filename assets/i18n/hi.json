@@ -3,13 +3,11 @@
     "language": "hi",
     "register": "conversational (rozmarra Hindi); technical codes (SPI/SPEI, z-score, SQL, era letters) stay Latin",
     "review": "pending-owner",
-    "updated": "2026-12-13",
+    "updated": "2026-12-14",
     "scope": "chrome phase 1: navigation, rail, controls, panel titles, KPI labels, buttons, chooser, legends. Data values, district/state names, chart internals, citation strings, export headers, code and long-form documentation stay English by contract (D28).",
     "generator_note": "Keys are the exact rendered English strings; a missing key falls back to English. Audited by scripts/i18n_audit.py."
   },
   "text": {
-    "India · Hydroclimatic Analytics": "भारत · जल और जलवायु आँकड़े",
-    "Developed by Ankit Deshmukh, Ph.D.": "बनाया — अंकित देशमुख, पीएच.डी.",
     "How to use": "कैसे इस्तेमाल करें",
     "Tour": "टूर",
     "Documentation": "जानकारी",

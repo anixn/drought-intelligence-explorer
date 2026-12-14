@@ -484,6 +484,22 @@
     document.querySelectorAll('[data-group-panel]').forEach((panel) => {
       panel.hidden = !hasLenses || panel.dataset.groupPanel !== group;
     });
+    // A deep link can open a lens that sits outside the phone-width scroll
+    // strip, so the reader cannot see which lens is open (and N5 reports it).
+    // Centre the selected lens in its own strip — never the page — and only
+    // when it is actually clipped, so a manual strip scroll is never fought.
+    const row = wrap && !wrap.hidden
+      ? wrap.querySelector('[role="tablist"]:not([hidden])') : null;
+    if (row && row.scrollWidth > row.clientWidth + 1) {
+      const chosen = row.querySelector('[aria-selected="true"]');
+      if (chosen) {
+        const rr = row.getBoundingClientRect();
+        const cr = chosen.getBoundingClientRect();
+        if (cr.left < rr.left || cr.right > rr.right) {
+          row.scrollLeft += (cr.left - rr.left) - (rr.width - cr.width) / 2;
+        }
+      }
+    }
   }
 
   /** Contextual sidebar sync: badge, footer export label, and keeping the

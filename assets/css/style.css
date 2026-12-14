@@ -218,6 +218,14 @@ button {
   object-fit: contain;
   border-radius: 50%;
 }
+/* The lockup is the first thing the status cluster squeezes on a narrow
+ * desktop. Bound it here so a long word mark truncates inside its own cell
+ * instead of lapping over the mode/language controls. */
+.brand-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
 .brand-title {
   font-size: 14.5px;
   font-weight: 700;
@@ -225,6 +233,8 @@ button {
   text-transform: uppercase;
   color: var(--navy);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .brand-sub {
   font-size: 9.5px;
@@ -233,6 +243,8 @@ button {
   text-transform: uppercase;
   color: var(--ink-2);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .topnav {
   display: flex;
@@ -3239,7 +3251,13 @@ kbd {
    =========================================================================== */
 
 /* ------------------------------------------------------------------ topbar */
+/* Not part of the topbar lockup: at 1101–1800 px the status cluster squeezed
+ * the brand below the credit's width and the link overflowed into the mode and
+ * language controls (measured 2026-12-14: 100–253 px overlap). The credit is
+ * kept in the footer and Documentation; hiding it here makes the header
+ * collision-proof instead of breakpoint-fragile. */
 .brand-author {
+  display: none;
   flex: 0 0 auto;
   align-self: center;
   margin-left: 6px;
@@ -5548,13 +5566,16 @@ input[type="range"] {
   position: sticky;
   top: var(--topbar-h);
   z-index: 46;
-  /* The band runs in the active product's own hue, so the product row and its
-   * lens row read as one block and the navigation stands off the white header
-   * instead of dissolving into it. The tint is declared on every consumer
-   * (product chip, lens row, band) from one palette. */
-  background: var(--tg-band);
+  /* The product strip runs in the active product's own hue and the active
+   * product is a paper tab sitting in it — the Chrome/Edge tab shape the Owner
+   * asked for (2026-12-14): rounded top corners, a paper body that continues
+   * into the lens row below, and quarter-circle shoulders where it meets the
+   * strip. One palette per product still drives every consumer. */
+  background: var(--tg-soft);
+  /* One hairline, not two: the border separates the paper lens row from the
+   * content below; a matching box-shadow only doubled it. */
   border-bottom: 1px solid var(--tg-hair);
-  box-shadow: 0 1px 0 var(--tg-hair);
+  border-radius: 10px 10px 0 0;
   /* Flush to the content column's left edge (the sidebar edge on desktop,
    * the screen edge in the drawer layout): no dead gutter before the first
    * product. The chips carry their own inner padding. */
@@ -5621,7 +5642,7 @@ input[type="range"] {
   gap: 7px;
   flex: 0 0 auto;
   padding: 7px 12px 8px;
-  border-radius: 3px 3px 0 0;
+  border-radius: 10px 10px 0 0;
   color: var(--ink-soft);
   font-size: 12.5px;
   font-weight: 600;
@@ -5636,8 +5657,8 @@ input[type="range"] {
 }
 .tab-group:hover {
   color: var(--tg-ink);
-  background: var(--tg-soft);
-  box-shadow: inset 0 -2px 0 var(--tg-line);
+  background: var(--tg-band);
+  box-shadow: none;
 }
 .tab-group:focus-visible {
   /* Full-strength hue, inset so the bar's overflow cannot clip it (a 3:1+
@@ -5647,16 +5668,40 @@ input[type="range"] {
 }
 /* The product is the primary destination (Owner 2026-12-14: "a little bit
  * better color that standout tabbar, and tabs as they are primary way people
- * will click"). A solid era-hue chip with ivory text reads as selected at a
- * glance and separates the product row from its paler lens row; the hue still
- * identifies the era, so R2-era honesty and D10 colour roles are unchanged. */
+ * will click"). It is a paper tab in the tinted strip: the body continues into
+ * the paper lens row, the rounded shoulders join it to the strip, and the 2 px
+ * top rule carries the product hue. The era hue still identifies the product,
+ * so R2-era honesty and D10 colour roles are unchanged. */
 .tab-group[aria-current="page"] {
-  color: var(--on-accent);
-  background: var(--tg);
-  box-shadow: inset 0 -2px 0 var(--tg-ink);
+  position: relative;
+  color: var(--tg-ink);
+  background: var(--panel);
+  box-shadow: inset 0 2px 0 var(--tg);
+}
+/* Chrome/Edge shoulders: paper quarter-circles at the tab's base, drawn
+ * inside the tab's own row so the strip's tint shows through the curve. The
+ * left one is clipped at x = 0 (the first product is flush to the rail edge,
+ * exactly like the first browser tab). */
+.tab-group[aria-current="page"]::before,
+.tab-group[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--panel);
+  pointer-events: none;
+}
+.tab-group[aria-current="page"]::before {
+  left: -10px;
+  border-top-left-radius: 10px;
+}
+.tab-group[aria-current="page"]::after {
+  right: -10px;
+  border-top-right-radius: 10px;
 }
 .tab-group[aria-current="page"]:focus-visible {
-  outline-color: var(--on-accent);
+  outline-color: var(--tg);
 }
 .tab-nav[data-group="record"],
 .tab-group[data-group="record"],
@@ -5728,19 +5773,18 @@ input[type="range"] {
   color: var(--tg-ink);
 }
 .tab-group[aria-current="page"] .tg-years {
-  /* Ivory on the solid era hue (>= 5.4:1 against every product hue). */
-  color: var(--on-accent);
+  /* Hue ink on the paper tab (the tab itself carries the hue rule). */
+  color: var(--tg-ink);
 }
 .tab-lenses {
   display: flex;
   align-items: stretch;
-  /* Hierarchy, level 2 — the lens row belongs to the product above it. The
-   * band tint is painted once on .tab-nav and continues through both rows,
-   * so the child row is the same surface as its parent, separated only by a
-   * hairline in the parent hue (not a second, competing strip). */
+  /* The lens row is the "toolbar" under the paper tab: the same paper as the
+   * active product's body, so the tab continues into it with no seam. The
+   * strip/lens colour step is the separator (no border under the tab). */
   position: relative;
-  background: none;
-  border-top: 1px solid var(--tg-hair);
+  background: var(--panel);
+  border-top: 0;
 }
 /* Owner request 2026-11-24: the lens row is a second-order control under the
  * product bar, so it drops one type step and tightens its padding. Phones
@@ -6719,18 +6763,20 @@ body {
   }
   .brand {
     min-width: 0;
-    /* cap the brand width so the base-size line-breaking pass keeps the
-       nav buttons on the same row (wrapping decisions use base sizes, not
-       min-content, so a shrinkable-but-large brand still forces a wrap) */
-    max-width: 200px;
+    /* No width cap. The old 200 px cap existed to keep the wrapped word mark
+       from forcing the utilities onto a second row; the title no longer wraps
+       (it truncates inside .brand-text), so the cap only stole space from a
+       one-line word mark — at 760 px it clipped to "Drought Intelligence Ex…"
+       with 260 px of slack beside it. */
+    max-width: none;
   }
-  /* let the brand title wrap on phones: with nowrap the brand's min-content
-     (~280 px) pushes the topnav to its own row and grows the topbar. The
-     12 px size restores the ≤640 px rule's intent (it was being overridden
-     by the later ≤760 px 16 px rule). */
+  /* Keep the word mark on one line and let it truncate in its cell: wrapping
+     it to three lines made a tall narrow block that ran beside (and at 320 px
+     under) the mode/language controls. The 12 px size restores the ≤640 px
+     rule's intent (it was being overridden by the later ≤760 px 16 px rule). */
   .brand-title {
     font-size: 12px;
-    white-space: normal;
+    white-space: nowrap;
   }
   .pager button {
     min-width: 44px;
@@ -7428,9 +7474,30 @@ body[data-tab="engine"] .side-sec[data-side="global"] {
   text-wrap: nowrap;
 }
 @media (max-width: 760px) {
+  /* One line, ellipsised inside .brand-text; never wrapped into the utilities. */
   .brand-title {
-    white-space: normal;
-    text-wrap: wrap;
+    white-space: nowrap;
+    text-wrap: nowrap;
+  }
+}
+/* Below 490 px the one-line lockup has 176 px of word mark and the grid can
+   leave it 173 px (measured 2026-12-14), so any visible title ends in a
+   three-letter stub ("Droug…") — worse than no title. Keep the droplet mark
+   and the menu, and hide the text visually while leaving it in the accessible
+   tree: the <h1> still names the page for screen readers, and the document
+   title carries the name for the tab. 490 (not 480) because at 480 the text
+   box is 3 px short of the full name and would ellipsise despite fitting the
+   column. */
+@media (max-width: 489px) {
+  .brand-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 .brand-sub {
@@ -7732,12 +7799,13 @@ a:hover {
 
 /* --- 9. Mid-width topbar: one-line word mark without losing the nav ----- *
  * The 19 px Literata word mark is wider than the width the flex row leaves
- * once the four status chips are laid out, so between 1101 and 1420 px the
+ * once the four status chips are laid out, so between 1101 and 1540 px the
  * title used to lap over the help links. Short labels buy the room back; the
- * accessible names and tooltips are unchanged. The same labels overflowed by
- * 15-21 px between 621 and 790 px (measured 2026-11-29 while auditing the
- * panel layout), so short labels are used there too; below 620 px the links
- * are icon-only. */
+ * accessible names and tooltips are unchanged. (Raised from 1420 to 1540 on
+ * 2026-12-14: at 1440 the full labels still left the word mark 35 px short.)
+ * The same labels overflowed by 15-21 px between 621 and 790 px (measured
+ * 2026-11-29 while auditing the panel layout), so short labels are used there
+ * too; below 620 px the links are icon-only. */
 @media (max-width: 800px) {
   .topnav .tu-full {
     display: none;
@@ -7746,7 +7814,7 @@ a:hover {
     display: inline;
   }
 }
-@media (min-width: 1101px) and (max-width: 1420px) {
+@media (min-width: 1101px) and (max-width: 1540px) {
   .topnav .tu-full {
     display: none;
   }
@@ -8510,9 +8578,10 @@ body[data-lang="hi"] .vi-detail p {
 }
 
 /* With two controls in the nav, fullscreen — the utility the browser already
-   owns with F11 — leaves the bar between 1101 and 1420 px so the word mark
-   never laps the controls. */
-@media (min-width: 1101px) and (max-width: 1420px) {
+   owns with F11 — leaves the bar between 1101 and 1540 px so the word mark
+   never laps the controls. 1540 (not 1420): at 1440 the full "How to use" and
+   "Documentation" labels were 133 px of the space the word mark needed. */
+@media (min-width: 1101px) and (max-width: 1540px) {
   .topnav .icon-btn#fullscreenBtn {
     display: none;
   }
@@ -8654,6 +8723,23 @@ html[data-experience="general"] .tab-nav .tab-lenses .tabs {
 }
 html[data-experience="general"] .lens-label {
   display: none;
+}
+/* General has no second row for the paper tab to continue into: the solid
+ * clay chip stays the primary marker, and the browser-tab shoulders are off. */
+html[data-experience="general"] .tab-group[aria-current="page"] {
+  color: var(--on-accent);
+  background: var(--tg);
+  box-shadow: inset 0 -2px 0 var(--tg-ink);
+}
+html[data-experience="general"] .tab-group[aria-current="page"]::before,
+html[data-experience="general"] .tab-group[aria-current="page"]::after {
+  content: none;
+}
+html[data-experience="general"] .tab-group[aria-current="page"] .tg-years {
+  color: var(--on-accent);
+}
+html[data-experience="general"] .tab-group[aria-current="page"]:focus-visible {
+  outline-color: var(--on-accent);
 }
 
 /* The General-only insight flashcard: facts from the shipped record or

@@ -222,6 +222,15 @@
         }
         for (let j = 0; j < r.addedNodes.length; j++) {
           const n = r.addedNodes[j];
+          // A text node cannot be a TreeWalker root (nextNode() would skip the
+          // root itself), so a textContent replacement — e.g. experience.js
+          // rewriting the mode button — must enqueue its parent element.
+          if (n.nodeType === 3) {
+            if (n.parentElement && !n.parentElement.closest(SKIP)) {
+              pendingNodes.push(n.parentElement);
+            }
+            continue;
+          }
           if (n.nodeType === 1 && n.closest && n.closest(SKIP)) continue;
           pendingNodes.push(n);
         }

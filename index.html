@@ -77,7 +77,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-14b" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-14e" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -104,7 +104,12 @@
         </svg>
       </button>
 
-      <div class="brand">
+      <!-- The word mark is a proper noun (D28) and stays English in both
+           languages: translating only the strapline produced a two-script
+           lockup that read as one broken sentence. The author credit lives in
+           the footer and Documentation, not here — beside the status cluster it
+           could not fit and overflowed into the mode and language controls. -->
+      <div class="brand" data-i18n-skip>
         <img
           class="brand-logo"
           src="assets/images/logo.svg?v=2026-11-26c"
@@ -5928,7 +5933,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-14b";
+        var ASSET_VERSION = "2026-12-14e";
         var LIBS = {
           L: {
             local: "assets/js/vendor/leaflet.js",

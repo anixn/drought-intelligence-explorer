@@ -32,6 +32,8 @@ STATES = ROOT / "data" / "states.csv"
 # Intentionally English (or intentionally unchanged) chrome strings.
 ALLOWLIST = {
     "Drought Intelligence Explorer",          # product name (proper noun)
+    "India · Hydroclimatic Analytics",        # word-mark strapline, kept English with the name
+    "Developed by Ankit Deshmukh, Ph.D.",      # author credit (proper noun; footer/docs copy)
     "SQL",                                     # code, always Latin
     "Era",                                     # era letter chips compose 'Era B'
     "1918", "1965", "1972", "1987", "2002",    # Atlas anchor years
