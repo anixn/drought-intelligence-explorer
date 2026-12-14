@@ -5571,12 +5571,24 @@ input[type="range"] {
    * asked for (2026-12-14): rounded top corners and a paper body that
    * continues into the lens row below. One curve per edge only (the base
    * shoulders were removed the same day — "keep only top one only"); one
-   * palette per product still drives every consumer. */
+   * palette per product still drives every consumer. The strip itself is
+   * square and opaque (see below): it is the surface the rounded tabs sit in. */
+  /* Opaque, always (Owner 2026-12-14: "I don't want it transparent … the
+   * fonts of below shouldn't overlap"): the strip scrolls with the page stuck
+   * to the topbar, so a translucent tint lets the content underneath bleed
+   * through the tab labels. The tint is pre-mixed into an opaque colour from
+   * the product hue over the paper; the rgba fallback keeps the old tint on
+   * engines without color-mix. */
   background: var(--tg-soft);
+  background: color-mix(in srgb, var(--tg) 10%, var(--panel));
   /* One hairline, not two: the border separates the paper lens row from the
    * content below; a matching box-shadow only doubled it. */
   border-bottom: 1px solid var(--tg-hair);
-  border-radius: 10px 10px 0 0;
+  /* Square top, flush under the opaque topbar: a rounded band corner would
+   * put its notch outside the painted box and let the page bleed through it
+   * while scrolling. The rounding lives in the tabs, whose corner notches
+   * reveal this (opaque) strip — the real browser-tab shape. */
+  border-radius: 0;
   /* Flush to the content column's left edge (the sidebar edge on desktop,
    * the screen edge in the drawer layout): no dead gutter before the first
    * product. The chips carry their own inner padding. */
@@ -5681,7 +5693,6 @@ input[type="range"] {
   color: var(--tg-ink);
   background: var(--panel);
   box-shadow: inset 0 2px 0 var(--tg);
-}
 }
 .tab-group[aria-current="page"]:focus-visible {
   outline-color: var(--tg);
