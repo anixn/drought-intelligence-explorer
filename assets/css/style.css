@@ -5568,11 +5568,12 @@ input[type="range"] {
   z-index: 46;
   /* The product strip runs in the active product's own hue and the active
    * product is a paper tab sitting in it — the Chrome/Edge tab shape the Owner
-   * asked for (2026-12-14): rounded top corners and a paper body that
-   * continues into the lens row below. One curve per edge only (the base
-   * shoulders were removed the same day — "keep only top one only"); one
-   * palette per product still drives every consumer. The strip itself is
-   * square and opaque (see below): it is the surface the rounded tabs sit in. */
+   * asked for (2026-12-14): rounded top corners and a paper body. One curve
+   * per edge only (the base shoulders were removed the same day — "keep only
+   * top one only"); one palette per product still drives every consumer. The
+   * strip itself is square and opaque (see below): it is the surface the
+   * rounded tabs sit in, and a parent-hue hairline separates it from the
+   * child lens row. */
   /* Opaque, always (Owner 2026-12-14: "I don't want it transparent … the
    * fonts of below shouldn't overlap"): the strip scrolls with the page stuck
    * to the topbar, so a translucent tint lets the content underneath bleed
@@ -5682,12 +5683,9 @@ input[type="range"] {
 /* The product is the primary destination (Owner 2026-12-14: "a little bit
  * better color that standout tabbar, and tabs as they are primary way people
  * will click"). It is a paper tab in the tinted strip: rounded top corners,
- * the 2 px top rule in the product hue, and a square base that continues
- * straight into the paper lens row below (Owner 2026-12-14: "the double curve
- * looks bad, keep only top one only not the bottom one" — the quarter-circle
- * base shoulders are gone, so each edge carries exactly one curve). The era
- * hue still identifies the product, so R2-era honesty and D10 colour roles
- * are unchanged. */
+ * the 2 px top rule in the product hue, and a square base. The era hue still
+ * identifies the product, so R2-era honesty and D10 colour roles are
+ * unchanged. */
 .tab-group[aria-current="page"] {
   position: relative;
   color: var(--tg-ink);
@@ -5773,12 +5771,15 @@ input[type="range"] {
 .tab-lenses {
   display: flex;
   align-items: stretch;
-  /* The lens row is the "toolbar" under the paper tab: the same paper as the
-   * active product's body, so the tab continues into it with no seam. The
-   * strip/lens colour step is the separator (no border under the tab). */
+  /* The lens row is the child row under the product bar. Owner 2026-12-14
+   * (second pass): parent and child must be clearly distinct rows — the main
+   * tab above, its sub tabs below — so a parent-hue hairline now separates
+   * the two rows (the earlier "no border between" continuation is retired).
+   * All child tabs wear the parent hue (see the level-3 rules below), which
+   * is what makes the row read as one parent's children. */
   position: relative;
   background: var(--panel);
-  border-top: 0;
+  border-top: 1px solid var(--tg-line);
 }
 /* Owner request 2026-11-24: the lens row is a second-order control under the
  * product bar, so it drops one type step and tightens its padding. Phones
@@ -5788,10 +5789,18 @@ input[type="range"] {
   font-size: 12px;
   gap: 6px;
 }
-/* Hierarchy, level 3 — the selected lens keeps its own surface hue (D22) and
- * flows into the workspace chrome; the unselected siblings wear the PARENT
- * hue, so the row shows one family with one chosen destination instead of six
- * competing hues. */
+/* Hierarchy, level 3 — every child tab wears the PARENT hue (Owner
+ * 2026-12-14: "all the colors of child tabs must be same color, so this
+ * looks they all belong to same parent tab"): the row shows one family under
+ * one product, and the selected lens is picked out only by strength — a
+ * deeper tint, the parent ink and a 2 px parent-hue underline — never by a
+ * second colour (the per-surface D22 chip is retired for the lens row). */
+.tab-lenses .tabs button {
+  padding: 6px 11px;
+  font-size: 12px;
+  gap: 6px;
+  color: var(--tg);
+}
 .tab-lenses .tabs button .tab-ic {
   width: 13px;
   height: 13px;
@@ -5808,17 +5817,17 @@ input[type="range"] {
 }
 .tab-lenses .tabs button[aria-selected="true"] .tab-ic,
 .tab-lenses .tabs button[aria-selected="true"]:hover .tab-ic {
-  color: var(--ws);
+  color: var(--tg);
   opacity: 1;
 }
-/* The selected lens is the current view: a filled chip in its own surface hue
- * plus a 2 px underline, so it wins the eye over its siblings without
- * competing with the solid product chip above it. */
+/* The selected lens is the current view: same parent hue as its siblings,
+ * stronger treatment — deeper tint of the same hue, the parent ink and a
+ * 2 px parent-hue underline. */
 .tab-lenses .tabs button[aria-selected="true"] {
-  color: var(--ws-ink);
-  background: var(--ws-soft);
-  border-bottom-color: var(--ws);
-  box-shadow: inset 0 -2px 0 var(--ws);
+  color: var(--tg-ink);
+  background: var(--tg-soft);
+  border-bottom-color: var(--tg);
+  box-shadow: inset 0 -2px 0 var(--tg);
 }
 .lens-label {
   flex: 0 0 auto;
@@ -8691,6 +8700,10 @@ html[data-experience="general"] .tab-nav .tab-lenses {
   flex: 1 1 auto;
   min-width: 0;
   border-left: 1px solid var(--hairline);
+  /* General keeps parent and child on ONE row, so the between-rows separator
+   * does not apply; the solid clay chip beside the neutral border is the
+   * parent/child distinction there. */
+  border-top: 0;
 }
 html[data-experience="general"] .tab-nav .tab-lenses .tabs {
   border-bottom: 0;
