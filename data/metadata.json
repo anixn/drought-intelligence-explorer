@@ -1,7 +1,7 @@
 {
   "application": "Drought Intelligence Explorer",
   "region": "India",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "data_mode": "static-research",
   "data_provenance": "Research dataset: era A (Drought Atlas of India SPEI reconstruction, 1901-2025), era B (CHIRPS v2.0, ERA5-Land and MODIS MOD13A3 gridded product, 1981-01 to 2026-09) and era C (bias-corrected CMIP6, 2015-2100), aggregated to 724 Indian districts. Missing values are never imputed.",
   "last_updated": "2026-11-22",
@@ -1095,14 +1095,15 @@
       "access_date": "2026-11-22"
     }
   ],
-  "citation": "Deshmukh, A. (2026). Drought Intelligence Explorer: a multi-era district drought record and analytics platform for India (Version 2.0.0) [computer software]. Zenodo. https://doi.org/10.5281/zenodo.24444860 · data: https://doi.org/10.5281/zenodo.24445534 (snapshot v2026.09, CC-BY-4.0) · concept DOI (latest software version): https://doi.org/10.5281/zenodo.24113363 · archived v1.0.0 release: https://doi.org/10.5281/zenodo.24113364",
+  "citation": "Deshmukh, A. (2026). Drought Intelligence Explorer: a multi-era district drought record and analytics platform for India (Version 2.1.0) [computer software]. Zenodo. https://doi.org/10.5281/zenodo.24113363 (concept DOI, resolves to the latest archived version) · data: https://doi.org/10.5281/zenodo.24445534 (snapshot v2026.09, CC-BY-4.0) · archived v2.0.0 release: https://doi.org/10.5281/zenodo.24444860 · archived v1.0.0 release: https://doi.org/10.5281/zenodo.24113364",
   "doi": {
     "archived_v1_0_0": "10.5281/zenodo.24113364",
     "archived_v1_0_0_url": "https://doi.org/10.5281/zenodo.24113364",
-    "v2_0_0": "10.5281/zenodo.24444860",
-    "v2_0_0_note": "version DOI for v2.0.0, minted 2026-11-22 by the GitHub-Zenodo integration; the concept DOI 10.5281/zenodo.24113363 always resolves to the latest version",
     "concept": "10.5281/zenodo.24113363",
     "concept_url": "https://doi.org/10.5281/zenodo.24113363",
+    "concept_note": "the concept DOI always resolves to the latest archived version; the citation carries it until the v2.1.0 version DOI is minted by the GitHub-Zenodo integration",
+    "v2_0_0": "10.5281/zenodo.24444860",
+    "v2_0_0_note": "version DOI for v2.0.0, minted 2026-11-22 by the GitHub-Zenodo integration; the concept DOI 10.5281/zenodo.24113363 always resolves to the latest version",
     "v2_0_0_url": "https://doi.org/10.5281/zenodo.24444860",
     "dataset_v2_0_0": "10.5281/zenodo.24445534",
     "dataset_v2_0_0_url": "https://doi.org/10.5281/zenodo.24445534",
