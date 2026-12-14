@@ -23,7 +23,7 @@
   const DIE = (window.DIE = window.DIE || {});
   const KEY = 'die.language';
   const LANGS = ['en', 'hi'];
-  const ATTRS = ['title', 'aria-label', 'placeholder', 'data-tip-title', 'data-tip-body'];
+  const ATTRS = ['title', 'aria-label', 'placeholder', 'data-tip-title', 'data-tip-body', 'data-tip-short'];
   const SKIP = 'script,style,svg,code,pre,kbd,samp,.mono,[data-i18n-skip]';
   const SCOPES = ['#topbar', '#sidebar', '#workspace', '#toastStack', '#navTip', '#expChooser', 'footer'];
   const MONTHS_HI = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून',
@@ -255,6 +255,9 @@
     btn.setAttribute('data-tip-body', lang === 'en'
       ? 'Switch the interface language. Numbers, charts, district names and downloads stay in English so the science never changes.'
       : 'Switch the interface language back to English.');
+    btn.setAttribute('data-tip-short', lang === 'en'
+      ? 'Switch language. Numbers and downloads stay in English.'
+      : 'भाषा बदलें। आंकड़े और डाउनलोड अंग्रेज़ी में रहते हैं।');
   }
 
   /** Public setter. Loads the dictionary on first use, then repaints. */

@@ -1292,7 +1292,14 @@
       current = el;
       el.setAttribute('aria-describedby', 'navTip');
       titleEl.textContent = el.dataset.tipTitle;
-      bodyEl.textContent = el.dataset.tipBody || '';
+      // General keeps the tip card compact (Owner 2026-12-14: the General tip
+      // was extra tall): when a control carries a short one-line body for the
+      // simple view, show that instead of the full research description. The
+      // attribute is translated like any other (i18n.js ATTRS), so the short
+      // body works in Hindi too.
+      const general = (document.documentElement.dataset.experience === 'general');
+      const body = (general && el.dataset.tipShort) ? el.dataset.tipShort : el.dataset.tipBody;
+      bodyEl.textContent = body || '';
       place(el);
     };
 
@@ -2002,14 +2009,18 @@
     $('tsMeta').textContent = ds.indicator.label + ' · ' + label + ' · ' +
       (ds.availableFrom || DIE.meta.period.start) + '–' +
       (ds.availableTo || DIE.meta.period.end);
-    $('tsFoot').textContent =
-      'Solid grey: zero reference. Dotted red: drought-class thresholds (' +
-      DIE.Charts.DIST_BINS.filter((b) => /drought/.test(b.key)).map((b) => b.label).join(', ') +
-      '). Gaps are missing observations (never interpolated). ' +
-      (trend ? 'Dashed red: OLS trend, slope ' + trend.slope.toFixed(4) + ' units/month over ' + trend.n +
-        ' valid months (descriptive; inferential tests live in the Historical tab). ' : '') +
-      'Spatial unit: district' + (isDistrict ? '' : 's, area-weighted') + '. Source: ' +
-      (isDemo() ? 'demonstration dataset (synthetic)' : 'GEE-derived historical dataset') + '.';
+    $('tsFoot').textContent = t(
+      isDistrict
+        ? 'Solid grey: zero reference. Dotted red: drought-class thresholds ({bins}). Gaps are missing observations (never interpolated). {trendNote}Spatial unit: district. Source: {source}.'
+        : 'Solid grey: zero reference. Dotted red: drought-class thresholds ({bins}). Gaps are missing observations (never interpolated). {trendNote}Spatial unit: districts, area-weighted. Source: {source}.',
+      {
+        bins: DIE.Charts.DIST_BINS.filter((b) => /drought/.test(b.key)).map((b) => b.label).join(', '),
+        trendNote: trend
+          ? t('Dashed red: OLS trend, slope {slope} units/month over {n} valid months (descriptive; inferential tests live in the Historical tab). ',
+              { slope: trend.slope.toFixed(4), n: trend.n })
+          : '',
+        source: isDemo() ? t('demonstration dataset (synthetic)') : t('GEE-derived historical dataset'),
+      });
   }
 
   function renderDistChart() {
@@ -2020,9 +2031,10 @@
     DIE.Charts.severityBars($('distChart'), { ...dist, indicator: ds.indicator });
     $('distMeta').textContent = DIE.Filters.regionLabel() + ' · ' + DIE.dates.label(DIE.Filters.dateYm() || '');
     $('distFoot').textContent =
-      'Share of region area per severity class (' + DIE.fmt.area(dist.regionArea) +
-      ' total). Wet conditions aggregate all wet classes. Source: ' +
-      (isDemo() ? 'demonstration data (synthetic).' : 'GEE-derived historical data.');
+      t('Share of region area per severity class ({area} total). Wet conditions aggregate all wet classes. Source: {source}.', {
+        area: DIE.fmt.area(dist.regionArea),
+        source: isDemo() ? t('demonstration data (synthetic)') : t('GEE-derived historical data'),
+      });
   }
 
   /** Top-10 drought-affected districts at the current date. */
@@ -2230,14 +2242,12 @@
       $('histMeta').textContent = ds.indicator.label + ' · ' + label;
       $('histScope').textContent = periodLabel();
       $('histStats').innerHTML =
-        statCell(h.droughtMonths, 'months in drought (of ' + h.validScopeMonths + ' valid)') +
+        statCell(h.droughtMonths, t('months in drought (of {n} valid)', { n: h.validScopeMonths })) +
         statCell(h.nEvents, 'drought events (runs ≥ 3 months)') +
         statCell(DIE.fmt.pct(h.droughtMonths / Math.max(1, h.validScopeMonths) * 100), '% of valid months') +
         statCell(h.severity.total.toFixed(1), 'cumulative severity (Σ deficit)');
-      $('histNote').textContent = 'Event definition (default methodology): runs analysis — ≥ 3 consecutive months with ' +
-        ds.indicator.label + ' ≤ ' + h.threshold.toString().replace('-', '−') +
-        ' (upper bound of the moderate-drought class). Severity = cumulative deficit below the truncation level; ' +
-        'intensity = severity ÷ duration. Season filter applies to frequency statistics only.';
+      $('histNote').textContent = t('Event definition (default methodology): runs analysis — ≥ 3 consecutive months with {ind} ≤ {thr} (upper bound of the moderate-drought class). Severity = cumulative deficit below the truncation level; intensity = severity ÷ duration. Season filter applies to frequency statistics only.',
+        { ind: ds.indicator.label, thr: h.threshold.toString().replace('-', '−') });
       this._h = h;
     },
 
@@ -2549,9 +2559,9 @@
       });
 
       $('evtPagerInfo').textContent = rows.length
-        ? 'Showing ' + (this.page * this.pageSize + 1) + '–' + Math.min(rows.length, (this.page + 1) * this.pageSize) +
-          ' of ' + rows.length + ' events · click a row for the event detail view'
-        : 'No events';
+        ? t('Showing {a}–{b} of {c} events · click a row for the event detail view',
+            { a: this.page * this.pageSize + 1, b: Math.min(rows.length, (this.page + 1) * this.pageSize), c: rows.length })
+        : t('No events');
       $('evtMeta').textContent = ds.indicator.label + ' · ' + DIE.Filters.regionLabel() + ' · ' + periodLabel() +
         ' · ' + this.cat.rows.length + ' events (' + this.cat.rows.filter((r) => r.censoring).length + ' censored)';
 
@@ -3282,9 +3292,11 @@
       th.classList.toggle('sorted-desc', th.dataset.key === Table.sortKey && Table.sortDir === -1);
     });
 
-    $('tablePagerInfo').textContent = 'Showing ' + (rows.length ? Table.page * Table.pageSize + 1 : 0) + '–' +
-      Math.min(rows.length, (Table.page + 1) * Table.pageSize) + ' of ' + rows.length +
-      ' rows · top-5 most affected highlighted';
+    $('tablePagerInfo').textContent = t('Showing {a}–{b} of {c} rows · top-5 most affected highlighted', {
+      a: rows.length ? Table.page * Table.pageSize + 1 : 0,
+      b: Math.min(rows.length, (Table.page + 1) * Table.pageSize),
+      c: rows.length,
+    });
     $('tableMeta').textContent = ds.indicator.label + ' · ' + periodLabel();
 
     const pager = $('tablePager');

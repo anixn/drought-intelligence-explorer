@@ -7490,17 +7490,46 @@ body[data-tab="engine"] .side-sec[data-side="global"] {
    tree: the <h1> still names the page for screen readers, and the document
    title carries the name for the tab. 490 (not 480) because at 480 the text
    box is 3 px short of the full name and would ellipsise despite fitting the
-   column. */
+   column.
+
+   Owner 2026-12-14 (later): the name must be VISIBLE on small screens — the
+   mark-only header reads as an anonymous droplet. Below 490 px the title now
+   wraps (up to 3 lines, clamped) at a phone step of the type scale instead of
+   collapsing; the measured --topbar-h follows the taller header, and the
+   utilities keep their 34-38 px targets (the title shrinks, never the
+   controls). */
 @media (max-width: 489px) {
-  .brand-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
+  /* The name must be visible (Owner 2026-12-14): the utilities never shrink
+   * (AGENTS 8), so the room comes from the non-essentials — the Tour icon
+   * (the tour stays reachable from the Overview intro, Documentation, the
+   * footer and tour.html itself), a smaller droplet mark (28 px, not a
+   * control) and tighter gaps. Fullscreen is already display:none here (the
+   * OS provides it). */
+  .topbar {
+    column-gap: 8px;
+  }
+  #tourLink {
+    display: none;
+  }
+  .brand-logo {
+    width: 28px;
+    height: 28px;
+  }
+  .brand-title {
+    white-space: normal;
+    text-wrap: wrap;
+    /* 12 px: two lines at 390 px, three at 320 px — the name always visible
+       (Owner 2026-12-14: "you can use 3 line for small screen but name must
+       be visible") without a three-row header at the common phone width. */
+    font-size: var(--t-12);
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  }
+  .brand-text {
+    min-width: 0;
   }
 }
 .brand-sub {
