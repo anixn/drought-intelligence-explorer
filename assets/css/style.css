@@ -5548,10 +5548,17 @@ input[type="range"] {
   position: sticky;
   top: var(--topbar-h);
   z-index: 46;
-  background: var(--surface);
-  border-bottom: 1px solid var(--hairline);
-  box-shadow: 0 1px 0 var(--hairline);
-  padding: 0 16px;
+  /* The band runs in the active product's own hue, so the product row and its
+   * lens row read as one block and the navigation stands off the white header
+   * instead of dissolving into it. The tint is declared on every consumer
+   * (product chip, lens row, band) from one palette. */
+  background: var(--tg-band);
+  border-bottom: 1px solid var(--tg-hair);
+  box-shadow: 0 1px 0 var(--tg-hair);
+  /* Flush to the content column's left edge (the sidebar edge on desktop,
+   * the screen edge in the drawer layout): no dead gutter before the first
+   * product. The chips carry their own inner padding. */
+  padding: 0;
   margin: calc(var(--ws-pad-y) * -1) calc(var(--ws-pad-x) * -1) 0;
   transition: transform 0.24s ease, box-shadow 0.24s ease;
   will-change: transform;
@@ -5578,7 +5585,9 @@ input[type="range"] {
   display: flex;
   align-items: stretch;
   gap: 2px;
-  padding: 3px 6px 0;
+  /* No left gutter: the first product starts on the content edge, exactly
+   * under the sidebar's edge (and at x = 0 in the phone drawer layout). */
+  padding: 3px 8px 0 0;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -5596,14 +5605,15 @@ input[type="range"] {
 /* Hierarchy, level 1 — the product. One palette per era/product, declared on
  * the product chip AND on the lens row it owns, so parent and child can never
  * drift apart (the lens row paints itself from the same tokens). */
+.tab-nav,
 .tab-group,
 .tab-lenses {
   --tg: var(--ink-soft);
   --tg-ink: var(--ink);
   --tg-soft: rgba(110, 98, 80, 0.1);
   --tg-line: rgba(110, 98, 80, 0.42);   /* active underline, rail */
-  --tg-wash: rgba(110, 98, 80, 0.04);   /* child-row tint */
   --tg-hair: rgba(110, 98, 80, 0.2);    /* parent/child divider */
+  --tg-band: rgba(110, 98, 80, 0.05);   /* the nav band itself */
 }
 .tab-group {
   display: inline-flex;
@@ -5626,7 +5636,8 @@ input[type="range"] {
 }
 .tab-group:hover {
   color: var(--tg-ink);
-  background: var(--tg-wash);
+  background: var(--tg-soft);
+  box-shadow: inset 0 -2px 0 var(--tg-line);
 }
 .tab-group:focus-visible {
   /* Full-strength hue, inset so the bar's overflow cannot clip it (a 3:1+
@@ -5634,46 +5645,58 @@ input[type="range"] {
   outline: 2px solid var(--tg);
   outline-offset: -2px;
 }
+/* The product is the primary destination (Owner 2026-12-14: "a little bit
+ * better color that standout tabbar, and tabs as they are primary way people
+ * will click"). A solid era-hue chip with ivory text reads as selected at a
+ * glance and separates the product row from its paler lens row; the hue still
+ * identifies the era, so R2-era honesty and D10 colour roles are unchanged. */
 .tab-group[aria-current="page"] {
-  color: var(--tg-ink);
-  background: var(--tg-soft);
-  box-shadow: inset 0 -2px 0 var(--tg);
+  color: var(--on-accent);
+  background: var(--tg);
+  box-shadow: inset 0 -2px 0 var(--tg-ink);
 }
+.tab-group[aria-current="page"]:focus-visible {
+  outline-color: var(--on-accent);
+}
+.tab-nav[data-group="record"],
 .tab-group[data-group="record"],
 .tab-lenses[data-group="record"] {
   --tg: #4e6b5a;
   --tg-ink: #3d5748;
   --tg-soft: rgba(78, 107, 90, 0.11);
   --tg-line: rgba(78, 107, 90, 0.45);
-  --tg-wash: rgba(78, 107, 90, 0.05);
   --tg-hair: rgba(78, 107, 90, 0.24);
+  --tg-band: rgba(78, 107, 90, 0.075);
 }
+.tab-nav[data-group="projections"],
 .tab-group[data-group="projections"],
 .tab-lenses[data-group="projections"] {
   --tg: #8a4430;
   --tg-ink: #733827;
   --tg-soft: rgba(138, 68, 48, 0.11);
   --tg-line: rgba(138, 68, 48, 0.45);
-  --tg-wash: rgba(138, 68, 48, 0.05);
   --tg-hair: rgba(138, 68, 48, 0.24);
+  --tg-band: rgba(138, 68, 48, 0.07);
 }
+.tab-nav[data-group="atlas"],
 .tab-group[data-group="atlas"],
 .tab-lenses[data-group="atlas"] {
   --tg: #6e6238;
   --tg-ink: #554b2a;
   --tg-soft: rgba(110, 98, 56, 0.12);
   --tg-line: rgba(110, 98, 56, 0.45);
-  --tg-wash: rgba(110, 98, 56, 0.05);
   --tg-hair: rgba(110, 98, 56, 0.24);
+  --tg-band: rgba(110, 98, 56, 0.08);
 }
+.tab-nav[data-group="tools"],
 .tab-group[data-group="tools"],
 .tab-lenses[data-group="tools"] {
   --tg: #4f5d3a;
   --tg-ink: #3e4a2c;
   --tg-soft: rgba(79, 93, 58, 0.12);
   --tg-line: rgba(79, 93, 58, 0.45);
-  --tg-wash: rgba(79, 93, 58, 0.05);
   --tg-hair: rgba(79, 93, 58, 0.24);
+  --tg-band: rgba(79, 93, 58, 0.08);
 }
 /* Engine Lab is a tool, not an era: a hairline sets it apart from the three
    data products without demoting it out of the bar (M7.4). */
@@ -5701,18 +5724,22 @@ input[type="range"] {
   text-transform: uppercase;
   color: var(--ink-soft);
 }
-.tab-group[aria-current="page"] .tg-years,
 .tab-group:hover .tg-years {
   color: var(--tg-ink);
+}
+.tab-group[aria-current="page"] .tg-years {
+  /* Ivory on the solid era hue (>= 5.4:1 against every product hue). */
+  color: var(--on-accent);
 }
 .tab-lenses {
   display: flex;
   align-items: stretch;
-  /* Hierarchy, level 2 — the lens row belongs to the product above it: it is
-   * washed with the parent hue and separated from the product bar by a tinted
-   * hairline, so the two rows read as one family rather than two peers. */
+  /* Hierarchy, level 2 — the lens row belongs to the product above it. The
+   * band tint is painted once on .tab-nav and continues through both rows,
+   * so the child row is the same surface as its parent, separated only by a
+   * hairline in the parent hue (not a second, competing strip). */
   position: relative;
-  background: linear-gradient(180deg, var(--tg-wash), transparent 78%);
+  background: none;
   border-top: 1px solid var(--tg-hair);
 }
 /* Owner request 2026-11-24: the lens row is a second-order control under the
@@ -5735,7 +5762,8 @@ input[type="range"] {
 }
 .tab-lenses .tabs button:hover {
   color: var(--tg-ink);
-  background: var(--tg-wash);
+  background: var(--tg-soft);
+  border-bottom-color: var(--tg-line);
 }
 .tab-lenses .tabs button:hover .tab-ic {
   opacity: 0.8;
@@ -5744,6 +5772,15 @@ input[type="range"] {
 .tab-lenses .tabs button[aria-selected="true"]:hover .tab-ic {
   color: var(--ws);
   opacity: 1;
+}
+/* The selected lens is the current view: a filled chip in its own surface hue
+ * plus a 2 px underline, so it wins the eye over its siblings without
+ * competing with the solid product chip above it. */
+.tab-lenses .tabs button[aria-selected="true"] {
+  color: var(--ws-ink);
+  background: var(--ws-soft);
+  border-bottom-color: var(--ws);
+  box-shadow: inset 0 -2px 0 var(--ws);
 }
 .lens-label {
   flex: 0 0 auto;
@@ -8575,13 +8612,14 @@ html[data-experience="general"] #chipDate,
 html[data-experience="general"] #chipAvail {
   display: none;
 }
+html[data-experience="general"] .tab-nav,
 html[data-experience="general"] .tab-group {
   --tg: var(--exp);
   --tg-ink: var(--exp-ink);
   --tg-soft: var(--exp-soft);
   --tg-line: var(--exp-line);
-  --tg-wash: rgba(143, 81, 39, 0.05);
   --tg-hair: rgba(143, 81, 39, 0.24);
+  --tg-band: rgba(143, 81, 39, 0.075);
 }
 /* The lens row inherits the single General chrome hue, not the era palette:
  * in General there is one product and one clay identity (D27). */
@@ -8590,7 +8628,6 @@ html[data-experience="general"] .tab-lenses {
   --tg-ink: var(--exp-ink);
   --tg-soft: var(--exp-soft);
   --tg-line: var(--exp-line);
-  --tg-wash: rgba(143, 81, 39, 0.05);
   --tg-hair: rgba(143, 81, 39, 0.24);
 }
 

@@ -141,15 +141,17 @@
             '" but the active product is "' + (group || 'none') + '"',
         });
       }
-      // N2 — parent and child resolve to the same hue.
+      // N2 — product chip, band and lens row resolve to one hue.
       const childHue = getComputedStyle(lenses).getPropertyValue('--tg').trim();
+      const bandHue = getComputedStyle(bar).getPropertyValue('--tg').trim();
       const parentHue = active
         ? getComputedStyle(active).getPropertyValue('--tg').trim() : '';
-      if (active && childHue !== parentHue) {
+      if (active && (childHue !== parentHue || bandHue !== parentHue)) {
         findings.push({
           rule: 'N2',
-          detail: 'lens row hue ' + (childHue || '(none)') +
-            ' does not inherit the product hue ' + (parentHue || '(none)'),
+          detail: 'hue drift: product ' + (parentHue || '(none)') +
+            ', band ' + (bandHue || '(none)') +
+            ', lens row ' + (childHue || '(none)'),
         });
       }
     }
@@ -157,7 +159,9 @@
     // N3 — the sticky offset matches the measured topbar.
     const topbar = document.querySelector('.topbar');
     if (topbar) {
-      const real = Math.ceil(topbar.getBoundingClientRect().height);
+      const z = parseFloat(getComputedStyle(document.documentElement).zoom);
+      const zoom = Number.isFinite(z) && z > 0 ? z : 1;
+      const real = Math.ceil(topbar.getBoundingClientRect().height / zoom);
       const token = Math.round(parseFloat(
         getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')));
       if (Math.abs(real - token) > NAV_OFFSET_TOLERANCE) {

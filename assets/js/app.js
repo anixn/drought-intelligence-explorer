@@ -200,7 +200,14 @@
     const bar = document.querySelector('.topbar');
     if (!bar) return;
     const root = document.documentElement;
-    const h = Math.ceil(bar.getBoundingClientRect().height);
+    // getBoundingClientRect() includes any CSS `zoom` on the root, while the
+    // token is consumed as an unzoomed CSS length; divide the measured height
+    // by the zoom factor so the feedback through `.topbar { min-height:
+    // var(--topbar-h) }` is a fixed point instead of a doubling loop. Real
+    // browser zoom leaves the computed value at 1 (the rect is already CSS px).
+    const z = parseFloat(getComputedStyle(root).zoom);
+    const zoom = Number.isFinite(z) && z > 0 ? z : 1;
+    const h = Math.ceil(bar.getBoundingClientRect().height / zoom);
     if (!h) return;                        // hidden (print, transitional paint)
     if (h === topbarH) return;
     topbarH = h;
@@ -460,6 +467,11 @@
       else docsLink.removeAttribute('aria-current');
     }
     const hasLenses = !!GROUP_WITH_LENSES[group];
+    // The whole navigation band runs in the active product's hue, so the line
+    // it draws above the panels belongs to the workspace below it rather than
+    // to the white header above it.
+    const bar = document.querySelector('.tab-nav');
+    if (bar) bar.dataset.group = group;
     const wrap = $('tabLenses');
     if (wrap) {
       wrap.hidden = !hasLenses;
