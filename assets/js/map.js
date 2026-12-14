@@ -669,12 +669,17 @@
       const dId = DIE.state.districtId, sId = DIE.state.stateId;
       if (dId) {
         const d = DIE.registry && DIE.registry.districts.get(dId);
-        focusNote.textContent = "Focused on " +
-          (d ? d.name + ", " + d.state : "one district") +
-          ": the rest of India is outlined only.";
+        focusNote.textContent = (DIE.I18n && DIE.I18n.t)
+          ? DIE.I18n.t('Focused on {place}: the rest of India is outlined only.',
+              { place: d ? d.name + ", " + d.state : "one district" })
+          : "Focused on " + (d ? d.name + ", " + d.state : "one district") +
+            ": the rest of India is outlined only.";
       } else if (sId) {
-        focusNote.textContent = "Focused on " + DIE.Filters.regionLabel() +
-          ": districts outside it are outlined only.";
+        focusNote.textContent = (DIE.I18n && DIE.I18n.t)
+          ? DIE.I18n.t('Focused on {region}: districts outside it are outlined only.',
+              { region: DIE.Filters.regionLabel() })
+          : "Focused on " + DIE.Filters.regionLabel() +
+            ": districts outside it are outlined only.";
       } else {
         focusNote.textContent = "—";
       }

@@ -94,6 +94,12 @@
         ? 'General keeps the essential answer. Switch here for every lens, method, uncertainty note and export.'
         : 'Scientific is the full research instrument. Switch here for the short answer: map, headline numbers and one trend.'
     );
+    btn.setAttribute(
+      'data-tip-short',
+      mode === 'general'
+        ? 'Switch to Scientific for every lens, method and export.'
+        : 'Switch to General for the short answer.'
+    );
   }
 
   /** Apply the mode to the document without notifying the app. */

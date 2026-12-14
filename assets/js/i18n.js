@@ -23,7 +23,7 @@
   const DIE = (window.DIE = window.DIE || {});
   const KEY = 'die.language';
   const LANGS = ['en', 'hi'];
-  const ATTRS = ['title', 'aria-label', 'placeholder', 'data-tip-title', 'data-tip-body'];
+  const ATTRS = ['title', 'aria-label', 'placeholder', 'data-tip-title', 'data-tip-body', 'data-tip-short'];
   const SKIP = 'script,style,svg,code,pre,kbd,samp,.mono,[data-i18n-skip]';
   const SCOPES = ['#topbar', '#sidebar', '#workspace', '#toastStack', '#navTip', '#expChooser', 'footer'];
   const MONTHS_HI = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून',
@@ -255,6 +255,9 @@
     btn.setAttribute('data-tip-body', lang === 'en'
       ? 'Switch the interface language. Numbers, charts, district names and downloads stay in English so the science never changes.'
       : 'Switch the interface language back to English.');
+    btn.setAttribute('data-tip-short', lang === 'en'
+      ? 'Switch language. Numbers and downloads stay in English.'
+      : 'भाषा बदलें। आंकड़े और डाउनलोड अंग्रेज़ी में रहते हैं।');
   }
 
   /** Public setter. Loads the dictionary on first use, then repaints. */
@@ -270,6 +273,9 @@
       stripSearchLang();
       label();
       applyAll();
+      // Composed panels re-render from this event (app.js); the dictionary
+      // walk alone cannot reword t()-built panels.
+      try { document.dispatchEvent(new CustomEvent('die:lang', { detail: { lang: next } })); } catch (e) { /* IE */ }
     };
     if (next === 'hi' && !hi) {
       return loadJSON('assets/i18n/hi.json').then(function (d) {
@@ -317,8 +323,12 @@
 
   /** Dynamic template lookup: t('Updated · {v}', { v: 'Sep 2026' }). */
   function t(key, vars) {
-    const d = lang === 'hi' && hi && hi.text ? hi.text : null;
-    let out = (d && d[key] !== undefined) ? d[key] : key;
+    let out = null;
+    if (lang === 'hi' && hi) {
+      if (hi.text && hi.text[key] !== undefined) out = hi.text[key];
+      else if (hi.html && hi.html[key] !== undefined) out = hi.html[key];
+    }
+    if (out === null) out = key;
     if (vars) Object.keys(vars).forEach(function (k) {
       out = out.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
     });

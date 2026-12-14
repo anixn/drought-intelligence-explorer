@@ -162,26 +162,28 @@
       }
     }
     const c = Number.isFinite(v) ? DIE.classify(v, ind) : null;
+    const t = (key, vars) =>
+      (DIE.I18n && DIE.I18n.t) ? DIE.I18n.t(key, vars) : key;
     const parts = [];
     if (!Number.isFinite(v)) {
-      parts.push("In <b>" + esc(dateLabel(ym)) + "</b> this indicator has no value " +
-        "for <b>" + esc(d.name) + "</b> — missing values are never imputed (R10).");
+      parts.push(t('In <b>{date}</b> this indicator has no value for <b>{district}</b> — missing values are never imputed (R10).',
+        { date: esc(dateLabel(ym)), district: esc(d.name) }));
     } else {
-      parts.push("In <b>" + esc(dateLabel(ym)) + "</b>, <b>" + esc(d.name) +
-        "</b> (" + esc(d.state) + ") was in <b>" + esc(c ? c.label : "an unclassified state") +
-        "</b> for " + esc(ind.label) + " (<b>" + esc(DIE.fmt.val(v, ind)) + " " +
-        esc(ind.units) + "</b>).");
+      parts.push(t('In <b>{date}</b>, <b>{district}</b> ({state}) was in <b>{cls}</b> for {ind} (<b>{val} {units}</b>).',
+        { date: esc(dateLabel(ym)), district: esc(d.name), state: esc(d.state),
+          cls: esc(c ? c.label : t('an unclassified state')), ind: esc(ind.label),
+          val: esc(DIE.fmt.val(v, ind)), units: esc(ind.units) }));
       if (n) {
         if (asDry === 0) {
-          parts.push("No other month in its " + n + " valid months was as dry or drier.");
+          parts.push(t('No other month in its {n} valid months was as dry or drier.', { n: n }));
         } else {
-          parts.push(asDry + " of its " + n + " valid months (" +
-            pct(asDry / n, 0) + ") were as dry or drier.");
+          parts.push(t('{asDry} of its {n} valid months ({pct}) were as dry or drier.',
+            { asDry: asDry, n: n, pct: pct(asDry / n, 0) }));
         }
       }
       if (stats && Number.isFinite(stats.droughtPct)) {
-        parts.push(num(stats.droughtPct, 0) + "% of months in the analysis period were " +
-          "at or below the drought threshold.");
+        parts.push(t('{pct}% of months in the analysis period were at or below the drought threshold.',
+          { pct: num(stats.droughtPct, 0) }));
       }
     }
     $("dpHeadline").innerHTML = parts.join(" ");

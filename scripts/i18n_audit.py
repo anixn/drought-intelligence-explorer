@@ -125,6 +125,7 @@ def main() -> int:
     simple = json.loads(SIMPLE.read_text(encoding="utf-8"))
     hi_text: dict[str, str] = hi.get("text", {})
     hi_attrs: dict[str, str] = hi.get("attrs", {})
+    hi_html: dict[str, str] = hi.get("html", {})
     simple_text: dict[str, str] = simple.get("text", {})
 
     meta = hi.get("_meta", {})
@@ -137,6 +138,14 @@ def main() -> int:
                 problems.append(f"{label}: empty value for key {k!r}")
             if "<" in v or ">" in v:
                 problems.append(f"{label}: value for {k!r} contains markup")
+    # hi.html: innerHTML templates (t() fallback). Markup is the point here —
+    # these never flow through the text-node walk — but they must still be
+    # non-empty developer-authored templates with interpolation vars.
+    for k, v in hi_html.items():
+        if not isinstance(v, str) or not v.strip():
+            problems.append(f"hi.html: empty value for key {k!r}")
+        if "{" not in k:
+            problems.append(f"hi.html: key {k!r} is not a template (no {{vars}})")
 
     proper = load_names(DISTRICTS) | load_names(STATES)
     for k in list(hi_text) + list(hi_attrs):
