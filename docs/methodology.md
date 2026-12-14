@@ -136,7 +136,7 @@ The interface distinguishes four tiers of information, all labelled:
 ## 10. Resolution and limitations
 
 - Spatial unit: administrative district (724 units as supplied); values are district aggregates, not point measurements.
-- Temporal resolution: monthly; SPI/SPEI/SMA cover 1981-01 to 2025-12; VCI covers 2000-02 to 2025-12 because MODIS NDVI begins then.
+- Temporal resolution: monthly; SPI/SPEI/SMA cover 1981-01 to the current published month (2026-09 at this release); VCI covers 2000-02 onwards because MODIS NDVI begins then.
 - Missing months are genuine input gaps: a multi-month SPI/SPEI cannot be computed until its first rolling window is complete (e.g. SPI-3 starts 1981-03), and VCI has no pre-MODIS history. Nothing is imputed.
 - Event statistics depend on the stated truncation level and minimum duration; different choices will shift counts.
 - The map's continuous colour scale is a linear interpolation between class-anchor colours; it is a visual aid, while all statistics use the discrete classes.
@@ -144,7 +144,7 @@ The interface distinguishes four tiers of information, all labelled:
 
 ## 11. Reproducibility
 
-- Extraction: `python run.py gee --project <project> --end 2025-12` (Google Earth Engine); local alternative documented in `data-pipeline/docs/data-update-guide.md`.
+- Extraction: `python run.py gee --project <project> --end <YYYY-MM>` (Google Earth Engine), where `<YYYY-MM>` is the month being published; local alternative documented in `data-pipeline/docs/data-update-guide.md`.
 - Indicators/export/validation: `python run.py indicators`, `python run.py export`, `python run.py validate` (`data-pipeline/die_pipeline/`).
 - Boundary preparation: `data-pipeline/prepare_boundaries.py` (documented simplification and equal-area pipeline).
 - Metadata: `data/metadata.json` records indicator definitions, thresholds, provenance, versions, per-indicator availability and access dates.

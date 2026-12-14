@@ -23,6 +23,7 @@
   "use strict";
 
   const DIE = (window.DIE = window.DIE || {});
+  const $ = (id) => document.getElementById(id);
 
   const GAP_BUDGET = 100; // px — one control plus one card padding, never more
   const MAX_COLS = 2;
@@ -101,8 +102,10 @@
     const grids = [];
     const findings = [];
     let i = 0;
-    for (const grid of view.querySelectorAll(".panel-grid")) {
+    for (const grid of view.querySelectorAll(".panel-grid, .ov-grid")) {
       if (!grid.children.length) continue;
+      // Skip cells hidden by the experience layer so a General view is not
+      // flagged for panels that are deliberately absent.
       const name = gridName(grid, i++);
       const m = measure(grid, name);
       grids.push({ name: m.name, cols: m.cols, items: m.items });
@@ -110,6 +113,94 @@
     }
     return { view: view.id, grids, findings, ok: findings.length === 0 };
   }
+
+  /* ------------------------------------------------------- nav hierarchy -- *
+   * Chrome navigation rules (session 98). The product bar is the parent and
+   * the lens row its child, so the two must agree on identity, the sticky
+   * offsets must match the chrome actually on screen, and neither row may push
+   * the document sideways at any zoom. Read-only, like panelAudit. */
+
+  const NAV_OFFSET_TOLERANCE = 1;   // px — subpixel rounding only
+
+  function navAudit() {
+    const findings = [];
+    const bar = document.querySelector('.tab-nav');
+    const groups = document.querySelector('.tab-groups');
+    const lenses = $('tabLenses');
+    if (!bar || !groups) return { findings, ok: true, detail: 'no tab bar' };
+
+    const active = groups.querySelector('.tab-group[aria-current="page"]');
+    const group = active ? active.dataset.group : null;
+
+    // N1 — the visible lens row belongs to the active product.
+    if (lenses && !lenses.hidden) {
+      if (lenses.dataset.group !== group) {
+        findings.push({
+          rule: 'N1',
+          detail: 'lens row is "' + (lenses.dataset.group || 'none') +
+            '" but the active product is "' + (group || 'none') + '"',
+        });
+      }
+      // N2 — product chip, band and lens row resolve to one hue.
+      const childHue = getComputedStyle(lenses).getPropertyValue('--tg').trim();
+      const bandHue = getComputedStyle(bar).getPropertyValue('--tg').trim();
+      const parentHue = active
+        ? getComputedStyle(active).getPropertyValue('--tg').trim() : '';
+      if (active && (childHue !== parentHue || bandHue !== parentHue)) {
+        findings.push({
+          rule: 'N2',
+          detail: 'hue drift: product ' + (parentHue || '(none)') +
+            ', band ' + (bandHue || '(none)') +
+            ', lens row ' + (childHue || '(none)'),
+        });
+      }
+    }
+
+    // N3 — the sticky offset matches the measured topbar.
+    const topbar = document.querySelector('.topbar');
+    if (topbar) {
+      const z = parseFloat(getComputedStyle(document.documentElement).zoom);
+      const zoom = Number.isFinite(z) && z > 0 ? z : 1;
+      const real = Math.ceil(topbar.getBoundingClientRect().height / zoom);
+      const token = Math.round(parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')));
+      if (Math.abs(real - token) > NAV_OFFSET_TOLERANCE) {
+        findings.push({
+          rule: 'N3',
+          detail: '--topbar-h is ' + token + 'px but the topbar renders ' + real + 'px',
+        });
+      }
+    }
+
+    // N4 — the bar must not widen the document (zoom / narrow window).
+    const docOverflow = document.documentElement.scrollWidth - window.innerWidth;
+    if (docOverflow > 1) {
+      findings.push({
+        rule: 'N4',
+        detail: 'the page is ' + docOverflow + 'px wider than the viewport',
+      });
+    }
+
+    // N5 — the selected lens is scrolled into view, not clipped at the edge.
+    const row = lenses && !lenses.hidden ? lenses.querySelector('[role="tablist"]:not([hidden])') : null;
+    const chosen = row ? row.querySelector('[aria-selected="true"]') : null;
+    if (row && chosen) {
+      const r = row.getBoundingClientRect();
+      const c = chosen.getBoundingClientRect();
+      if (c.left < r.left - 1 || c.right > r.right + 1) {
+        findings.push({
+          rule: 'N5',
+          detail: 'the selected lens is partly outside its scroll strip (' +
+            Math.round(c.left - r.left) + 'px from the start)',
+        });
+      }
+    }
+
+    return { findings, ok: findings.length === 0, group };
+  }
+
+  DIE.navAudit = navAudit;
+  DIE.navAuditRules = { NAV_OFFSET_TOLERANCE };
 
   /* ?audit=1 — log one report per workspace render, so the Owner (or a test)
    * gets the answer without opening a console helper by hand. */
@@ -125,6 +216,11 @@
           " layout rule violation(s)");
         res.findings.forEach((f) => console.warn("  " + f.rule + " " + f.grid +
           " — " + f.detail));
+      }
+      const nav = navAudit();
+      if (!nav.ok) {
+        console.warn("[layout-audit] navigation: " + nav.findings.length + " rule violation(s)");
+        nav.findings.forEach((f) => console.warn("  " + f.rule + " — " + f.detail));
       }
     } catch (e) {
       console.warn("[layout-audit] failed:", e);
@@ -143,5 +239,8 @@
     };
     window.addEventListener("hashchange", schedule);
     schedule();
+    // A second, later pass: some panels fill asynchronously (the projection
+    // store status needs its query), so report again once they settle.
+    setTimeout(autoReport, 5200);
   }
 })();

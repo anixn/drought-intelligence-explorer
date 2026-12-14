@@ -252,6 +252,20 @@ Work Tier 2 (O01–O12) in worth order; Tier 3 items only when their data/licenc
 
 **Exit gate M10 (PASSED 2026-11-21):** the theme + Depth-1 layer are the default experience on `v2-dev` (boot = July 2002, Record product, era pill visible), Lighthouse accessibility **100** and Best Practices **100** on Overview, District profile, Cross-validation, Drought to 2100 and the evidence surfaces, **zero console errors** across all 11 routes, and the deferred credibility surfaces M10.4–M10.8 are built (M10.9 lamplight remains optional). SEO is 75 on routes that use hash-only in-app links (`crawlable-anchors`, an SPA property), not an M10 gate.
 
+### M11 - Experience modes + Hindi chrome (Owner request 2026-12-13, decisions D27/D28)
+*Suggested: post-release, 2026-12-13 onward. Depends on: nothing data-side. Governing constraints: R1 (numbers unchanged), R2/R3 (no translated data, no fabricated names), R8 (routes/keyboard), R9 (caveats never hidden), D25 (panel audit), D26 (preference persistence). Full contract: `docs/v2/09-experience-modes-and-i18n.md`.*
+
+| Task | Content | Gate |
+|---|---|---|
+| M11.0 | Plan, register D27/D28, roadmap and tracker entry (docs only) | docs consistent; no code change |
+| M11.1 | **Experience core — BUILT 2026-12-13:** `data-experience` on `<html>`, `experience.js`, topbar General/Scientific control, one-time accessible chooser, storage + `exp` URL, panel/lens `data-x="scientific"` registry, General re-render and survivor promotion | 11 routes × 2 modes: 0 console errors, `panelAudit()` 0, KPI/table numbers identical, advanced deep links auto-Scientific |
+| M11.1b | **General simplification — BUILT 2026-12-13:** Projections, Drought-to-2100, Atlas and Engine Lab hidden in General (one data product: Record); plainer-English chrome wording (`simple-en.json`) | General shows only Record + Documentation; deep links auto-Scientific; numbers unchanged |
+| M11.2 | **i18n core — BUILT 2026-12-13:** Noto Devanagari tokens and link, `i18n.js`, `hi.json` skeleton, language control, month names, dynamic `t()` helper, English fallback and lossless switch-back | English mode behaviour byte-identical; Hindi toggle renders, no tofu, no overflow at 320–390 px |
+| M11.3 | **Chrome dictionary + audit — BUILT 2026-12-13:** nav, rail, panel titles/notes, KPI, buttons, toasts, chooser, tour; `i18n_audit.py` + CI gate | audit 232 scope strings: 216 translated, 17 allow-listed, 0 collisions; `--check` PASS; Owner sample review still pending |
+| M11.4 | **QA + release:** dynamic `t()` pass (topbar chips, receipts, KPI sub-lines), tour/docs language note, 2×2 route battery at 1286/390 px, export identity, manuscript capture suffix, release notes v2.1.0 | exit gate below; Owner signs glossary and β removal |
+
+**Exit gate M11:** General and Scientific show identical numbers and exports; the chooser appears once and never on a shared link; Hindi chrome is complete for the declared scope (audit `--check` 0) with the glossary Owner-signed; 0 console errors on 11 routes at 1286/390 px in all four combinations; `selftest.py` PASS, `regression_check.py` PASS (735), `build_status.py --check` PASS; manuscript captures pinned to `?exp=scientific`; no change under `data/` or any pipeline.
+
 ## 4. Feature → milestone map
 
 | Milestone | Features delivered |

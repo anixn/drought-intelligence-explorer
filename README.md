@@ -8,7 +8,7 @@ A fully static, client-side research application: HTML5 + CSS3 + vanilla JavaScr
 [![Live app](https://img.shields.io/badge/Live%20app-drought.ankitdeshmukh.com-2A5F85)](https://drought.ankitdeshmukh.com/)
 [![Data](https://img.shields.io/badge/Data-data.ankitdeshmukh.com-6E6238)](https://data.ankitdeshmukh.com/)
 
-> **Current build: v2.0.0 — three labelled eras, never spliced.** Era A is the Drought Atlas of India SPEI reconstruction (1901–2025, served at district level); era B is the observation-based gridded multi-source product (SPI-1/3/6/12, SPEI-1/3/6/12, soil-moisture anomaly and VCI, 1981-01 → 2026-09, from CHIRPS v2.0, ERA5-Land and MODIS MOD13A3); era C is a 24-model bias-corrected CMIP6 ensemble (2015–2100, SSP2-4.5 and SSP5-8.5). Indicator values are model- and observation-based estimates, not official drought declarations. Bulk data (Parquet + the wide CSVs) are served from an immutable R2 snapshot selected by `data/data-source.json`; the browser reads them with HTTP Range requests. Missing values are never imputed and every statistic reports its sample size.
+> **Current build: v2.1.0 — three labelled eras, never spliced.** Era A is the Drought Atlas of India SPEI reconstruction (1901–2025, served at district level); era B is the observation-based gridded multi-source product (SPI-1/3/6/12, SPEI-1/3/6/12, soil-moisture anomaly and VCI, 1981-01 → 2026-09, from CHIRPS v2.0, ERA5-Land and MODIS MOD13A3); era C is a 24-model bias-corrected CMIP6 ensemble (2015–2100, SSP2-4.5 and SSP5-8.5). Indicator values are model- and observation-based estimates, not official drought declarations. Bulk data (Parquet + the wide CSVs) are served from an immutable R2 snapshot selected by `data/data-source.json`; the browser reads them with HTTP Range requests. Missing values are never imputed and every statistic reports its sample size.
 
 > **New to the dashboard?** Start with the [guided tour](tour.html) (topbar → *How to use*), the [user guide](docs/user-guide.md), or the SQL field reference in Documentation **P** / [`docs/sql-guide.md`](docs/sql-guide.md).
 
@@ -43,7 +43,7 @@ The sidebar is the study context for the Record lenses (observation date, geogra
 
 ## Features
 
-- **10 drought indicators** at district resolution, monthly, 1981–2025 (SPI-1/3/6/12, SPEI-1/3/6/12, Soil-Moisture Anomaly) and 2000–2025 for the Vegetation Condition Index, which is limited by the MODIS NDVI record.
+- **10 drought indicators** at district resolution, monthly, 1981–present (currently to 2026-09; SPI-1/3/6/12, SPEI-1/3/6/12, Soil-Moisture Anomaly) and 2000–present for the Vegetation Condition Index, which is limited by the MODIS NDVI record.
 - **Interactive Leaflet choropleth** with discrete severity classes *and* a continuous colour scale, hover tooltips, click-to-inspect popups, state/outline layers, optional place labels, offline default basemap. Clicking a district focuses every tab on it.
 - **KPI cards computed live from the data**: drought-affected area (equal-area km² and %), severe/extreme area, area-weighted mean intensity with classification, district counts — with explicit N/A for missing data and the change versus the previous observation.
 - **Scientific charts** (Plotly): time series with drought threshold lines, range selector/slider, optional OLS trend (≥ 120 valid months); severity distribution; frequency-by-year; district ranking; event timeline and distributions; lag-correlation with bootstrap CI; correlation heatmap; trend chart with Sen slope.
@@ -232,7 +232,7 @@ At load time the application checks every dataset for: duplicate district rows (
 
 If the platform or the dataset contributes to your research, please cite it. The canonical machine-readable metadata is [CITATION.cff](CITATION.cff) (cff-version 1.2.0); Zenodo archives the release with a versioned DOI.
 
-**Software — the platform and its pipelines (v2.0.0):**
+**Software — the platform and its pipelines (v2.1.0):**
 
 ```bibtex
 @software{deshmukh2026droughtexplorer,
@@ -241,13 +241,13 @@ If the platform or the dataset contributes to your research, please cite it. The
   title   = {Drought Intelligence Explorer: a multi-era district drought
              record and analytics platform for India},
   year    = {2026},
-  version = {2.0.0},
-  doi     = {10.5281/zenodo.24444860},
+  version = {2.1.0},
+  doi     = {10.5281/zenodo.24113363},
   url     = {https://github.com/anixn/drought-intelligence-explorer}
 }
 ```
 
-This is the **v2.0.0 version DOI**; the concept DOI `10.5281/zenodo.24113363` always resolves to the latest archived release, and v1.0.0 remains archived at `10.5281/zenodo.24113364`.
+The DOI above is the **concept DOI**; it always resolves to the latest archived release. The v2.1.0 version DOI is minted by the GitHub–Zenodo integration when the `v2.1.0` release is published (patched into the citation afterwards); **v2.0.0 remains archived at** `10.5281/zenodo.24444860`, and v1.0.0 at `10.5281/zenodo.24113364`.
 
 **Dataset — the district record (snapshot `v2026.09`, 1901–2100):**
 

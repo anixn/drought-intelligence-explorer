@@ -29,6 +29,12 @@
   const $ = (id) => document.getElementById(id);
   const A = () => DIE.Analytics;
   const S = () => DIE.Stats;
+  /** D28: message lookup — the English template is the key; a missing
+   *  translation falls back to it, so a partial dictionary can never blank
+   *  the interface. */
+  const t = (key, vars) =>
+    (DIE.I18n && DIE.I18n.t) ? DIE.I18n.t(key, vars) :
+      (vars ? key.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m)) : key);
 
   const TABS = [
     { id: 'overview', btn: 'tabOverview', view: 'viewOverview' },
@@ -179,29 +185,41 @@
   }
 
   /* ============================================================== BOOT == */
-  /* ==================================================== PHONE TOPBAR HEIGHT ==
-   * `--topbar-h` is a static design token, but on phones the topbar wraps into
-   * two or three rows (brand row, utility row, status row). Publishing the
-   * measured height keeps the drawer, the sticky view strip and the map heights
-   * aligned with the chrome actually on screen. Only phones are measured; the
-   * desktop token is left alone. */
+  /* ==================================================== TOPBAR HEIGHT ======
+   * `--topbar-h` is a static design token, but the topbar's real height moves:
+   * on phones it wraps into two or three rows, and at any width browser zoom,
+   * a large-text preference, a longer translated brand or a wrapped chip can
+   * change it. The sticky stack (product bar, drawer, map panels, doc anchors)
+   * is positioned from this token, so a stale value either overlaps the header
+   * or leaves a dead band. Publish the measured height at every width; the
+   * stylesheet value stays as the pre-JS fallback and the check is idempotent,
+   * so the observer below cannot loop. */
   let topbarH = 0;
+  let topbarObserver = null;
   function syncTopbarHeight() {
     const bar = document.querySelector('.topbar');
     if (!bar) return;
     const root = document.documentElement;
-    if (window.innerWidth > 760) {
-      if (topbarH) {
-        root.style.removeProperty('--topbar-h');
-        topbarH = 0;
-      }
-      return;
-    }
-    const h = Math.ceil(bar.getBoundingClientRect().height);
-    if (h > 0 && h !== topbarH) {
-      topbarH = h;
-      root.style.setProperty('--topbar-h', h + 'px');
-    }
+    // getBoundingClientRect() includes any CSS `zoom` on the root, while the
+    // token is consumed as an unzoomed CSS length; divide the measured height
+    // by the zoom factor so the feedback through `.topbar { min-height:
+    // var(--topbar-h) }` is a fixed point instead of a doubling loop. Real
+    // browser zoom leaves the computed value at 1 (the rect is already CSS px).
+    const z = parseFloat(getComputedStyle(root).zoom);
+    const zoom = Number.isFinite(z) && z > 0 ? z : 1;
+    const h = Math.ceil(bar.getBoundingClientRect().height / zoom);
+    if (!h) return;                        // hidden (print, transitional paint)
+    if (h === topbarH) return;
+    topbarH = h;
+    root.style.setProperty('--topbar-h', h + 'px');
+  }
+  function watchTopbarHeight() {
+    syncTopbarHeight();
+    if (topbarObserver || typeof ResizeObserver === 'undefined') return;
+    const bar = document.querySelector('.topbar');
+    if (!bar) return;
+    topbarObserver = new ResizeObserver(syncTopbarHeight);
+    topbarObserver.observe(bar);
   }
 
   /** Read one shared study-context parameter from the current URL hash.
@@ -226,6 +244,30 @@
         toast('Running from the file system',
           'Browsers block fetch() on file:// — start a local server, e.g. python3 -m http.server', 'warn');
       }
+
+      // D27: resolve the experience before the first render. On a bare first
+      // visit this is the one-time chooser; otherwise it applies the stored
+      // preference or the URL. The data loads behind the dialog.
+      if (DIE.I18n) {
+        await DIE.I18n.init();
+      }
+      if (DIE.Experience) {
+        DIE.Experience.onChange = function (next) {
+          Object.keys(DIRTY).forEach(function (k) { DIRTY[k] = true; });
+          if (!DIE.App || !DIE.App.ready) return;   // boot renders with the mode already set
+          if (next === 'general' && DIE.Experience.isAdvanced(currentTab)) {
+            switchTab('overview', true);
+          } else {
+            renderAll();
+            DIE.Experience.applyView(currentTab);
+            if (DIE.Permalink) DIE.Permalink.sync(currentTab);
+            // Mode identity: re-tint chart chrome to the active mode hue.
+            if (DIE.Charts && DIE.Charts.applyAccent) run(() => DIE.Charts.applyAccent());
+          }
+        };
+        await DIE.Experience.init();
+      }
+
       setBoot('Loading dataset metadata…', 12);
       await DIE.loader.metadata();
 
@@ -278,7 +320,7 @@
       wireChrome();
       wireNavTips();
       wireRailConsoles();
-      syncTopbarHeight();
+      watchTopbarHeight();
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(syncTopbarHeight).catch(() => {});
       }
@@ -295,6 +337,9 @@
       syncTopbarHeight();
       await routeFromHash();
       if (DIE.Permalink) DIE.Permalink.init();
+      DIE.App.ready = true;
+      // General-only insight card: first facts once the record is on screen.
+      if (DIE.Insights) run(() => DIE.Insights.init());
 
       setBoot('Ready', 100);
       setTimeout(() => { $('bootOverlay').classList.add('is-hidden'); busy(false); }, 250);
@@ -321,6 +366,12 @@
     const tab = TABS.find((t) => t.id === which) || TABS[0];
     currentTab = tab.id;
     DIE.currentTab = tab.id;
+    // D27: an analytical surface is a Scientific surface. A link/hash change
+    // to one upgrades silently; the control label follows.
+    if (DIE.Experience && DIE.Experience.mode() === 'general' &&
+        DIE.Experience.isAdvanced(tab.id)) {
+      DIE.Experience.set('scientific', { persist: false, notify: false });
+    }
     TABS.forEach((t) => {
       const view = $(t.view), btn = $(t.btn);
       const active = t.id === tab.id;
@@ -338,6 +389,9 @@
     } else if (push !== false && location.hash !== '#' + tab.id) {
       history.replaceState(null, '', '#' + tab.id);
     }
+    // D27: promote the survivor of a declared half-width panel pair when the
+    // General view hides its partner (D25 R3), and re-check on every entry.
+    if (DIE.Experience) DIE.Experience.applyView(tab.id);
     // Lazy init + render only when the tab needs it. DIRTY starts true for
     // every tab and is set on state changes while the tab is hidden.
     if (DIRTY[tab.id]) {
@@ -413,11 +467,39 @@
       else docsLink.removeAttribute('aria-current');
     }
     const hasLenses = !!GROUP_WITH_LENSES[group];
+    // The whole navigation band runs in the active product's hue, so the line
+    // it draws above the panels belongs to the workspace below it rather than
+    // to the white header above it.
+    const bar = document.querySelector('.tab-nav');
+    if (bar) bar.dataset.group = group;
     const wrap = $('tabLenses');
-    if (wrap) wrap.hidden = !hasLenses;
+    if (wrap) {
+      wrap.hidden = !hasLenses;
+      // The lens row paints itself from the owning product's palette, so the
+      // parent/child colour hierarchy is a property of the DOM state rather
+      // than a coincidence of which tab happens to be selected.
+      if (hasLenses) wrap.dataset.group = group;
+      else delete wrap.dataset.group;
+    }
     document.querySelectorAll('[data-group-panel]').forEach((panel) => {
       panel.hidden = !hasLenses || panel.dataset.groupPanel !== group;
     });
+    // A deep link can open a lens that sits outside the phone-width scroll
+    // strip, so the reader cannot see which lens is open (and N5 reports it).
+    // Centre the selected lens in its own strip — never the page — and only
+    // when it is actually clipped, so a manual strip scroll is never fought.
+    const row = wrap && !wrap.hidden
+      ? wrap.querySelector('[role="tablist"]:not([hidden])') : null;
+    if (row && row.scrollWidth > row.clientWidth + 1) {
+      const chosen = row.querySelector('[aria-selected="true"]');
+      if (chosen) {
+        const rr = row.getBoundingClientRect();
+        const cr = chosen.getBoundingClientRect();
+        if (cr.left < rr.left || cr.right > rr.right) {
+          row.scrollLeft += (cr.left - rr.left) - (rr.width - cr.width) / 2;
+        }
+      }
+    }
   }
 
   /** Contextual sidebar sync: badge, footer export label, and keeping the
@@ -467,13 +549,15 @@
   const ERA_BY_TAB = { atlas: 'a', projections: 'c', summary: 'c' };
   /* The Era-B span is extended by the monthly refresh, so every year range is
    * read from the contract (metadata.period) instead of being hard-coded: a
-   * stale "1981–2025" in the nav or the pill would be an era-honesty defect
-   * (R2) the moment the record moves on. */
+   * stale year in the nav or the pill would be an era-honesty defect (R2) the
+   * moment the record moves on. consistency-check: allow */
   function recordSpan() {
-    const p = (DIE.meta && DIE.meta.period) || {};
-    const start = String(p.start || '1981-01');
-    const end = String(p.end || p.start || '1981-01');
-    return start.slice(0, 4) + '–' + end.slice(0, 4);
+    return DIE.recordSpan ? DIE.recordSpan() : '';
+  }
+  /** The span as it reads inside a sentence; before metadata has loaded the
+   *  honest wording is "full", never a guessed year. */
+  function recordSpanWords() {
+    return recordSpan() || 'full';
   }
   const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'];
@@ -524,7 +608,7 @@
     const key = tabId === 'summary' ? 'c-minus-b'
       : tabId === 'crossval' ? 'a-vs-b' : ERA_BY_TAB[tabId] || 'b';
     const copy = ERA_COPY[key];
-    const long = copy.long.replace(/%SPAN%/g, recordSpan());
+    const long = copy.long.replace(/%SPAN%/g, recordSpanWords());
     pill.dataset.era = key === 'c-minus-b' ? 'c'
       : key === 'a-vs-b' ? 'ab' : key;
     pill.innerHTML = '<span class="era-dot" aria-hidden="true"></span>' + copy.short;
@@ -1570,8 +1654,10 @@
     // M3.3 currency chip: data month + lag on every page, amber >45 days.
     const chip = $('chipUpdated');
     if (chip) {
-      chip.textContent = 'Data · ' + ym(d.data_month) +
-        (Number.isFinite(d.lag_days) ? ' · ' + d.lag_days + ' d lag' : '');
+      chip.textContent = t('Data · {m}', { m: ym(d.data_month) }) +
+        (Number.isFinite(d.lag_days)
+          ? t(' · {lag} d lag', { lag: d.lag_days })
+          : t(' · lag unknown'));
       chip.classList.toggle('chip-warn', d.lag_status === 'amber');
       chip.title = 'Data current to ' + (d.data_month || '—') +
         ' · ' + (Number.isFinite(d.lag_days) ? d.lag_days + ' days behind' : 'lag unknown') +
@@ -1582,15 +1668,15 @@
   }
 
   function renderStaticText() {
-    $('chipUpdated').textContent = 'Updated · ' + DIE.meta.last_updated;
+    $('chipUpdated').textContent = t('Updated · {v}', { v: DIE.meta.last_updated });
 
     const demo = isDemo();
     stampMapTag($('mapTag'), demo);
     // Single data-source label (previously repeated on every KPI card).
     const dpm = $('datePanelMeta');
     dpm.textContent = demo
-      ? 'Source · synthetic demonstration dataset'
-      : 'Source · GEE-derived research dataset';
+      ? t('Source · synthetic demonstration dataset')
+      : t('Source · GEE-derived research dataset');
     dpm.title = demo
       ? 'All values are generated by a seeded stochastic model and must not be cited as hydroclimatic evidence.'
       : 'Indicators derived from CHIRPS, ERA5-Land and MODIS with Google Earth Engine — research estimates, not operational products.';
@@ -1615,10 +1701,11 @@
     if (recLink) recLink.setAttribute('data-tip-title', 'Record · ' + span);
 
     if ($('chipDataMode')) {
-      $('chipDataMode').textContent = 'Data mode · ' +
-        (DIE.meta.data_mode === 'static-research' ? 'Static research data'
-          : DIE.meta.data_mode === 'static-demonstration' ? 'Static demonstration data (synthetic)'
-          : DIE.meta.data_mode);
+      $('chipDataMode').textContent = t('Data mode · {v}', {
+        v: DIE.meta.data_mode === 'static-research' ? t('Static research data')
+          : DIE.meta.data_mode === 'static-demonstration' ? t('Static demonstration data (synthetic)')
+          : DIE.meta.data_mode,
+      });
     }
 
     let versionText = 'Methodology version ' + DIE.meta.methodology_version +
@@ -1644,12 +1731,12 @@
     if ($('govRevision')) {
       $('govRevision').textContent = 'methodology ' + mv + ' · register current to 2026-11-21';
     }
-    if ($('govDisclaimer')) $('govDisclaimer').textContent = DIE.meta.disclaimer;
+    $('govDisclaimer') && ($('govDisclaimer').textContent = t(DIE.meta.disclaimer));
     renderRealityChecks();
     renderStatusPanel();
     // footer provenance is a COMPACT pointer; the full data_provenance text
     // stays in data/metadata.json and renders live in Docs section B
-    $('footerDisclaimer').textContent = DIE.meta.disclaimer;
+    $('footerDisclaimer').textContent = t(DIE.meta.disclaimer);
     $('footerVersion').textContent = 'v' + DIE.meta.version + ' · methodology ' + DIE.meta.methodology_version +
       ' · ' + (demo ? 'demonstration build (synthetic data)' : 'historical research build (GEE-derived data)');
     // Version history section (Documentation & Resources)
@@ -1674,11 +1761,16 @@
       }).join('') + '</tbody>';
 
     $('sidebarFootMeta') && ($('sidebarFootMeta').textContent = '');
-    $('footPeriod').textContent = 'Gridded Multi-Source Product ' + DIE.meta.period.start + ' – ' + DIE.meta.period.end;
-    $('footRes').textContent = DIE.meta.temporal_resolution + ' · ' + DIE.meta.spatial_units;
+    // Composed through the message layer with a stable template key: the span
+    // moves every month, so a dictionary key that embedded the dates would go
+    // stale on the next refresh (the Hindi line would silently revert to
+    // English). Numbers stay Latin by contract (D28).
+    const footSpan = DIE.meta.period.start + ' \u2013 ' + DIE.meta.period.end;
+    $('footPeriod').textContent = t('Gridded Multi-Source Product {span}', { span: footSpan });
+    $('footRes').textContent = t(DIE.meta.temporal_resolution) + ' · ' + t(DIE.meta.spatial_units);
     $('footMode').textContent = isDemo()
-      ? 'Demonstration dataset (synthetic · seed ' + DIE.meta.random_seed + ')'
-      : 'Data mode: ' + DIE.meta.data_mode;
+      ? t('Demonstration dataset (synthetic · seed {s})', { s: DIE.meta.random_seed })
+      : t('Data mode: {v}', { v: t(DIE.meta.data_mode === 'static-research' ? 'Static research data' : DIE.meta.data_mode) });
   }
 
   function fmtRangeLoose(c, ind) {
@@ -1693,9 +1785,9 @@
   function renderTopbar() {
     const ds = currentDataset();
     const ym = DIE.Filters.dateYm();
-    $('chipDate').textContent = 'View · ' + (ym ? DIE.dates.label(ym) : '—');
-    $('chipAvail').textContent = 'Availability · ' + (ds
-      ? (ds.report.completeness * 100).toFixed(1) + '% valid' : '—');
+    $('chipDate').textContent = t('View · {v}', { v: ym ? DIE.dates.label(ym) : '—' });
+    $('chipAvail').textContent = t('Availability · {p} valid', { p: ds
+      ? (ds.report.completeness * 100).toFixed(1) : '—' });
 
     const note = $('indicatorAvailability');
     if (ds && note) {
@@ -1703,9 +1795,8 @@
       const to = ds.availableTo || DIE.meta.period.end;
       const fullRecord = from.slice(0, 4) <= DIE.meta.period.start.slice(0, 4);
       note.textContent = fullRecord
-        ? 'Available ' + DIE.dates.label(from) + ' – ' + DIE.dates.label(to) + ' (full record)'
-        : 'Available ' + DIE.dates.label(from) + ' – ' + DIE.dates.label(to) +
-          ' · source record begins ' + from.slice(0, 4);
+        ? t('Available {a} – {b} (full record)', { a: DIE.dates.label(from), b: DIE.dates.label(to) })
+        : t('Available {a} – {b} · source record begins {y}', { a: DIE.dates.label(from), b: DIE.dates.label(to), y: from.slice(0, 4) });
       $('chipAvail').title = ds.indicator.label + ' has valid values from ' +
         DIE.dates.label(from) + ' to ' + DIE.dates.label(to) + '.';
     }
@@ -1723,15 +1814,15 @@
 
     setKpi('kpiArea', {
       value: Number.isFinite(s.affectedArea) ? DIE.fmt.area(s.affectedArea) : 'N/A',
-      share: 'of ' + DIE.fmt.area(s.totalArea) + ' · ' + DIE.fmt.pct(s.affectedPct),
+      share: t('of {a} km² · {p}', { a: DIE.fmt.area(s.totalArea), p: DIE.fmt.pct(s.affectedPct) }),
       delta: deltaHtml(s),
-      foot: 'Mild drought or worse · ' + ymLabel
+      foot: t('Mild drought or worse · {d}', { d: ymLabel })
     });
 
     setKpi('kpiSevere', {
       value: Number.isFinite(s.severeArea) ? DIE.fmt.area(s.severeArea) : 'N/A',
-      share: 'of ' + DIE.fmt.area(s.totalArea) + ' · ' + DIE.fmt.pct(s.severePct),
-      foot: 'Severe + extreme classes · ' + ymLabel
+      share: t('of {a} km² · {p}', { a: DIE.fmt.area(s.totalArea), p: DIE.fmt.pct(s.severePct) }),
+      foot: t('Severe + extreme classes · {d}', { d: ymLabel })
     });
 
     const c = s.meanClass;
@@ -1744,17 +1835,18 @@
         : '—') +
       ' <span class="small">(' + ind.label + ', ' + ind.units + ')</span>';
     $('kpiIntensity').querySelector('[data-agg]').textContent =
-      'Area-weighted mean · ' + (Number.isFinite(s.n) ? Math.round(s.n) : 0) + '/' + s.districtsTotal +
-      ' districts with data · ' + ymLabel;
+      t('Area-weighted mean · {n}/{t} districts with data · {d}', {
+        n: Number.isFinite(s.n) ? Math.round(s.n) : 0, t: s.districtsTotal, d: ymLabel
+      });
 
     const dVal = $('kpiDistricts');
     dVal.querySelector('[data-value]').textContent =
       (Number.isFinite(s.nDrought) ? Math.round(s.nDrought) : 'N/A') + ' / ' + s.districtsTotal;
     dVal.querySelector('[data-severe]').innerHTML =
       '<b style="color:var(--danger)">' + (Number.isFinite(s.nSevere) ? Math.round(s.nSevere) : 'N/A') +
-      '</b> under severe or extreme drought';
+      '</b> ' + t('{k} districts under severe or extreme drought', { k: Number.isFinite(s.nSevere) ? Math.round(s.nSevere) : 'N/A' });
     dVal.querySelector('[data-coverage]').textContent =
-      'districts in drought · ' + ymLabel;
+      t('districts in drought · {d}', { d: ymLabel });
 
     $('mapPanelMeta').textContent = ind.label + ' · ' + DIE.Filters.regionLabel() + ' · ' + ymLabel;
     renderEvidence(s, ind);
@@ -1794,17 +1886,17 @@
       : (DIE.meta && DIE.meta.period
         ? DIE.meta.period.start + ' to ' + DIE.meta.period.end : '—');
     const n = Number.isFinite(s.n) ? Math.round(s.n) : 0;
-    const nText = n + ' of ' + s.districtsTotal + ' districts with data';
+    const nText = t('{n} of {t} districts with data', { n: n, t: s.districtsTotal });
     const chip = (k, v) =>
       '<span class="ev"><b>' + k + '</b><i class="ev-sep" aria-hidden="true">&middot;</i>' + v + '</span>';
     box.innerHTML =
-      '<span class="ev-k">Receipts</span>' +
-      chip('Era B', 'Gridded Multi-Source Product') +
-      chip('Source', productLabel(ind)) +
-      chip('Window', windowText) +
-      chip('Baseline', baselineLabel(ind)) +
-      chip('n', nText) +
-      '<a class="ev-how" href="#data/k-methodology/method-indicators">How this is made &rarr;</a>';
+      '<span class="ev-k">' + t('Receipts') + '</span>' +
+      chip(t('Era B'), t('Gridded Multi-Source Product')) +
+      chip(t('Source'), t(productLabel(ind))) +
+      chip(t('Window'), windowText) +
+      chip(t('Baseline'), baselineLabel(ind)) +
+      chip(t('n'), nText) +
+      '<a class="ev-how" href="#data/k-methodology/method-indicators">' + t('How this is made →') + '</a>';
   }
 
   function setKpi(id, o) {
@@ -1822,13 +1914,13 @@
     const dArea = s.affectedArea - s.prev.affectedArea;
     const dPct = (s.affectedPct || 0) - (s.prev.affectedPct || 0);
     if (!Number.isFinite(dArea) || Math.abs(dArea) < 1) {
-      return '<span class="flat">no change vs ' + DIE.dates.label(currentDataset().dates[s.prevDateIdx]) + '</span>';
+      return '<span class="flat">' + t('no change vs {d}', { d: DIE.dates.label(currentDataset().dates[s.prevDateIdx]) }) + '</span>';
     }
     const up = dArea > 0;
     return '<span class="' + (up ? 'up' : 'down') + '">' + (up ? '▲ +' : '▼ ') +
       DIE.fmt.int.format(Math.round(Math.abs(dArea))) + ' km² (' +
       (up ? '+' : '−') + Math.abs(dPct).toFixed(1) + ' pp)</span>' +
-      '<span class="flat"> vs ' + DIE.dates.label(currentDataset().dates[s.prevDateIdx]) + '</span>';
+      '<span class="flat">' + t('vs {d}', { d: DIE.dates.label(currentDataset().dates[s.prevDateIdx]) }) + '</span>';
   }
 
   function renderSelectedInfo() {
@@ -1851,12 +1943,12 @@
       '<div class="sel-state">' + d.state + '</div>' +
       '<div class="sel-grid">' +
       '<div><div class="k">' + ds.indicator.label + '</div><div class="v">' + DIE.fmt.val(v, ds.indicator) + '</div></div>' +
-      '<div><div class="k">Class</div><div class="v">' + (c ? c.label : 'No data') + '</div></div>' +
-      '<div><div class="k">District area</div><div class="v">' + DIE.fmt.int.format(Math.round(d.area)) + ' km²</div></div>' +
-      '<div><div class="k">Availability</div><div class="v">' + (comp * 100).toFixed(0) + '%</div></div>' +
+      '<div><div class="k">' + t('Class') + '</div><div class="v">' + (c ? c.label : t('No data')) + '</div></div>' +
+      '<div><div class="k">' + t('District area') + '</div><div class="v">' + DIE.fmt.int.format(Math.round(d.area)) + ' km²</div></div>' +
+      '<div><div class="k">' + t('Availability') + '</div><div class="v">' + (comp * 100).toFixed(0) + '%</div></div>' +
       '</div>' +
-      '<p class="rail-note">All tabs now focus on this district.</p>' +
-      '<a class="btn btn-ghost sel-profile-link" href="#/district/' + id + '">Open district profile →</a>';
+      '<p class="rail-note">' + t('All tabs now focus on this district.') + '</p>' +
+      '<a class="btn btn-ghost sel-profile-link" href="#/district/' + id + '">' + t('Open district profile →') + '</a>';
     btn.hidden = false;
   }
 
@@ -1869,17 +1961,17 @@
     const c = s.meanClass;
 
     $('regionSummary').innerHTML =
-      '<div class="rs-row"><span class="rs-k">Region</span><span class="rs-v">' + label + '</span></div>' +
-      '<div class="rs-row"><span class="rs-k">Districts with data</span><span class="rs-v">' +
+      '<div class="rs-row"><span class="rs-k">' + t('Region') + '</span><span class="rs-v">' + label + '</span></div>' +
+      '<div class="rs-row"><span class="rs-k">' + t('Districts with data') + '</span><span class="rs-v">' +
       s.n + ' / ' + s.districtsTotal + '</span></div>' +
-      '<div class="rs-row"><span class="rs-k">Region area</span><span class="rs-v">' + DIE.fmt.area(s.totalArea) + '</span></div>' +
-      '<div class="rs-row"><span class="rs-k">Area-weighted mean</span><span class="rs-v">' +
+      '<div class="rs-row"><span class="rs-k">' + t('Region area') + '</span><span class="rs-v">' + DIE.fmt.area(s.totalArea) + '</span></div>' +
+      '<div class="rs-row"><span class="rs-k">' + t('Area-weighted mean') + '</span><span class="rs-v">' +
       DIE.fmt.val(s.mean, ds.indicator) + ' ' + (c ? '· ' + c.label : '') + '</span></div>' +
-      '<div class="rs-row"><span class="rs-k">Affected area</span><span class="rs-v">' +
+      '<div class="rs-row"><span class="rs-k">' + t('Affected area') + '</span><span class="rs-v">' +
       DIE.fmt.pct(s.affectedPct) + ' · ' + DIE.fmt.int.format(Math.round(s.affectedArea)) + ' km²</span></div>' +
-      '<div class="rs-row"><span class="rs-k">Severe + extreme</span><span class="rs-v">' +
+      '<div class="rs-row"><span class="rs-k">' + t('Severe + extreme') + '</span><span class="rs-v">' +
       DIE.fmt.pct(s.severePct) + ' · ' + DIE.fmt.int.format(Math.round(s.severeArea)) + ' km²</span></div>' +
-      '<p class="rail-note">Full ranking: see the Most-affected-districts panel below and the Historical tab.</p>';
+      '<p class="rail-note">' + t('Full ranking: see the Most-affected-districts panel below and the Historical tab.') + '</p>';
   }
 
   function renderTimeSeries() {
@@ -2062,13 +2154,12 @@
       const slider = $('evoSlider');
       if (+slider.value !== idx) slider.value = idx;
 
-      // frame snapshot: affected share + weighted mean (inline strip)
       const s = A().regionStats(ds, idx, ids());
       $('evoFrameStats').innerHTML =
         '<b>' + DIE.dates.label(ds.dates[idx]) + '</b>' +
-        '<span class="fs-seg">Area in drought: <b>' + DIE.fmt.pct(s.affectedPct) + '</b></span>' +
-        '<span class="fs-seg">Severe + extreme: <b>' + DIE.fmt.pct(s.severePct) + '</b></span>' +
-        '<span class="fs-seg">Area-weighted mean: <b>' + DIE.fmt.val(s.mean, ds.indicator) + '</b> ' + ds.indicator.units + '</span>';
+        '<span class="fs-seg">' + t('Area in drought:') + ' <b>' + DIE.fmt.pct(s.affectedPct) + '</b></span>' +
+        '<span class="fs-seg">' + t('Severe + extreme:') + ' <b>' + DIE.fmt.pct(s.severePct) + '</b></span>' +
+        '<span class="fs-seg">' + t('Area-weighted mean:') + ' <b>' + DIE.fmt.val(s.mean, ds.indicator) + '</b> ' + ds.indicator.units + '</span>';
     },
 
     /** Full refresh (indicator / geography / period change). */
@@ -2094,12 +2185,12 @@
       // (legend dropped: it duplicated the main-map severity legend; the
       // regional summary and frame stats above already carry the context)
 
-      $('evoPanelMeta').textContent = ds.indicator.label + ' · ' + DIE.Filters.regionLabel() +
-        ' · share of region area in mild-or-worse drought · missing months are never interpolated';
-      $('evoFoot').textContent = ds.indicator.label + ' · ' + DIE.Filters.regionLabel() +
-        ' · press Play to animate the full record (use the speed selector for slower/faster playback); ' +
-        'drag the slider to set the observation date for the whole dashboard; ' +
-        (isDemo() ? 'demonstration data (synthetic)' : 'research data') + '.';
+      $('evoPanelMeta').textContent = t('{ind} · {region} · share of region area in mild-or-worse drought · missing months are never interpolated',
+        { ind: ds.indicator.label, region: DIE.Filters.regionLabel() });
+      $('evoFoot').textContent = t('{ind} · {region} · press Play to animate the full record (use the speed selector for slower/faster playback); drag the slider to set the observation date for the whole dashboard; {mode}.', {
+        ind: ds.indicator.label, region: DIE.Filters.regionLabel(),
+        mode: isDemo() ? t('demonstration data (synthetic)') : t('research data')
+      });
     }
   };
 
@@ -3518,6 +3609,7 @@
       renderSelectedInfo(); renderRegionSummary();
       renderTimeSeries(); renderDistChart(); renderRanking();
       Evo.ready ? Evo.render(true) : Evo.init();
+      if (DIE.Insights) run(() => DIE.Insights.refresh());
       setTimeout(() => { DIE.MapView.evoMap && DIE.MapView.evoMap.invalidateSize(); }, 60);
     },
     historical() { Historical.ready ? Historical.renderAll() : Historical.init(); },
@@ -3535,12 +3627,15 @@
   function renderAll() {
     DIE.Filters.resync();
     Views[currentTab] && Views[currentTab]();
+    if (DIE.Insights) run(() => DIE.Insights.refresh());
   }
 
   /* ------------------------------------------------------------- public -- */
   DIE.App = {
     init, toast, renderAll, switchTab, Views,
     citationText, citationLines, shareCard,
+    ready: false,
+    Experience: DIE.Experience,
   };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

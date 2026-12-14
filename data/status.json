@@ -1,8 +1,8 @@
 {
   "schema": "die-status/1.0",
-  "as_of": "2026-11-23",
+  "as_of": "2026-12-14",
   "data": {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "methodology_version": "research-gee-1.0.2",
     "pipeline_version": "1.1.0",
     "mode": "static-research",
@@ -12,7 +12,7 @@
       "end": "2026-09"
     },
     "data_month": "2026-09",
-    "lag_days": 54,
+    "lag_days": 75,
     "lag_threshold_days": 45,
     "lag_status": "amber",
     "indicators": [
@@ -249,7 +249,7 @@
     {
       "id": "refresh-due",
       "severity": "amber",
-      "text": "Era B ends 2026-09; the monthly refresh is 54 days behind (target ≤ 45 days)."
+      "text": "Era B ends 2026-09; the monthly refresh is 75 days behind (target ≤ 45 days)."
     },
     {
       "id": "atlas-islands",

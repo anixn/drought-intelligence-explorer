@@ -39,6 +39,12 @@
   (function () {
     var q = new URLSearchParams(location.search.split('#')[0]);
     var hash = location.hash;
+    // The URL parameters set the starting viewport (the docstring promises
+    // them, and a scripted sweep needs them): ?w=320&h=900&s=1#/overview.
+    ["w", "h", "s"].forEach(function (k) {
+      var v = q.get(k);
+      if (v) document.getElementById(k).value = v;
+    });
     function apply() {
       var w = parseInt(document.getElementById('w').value, 10) || 390;
       var h = parseInt(document.getElementById('h').value, 10) || 844;

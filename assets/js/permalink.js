@@ -124,6 +124,13 @@
   /* ---- shared-state application (sidebar / study context) -------------- */
   async function applyShared(params) {
     if (!params) return false;
+    // D27: a link can carry its experience. Apply it silently here; the route
+    // render follows and sets the final mode (an analytical tab upgrades to
+    // Scientific even if the link said otherwise).
+    const exp = params.get("exp");
+    if (exp && DIE.Experience) {
+      DIE.Experience.set(exp, { persist: true, notify: false });
+    }
     const patch = {};
 
     const ind = params.get("ind");
@@ -230,6 +237,10 @@
     if (st.period && st.period.from != null) q.set("from", String(st.period.from));
     if (st.period && st.period.to != null) q.set("to", String(st.period.to));
     if (st.period && st.period.season) q.set("season", st.period.season);
+    // D27: the experience is part of the restorable view, so a shared link
+    // opens in the same presentation instead of falling back to the recipient's
+    // stored preference.
+    if (DIE.Experience && DIE.Experience.mode) q.set("exp", DIE.Experience.mode());
   }
 
   function build(tab, doc) {
@@ -258,7 +269,9 @@
   }
 
   function urlFor(tab) {
-    return location.href.split("#")[0] + "#" + build(tab, currentDoc());
+    const url = new URL(location.href);
+    url.searchParams.delete("exp");   // the hash carries the experience
+    return url.href.split("#")[0] + "#" + build(tab, currentDoc());
   }
 
   /* ---- writing --------------------------------------------------------- */

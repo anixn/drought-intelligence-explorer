@@ -109,7 +109,17 @@
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   DIE.dates = {
     monthsShort: MONTHS,
-    label(ym) { const [y, m] = ym.split('-'); return MONTHS[+m - 1] + ' ' + y; },
+    /** D28: the month renders in the interface language (Latin digits), from
+     *  one producer — every date label in the chrome follows it. */
+    label(ym) {
+      const i18n = window.DIE && DIE.I18n;
+      if (i18n && i18n.lang && i18n.lang() === 'hi' && i18n.formatMonth) {
+        return i18n.formatMonth(ym);
+      }
+      const [y, m] = ym.split('-');
+      return MONTHS[+m - 1] + ' ' + y;
+    },
+    labelEn(ym) { const [y, m] = ym.split('-'); return MONTHS[+m - 1] + ' ' + y; },
     toUTC(ym) { const [y, m] = ym.split('-'); return new Date(Date.UTC(+y, +m - 1, 15)); },
     valid(ym) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(ym); },
     compare(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
@@ -201,7 +211,15 @@
   }
   function classify(value, indicator) {
     if (!Number.isFinite(value)) return null;
-    for (const c of indicator.classes) if (classMatches(value, c)) return c;
+    for (const c of indicator.classes) {
+      if (classMatches(value, c)) {
+        // D28: the class label renders in the interface language (the key,
+        // colour ramp and thresholds are data and never change).
+        const i18n = window.DIE && DIE.I18n;
+        const label = i18n && i18n.t ? i18n.t(c.label) : c.label;
+        return label === c.label ? c : Object.assign({}, c, { label: label });
+      }
+    }
     return null;
   }
   function isDroughtClass(c) { return !!c && /drought/.test(c.key); }
@@ -516,5 +534,17 @@
       const ind = DIE.indicatorById && DIE.indicatorById.get(indicatorId);
       return ind ? prefetchText(ind.file) : Promise.resolve(null);
     }
+  };
+
+  /** The era-B record span from the data contract, e.g. '1981–2026'.
+   *  Every surface that restates the span reads it here, so a monthly refresh
+   *  cannot leave a stale year behind in the copy (R2). Empty until metadata
+   *  has loaded, which is exactly when no surface has rendered yet. */
+  DIE.recordSpan = function recordSpan() {
+    const p = (DIE.meta && DIE.meta.period) || {};
+    const start = String(p.start || '').slice(0, 4);
+    const end = String(p.end || p.start || '').slice(0, 4);
+    if (!start) return '';
+    return start === end ? start : start + '\u2013' + end;
   };
 })();
