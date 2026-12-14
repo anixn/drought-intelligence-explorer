@@ -273,6 +273,9 @@
       stripSearchLang();
       label();
       applyAll();
+      // Composed panels re-render from this event (app.js); the dictionary
+      // walk alone cannot reword t()-built panels.
+      try { document.dispatchEvent(new CustomEvent('die:lang', { detail: { lang: next } })); } catch (e) { /* IE */ }
     };
     if (next === 'hi' && !hi) {
       return loadJSON('assets/i18n/hi.json').then(function (d) {
@@ -320,8 +323,12 @@
 
   /** Dynamic template lookup: t('Updated · {v}', { v: 'Sep 2026' }). */
   function t(key, vars) {
-    const d = lang === 'hi' && hi && hi.text ? hi.text : null;
-    let out = (d && d[key] !== undefined) ? d[key] : key;
+    let out = null;
+    if (lang === 'hi' && hi) {
+      if (hi.text && hi.text[key] !== undefined) out = hi.text[key];
+      else if (hi.html && hi.html[key] !== undefined) out = hi.html[key];
+    }
+    if (out === null) out = key;
     if (vars) Object.keys(vars).forEach(function (k) {
       out = out.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
     });

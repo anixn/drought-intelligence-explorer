@@ -871,6 +871,26 @@
     });
     window.addEventListener('hashchange', routeFromHash);
 
+    /* Language switch re-renders the current route: composed panels (district
+     * profile headline, chart feet, pager infos) are built at render time via
+     * t(), so the dictionary walk alone cannot reword them (M11.5, Owner:
+     * "people will read this"). The event is dispatched by i18n.set(); the
+     * re-render is the same path a hashchange takes. Coalesced: a rapid
+     * toggle queues one trailing re-render instead of stacking runs. */
+    let langRerenderBusy = false;
+    let langRerenderQueued = false;
+    document.addEventListener('die:lang', () => {
+      if (langRerenderBusy) { langRerenderQueued = true; return; }
+      langRerenderBusy = true;
+      Promise.resolve(routeFromHash()).catch((e) => console.error(e)).finally(() => {
+        langRerenderBusy = false;
+        if (langRerenderQueued) {
+          langRerenderQueued = false;
+          document.dispatchEvent(new CustomEvent('die:lang'));
+        }
+      });
+    });
+
     /* --------------------------------------- "Ask the record" entry ------ */
     // Each card is a question, not a chart title. The handler routes to the
     // surface that holds the evidence; "latest" also snaps to the most recent

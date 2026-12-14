@@ -488,7 +488,11 @@
     "No events": "कोई घटना नहीं",
     "Showing {a}–{b} of {c} rows · top-5 most affected highlighted": "दिख रही हैं {a}–{b} / {c} पंक्तियाँ · सबसे प्रभावित टॉप-5 चिह्नित",
     "Focused on {place}: the rest of India is outlined only.": "ध्यान {place} पर: बाकी भारत सिर्फ़ रेखांकित दिखता है।",
-    "Focused on {region}: districts outside it are outlined only.": "ध्यान {region} पर: बाहर के ज़िले सिर्फ़ रेखांकित दिखते हैं।"
+    "Focused on {region}: districts outside it are outlined only.": "ध्यान {region} पर: बाहर के ज़िले सिर्फ़ रेखांकित दिखते हैं।",
+    "No other month in its {n} valid months was as dry or drier.": "इसके {n} मान्य महीनों में कोई और महीना इतना सूखा या अधिक सूखा नहीं था।",
+    "{asDry} of its {n} valid months ({pct}) were as dry or drier.": "इसके {n} मान्य महीनों में से {asDry} ({pct}) इतने सूखे या अधिक सूखे थे।",
+    "{pct}% of months in the analysis period were at or below the drought threshold.": "विश्लेषण अवधि के {pct}% महीने सूखा सीमा पर या उससे नीचे थे।",
+    "an unclassified state": "एक अवर्गीकृत स्थिति"
   },
   "attrs": {
     "Switch to General view": "आसान दृश्य पर जाएँ",
@@ -549,5 +553,9 @@
     "One district: this month, its history, its trend.": "एक ज़िला: यह महीना, इसका इतिहास, इसकी प्रवृत्ति।",
     "Switch to Scientific for every lens, method and export.": "हर लेंस, तरीका और सेव के लिए पूरा विश्लेषण चुनें।",
     "Switch to General for the short answer.": "छोटे जवाब के लिए आसान दृश्य चुनें।"
+  },
+  "html": {
+    "In <b>{date}</b> this indicator has no value for <b>{district}</b> — missing values are never imputed (R10).": "<b>{date}</b> में इस सूचकांक का <b>{district}</b> के लिए कोई मान नहीं है — अनुपलब्ध मान कभी अंतर्गमित नहीं किए जाते (R10)।",
+    "In <b>{date}</b>, <b>{district}</b> ({state}) was in <b>{cls}</b> for {ind} (<b>{val} {units}</b>).": "<b>{date}</b> में <b>{district}</b> ({state}) {ind} के लिए <b>{cls}</b> में था (<b>{val} {units}</b>)।"
   }
 }
