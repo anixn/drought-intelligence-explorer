@@ -8600,6 +8600,16 @@ body[data-lang="hi"] .vi-detail p {
   --exp-ink: #6f3d1c;
   --exp-soft: rgba(143, 81, 39, 0.12);
   --exp-line: rgba(143, 81, 39, 0.35);
+  /* Header chrome stays derived from --exp rather than adding a second literal
+     hue: the wash is the clay mixed into the paper, the edge a 45 % clay
+     hairline. Owner 2026-12-14: "add more subtle colour on header of general,
+     current colour is too aggressive" - the full clay slab becomes a quiet
+     warm band. Fallbacks are existing palette tokens, so a browser without
+     color-mix still gets a warm (if plainer) header. */
+  --exp-wash: var(--surface-2);
+  --exp-wash: color-mix(in srgb, var(--exp) 12%, var(--panel));
+  --exp-edge: var(--hairline-strong);
+  --exp-edge: color-mix(in srgb, var(--exp) 45%, var(--hairline));
 }
 /* body-level override so it wins over body[data-tab] (D22) while in General */
 html[data-experience="general"] body {
@@ -8611,58 +8621,29 @@ html[data-experience="general"] body {
   --focus: var(--exp);
 }
 html[data-experience="general"] .topbar {
-  /* The General header is the slate itself — a visibly different colour
-     header, not just a border tint. Text and controls switch to ivory; the
-     era pill and chips keep their own light backgrounds (R2/D20). */
+  /* Mode identity as a quiet warm band: the page's own paper with a clay
+     cast and a clay hairline beneath, plus the word mark in clay ink. It
+     reads as General beside the neutral Scientific header without turning
+     the top 52 px into a saturated slab (Owner 2026-12-14). Text and controls
+     keep the standard ink/paper styling, so they also inherit the normal
+     focus rings and hover tints. */
   min-height: 52px;
   padding-left: 14px;
   padding-right: 14px;
-  background: var(--exp);
-  border-bottom: 2px solid var(--exp-ink);
-  color: #F6F1E6;
+  background: var(--exp-wash);
+  border-bottom: 1px solid var(--exp-edge);
 }
 html[data-experience="general"] .topbar .brand-title {
-  color: #F6F1E6;
-}
-html[data-experience="general"] .topbar .topnav a.top-util,
-html[data-experience="general"] .topbar .topnav button {
-  color: rgba(246, 241, 230, 0.88);
-}
-html[data-experience="general"] .topbar .topnav a.top-util:hover,
-html[data-experience="general"] .topbar .topnav button:hover {
-  background: rgba(246, 241, 230, 0.14);
-  color: #FFFFFF;
-}
-html[data-experience="general"] .topbar .exp-toggle,
-html[data-experience="general"] .topbar .lang-toggle {
-  background: rgba(246, 241, 230, 0.12);
-  border-color: rgba(246, 241, 230, 0.35);
-  color: #F6F1E6;
-}
-html[data-experience="general"] .topbar .exp-toggle:hover,
-html[data-experience="general"] .topbar .lang-toggle:hover {
-  background: rgba(246, 241, 230, 0.24);
-  border-color: rgba(246, 241, 230, 0.55);
-  color: #FFFFFF;
+  color: var(--exp-ink);
 }
 html[data-experience="general"] .topbar .era-pill {
-  /* The era pill is data (R2): keep its era coding, but give it an opaque
-     paper ground so it stays readable on the slate header. */
-  background: #F3EDDF;
+  /* The era pill is data (R2): keep its era coding, but lift it onto paper so
+     it reads cleanly on the wash. */
+  background: var(--surface);
 }
 html[data-experience="general"] .topbar .chip {
-  background: #F3EDDF;
-  border-color: rgba(111, 61, 28, 0.35);
-}
-html[data-experience="general"] .topbar .exp-toggle:focus-visible,
-html[data-experience="general"] .topbar .lang-toggle:focus-visible,
-html[data-experience="general"] .topbar a.top-util:focus-visible,
-html[data-experience="general"] .topbar button:focus-visible {
-  outline-color: #F6F1E6;
-}
-html[data-experience="general"] .topbar .nav-tip-anchor,
-html[data-experience="general"] .topbar .icon-btn {
-  color: rgba(246, 241, 230, 0.88);
+  background: var(--surface);
+  border-color: var(--exp-line);
 }
 html[data-experience="general"] .brand-logo {
   width: 30px;
