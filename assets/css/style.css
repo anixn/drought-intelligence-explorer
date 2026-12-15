@@ -2528,6 +2528,30 @@ td .sparse-tag {
   color: var(--red);
   font-size: 12.5px;
 }
+.boot-diag {
+  margin-top: 12px;
+  text-align: left;
+}
+.boot-diag summary {
+  cursor: pointer;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.boot-diag pre {
+  margin: 6px 0 0;
+  max-height: 180px;
+  overflow: auto;
+  padding: 8px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ink-soft);
+}
 
 /* leaflet tweaks */
 .leaflet-container {
@@ -3504,6 +3528,32 @@ details.acc-panel > summary.panel-head:focus-visible {
 .footer-more-links a:hover {
   color: #fff;
   border-bottom-color: #9fc2d6;
+}
+
+/* Contact line in the about column: the label is chrome, the address is the
+   link. The address may break rather than push the column wider. */
+.footer-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  margin: 0 0 8px;
+}
+.footer-contact span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+.footer-contact a {
+  font-size: 12px;
+  color: var(--accent-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent-line);
+  overflow-wrap: anywhere;
+}
+.footer-contact a:hover {
+  color: var(--ink-strong);
+  border-bottom-color: var(--ink-faint);
 }
 
 /* ------------------------------------------- documentation centre ------- */
@@ -8762,9 +8812,9 @@ html[data-experience="general"] .tab-group[aria-current="page"]:focus-visible {
 }
 .insight-card {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px 18px 12px 16px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 16px;
   margin: 0 0 14px;
   background: var(--accent-soft);
   border: 1px solid var(--accent-line);
@@ -8772,19 +8822,21 @@ html[data-experience="general"] .tab-group[aria-current="page"]:focus-visible {
 }
 .insight-kicker {
   flex: 0 0 auto;
-  padding-top: 2px;
   font-size: var(--t-10);
   font-weight: 700;
   letter-spacing: var(--track-eyebrow);
   text-transform: uppercase;
   color: var(--accent-ink);
 }
+/* One line of text and the arrow share the row: no reserved min-height and
+   no top alignment, so the card is only as tall as its tallest item
+   (the 30 px arrow control) plus padding. */
 .insight-fact {
   flex: 1 1 auto;
-  min-height: 40px;
+  min-height: 0;
   margin: 0;
   font-size: var(--t-13);
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--ink);
   opacity: 1;
   transition: opacity 0.22s ease;
@@ -8802,15 +8854,13 @@ html[data-experience="general"] .tab-group[aria-current="page"]:focus-visible {
 @media (max-width: 640px) {
   .insight-card {
     flex-wrap: wrap;
-    padding: 10px 14px;
-    gap: 8px;
+    padding: 8px 12px;
+    gap: 6px;
   }
   .insight-kicker {
     width: 100%;
-    padding-top: 0;
   }
   .insight-fact {
-    min-height: 0;
     flex: 1 1 calc(100% - 40px);
   }
 }

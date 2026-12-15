@@ -99,14 +99,36 @@
     if (s) s.textContent = msg;
     if (f && pct !== undefined) f.style.width = pct + '%';
   }
-  function fatal(title, body) {
+  function fatal(title, body, diag) {
     const ov = $('bootOverlay');
     ov.classList.remove('is-hidden');
     setBoot('');
-    ov.querySelector('.boot-card').innerHTML =
+    const card = ov.querySelector('.boot-card');
+    card.innerHTML =
       '<div class="boot-title" style="color:#B94747">' + title + '</div>' +
       '<p class="boot-error" style="white-space:pre-line">' + body + '</p>' +
-      '<button class="btn btn-solid" style="margin-top:14px" onclick="location.reload()">Retry</button>';
+      '<button class="btn btn-solid" style="margin-top:14px" onclick="location.reload()">Retry</button>' +
+      (diag
+        ? '<details class="boot-diag"><summary>Diagnostics</summary><pre></pre></details>' +
+          '<button type="button" class="btn boot-copy" style="margin-top:8px">Copy diagnostics</button>'
+        : '');
+    if (diag) {
+      card.querySelector('.boot-diag pre').textContent = diag;
+      const copy = card.querySelector('.boot-copy');
+      copy.addEventListener('click', () => {
+        const done = () => { copy.textContent = 'Copied'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(diag).then(done, () => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = diag;
+          card.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) { /* leave it selectable */ }
+          ta.remove();
+        }
+      });
+    }
   }
 
   function toast(title, body, type) {
@@ -355,9 +377,35 @@
     } catch (err) {
       console.error(err);
       busy(false);
+      // Quote the request that actually failed: "Failed to fetch" on its own
+      // sends the reader to metadata.json, which is usually fine. (The bulk
+      // snapshot host, not the code folder, is the common culprit.)
+      const req = DIE.lastRequestError;
+      let hint = '';
+      if (req) {
+        const where = req.status ? 'HTTP ' + req.status : 'network error';
+        hint = '\n\nLast failed request: ' + req.url + ' (' + where + ')';
+        if (req.remote) {
+          hint += '\nThat request went to the bulk-data snapshot named in data/data-source.json. ' +
+            'If this checkout runs locally, that host must allow this origin (CORS) — ' +
+            'or set "base": null in data/data-source.json to read the committed same-origin data.';
+        }
+      }
+      const diag = [
+        'DIE diagnostics',
+        'when: ' + new Date().toISOString(),
+        'page: ' + location.href,
+        'build: ' + (window.ASSET_VERSION || 'unknown'),
+        'snapshot: ' + ((DIE.dataSource && DIE.dataSource.snapshot) || 'same-origin'),
+        'data base: ' + (DIE.dataBase || '(same-origin)'),
+        'last failed request: ' + (req ? req.url + ' (' + (req.status ? 'HTTP ' + req.status : 'network error') + ')' : 'none recorded'),
+        'error: ' + String(err && err.message || err),
+        'user agent: ' + navigator.userAgent
+      ].concat((window.DIE_DIAG && window.DIE_DIAG.errors) || []).join('\n');
       fatal('Failed to initialise',
-        String(err && err.message || err) +
-        '\n\nTroubleshooting: serve the folder over HTTP and confirm data/metadata.json is reachable at ' + DIE.base + 'data/metadata.json');
+        String(err && err.message || err) + hint +
+        '\n\nTroubleshooting: serve the folder over HTTP and confirm data/metadata.json is reachable at ' + DIE.base + 'data/metadata.json',
+        diag);
     }
   }
 
