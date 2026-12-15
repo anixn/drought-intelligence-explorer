@@ -47,6 +47,7 @@ ALLOWLIST = {
     "Thresholds: McKee et al. (1993) / Vicente-Serrano et al. (2010) convention.",
     "×",                                       # glyph button
     "—",                                       # placeholder values
+    "PET",                                     # technical abbreviation (D28), never transliterated
 }
 
 SCOPE_BLOCKS = [
@@ -67,6 +68,9 @@ INLINE_PATTERNS = [
     r'<span class="tg-years">(.*?)</span',
     r'<button[^>]*>([^<>]{2,60})</button>',
     r'<span class="side-group-label">(.*?)</div>',
+    # definition-list labels (Engine Lab status, era consoles, cross-validation
+    # read-outs) are chrome: `Engine` was the one with no Hindi until session 113
+    r'<dt[^>]*>(.*?)</dt>',
 ]
 
 DYNAMIC_KEY_NOTE = (
@@ -97,6 +101,16 @@ def extract(raw: str) -> set[str]:
                 found.add(c)
     for pat in INLINE_PATTERNS:
         for frag in re.findall(pat, raw, re.S):
+            if "doc-letter" in frag:
+                # Documentation section headings read `<h2 class="panel-title">
+                # <span class="doc-letter">A</span>About the Explorer</h2>`. The
+                # flat extraction would join them into "A About the Explorer",
+                # a string that never exists in the DOM (the letter is its own
+                # text node), so it could only ever be "translated" by a key that
+                # never fires. The heading is Documentation content, which stays
+                # English by contract (D28/D30); the rail buttons that lead to it
+                # are chrome and are still audited from the sidebar scope.
+                continue
             c = clean(frag)
             if len(c) >= 2:
                 found.add(c)

@@ -36,6 +36,27 @@ PAGES = ["index.html", "tour.html"]
 # 'a" + "b'  ->  'ab'  (the usual way the JS renders compose long prose)
 JS_CONCAT = re.compile(r"""(["'])\s*\+\s*(["'])""")
 
+# Keys that render but cannot be found by a static search, because the code
+# composes them at run time from data or from another translation. Verified in
+# the browser with Hindi active (session 113): each one is displayed in Hindi.
+# Keep this list short and justified — it is the one place a "dead" key may hide.
+COMPOSED = {
+    "observed, projections":
+        "era set joined from the era labels",
+    "observed, atlas, projections":
+        "era set joined from the era labels",
+    "(share in drought)":
+        "chart axis label assembled by Charts.frequencyByYear",
+    "Sen's slope (per year)":
+        "table head built from the statistic name",
+    "valid years (n)":
+        "table head built from the statistic name",
+    "McKee classes — SPEI-1 (monthly) (z)":
+        "map legend: class name + indicator code + unit",
+    "Switch to Scientific view":
+        "'Switch to ' + next + ' view' in experience.js",
+}
+
 
 def corpus() -> str:
     parts: list[str] = []
@@ -65,12 +86,15 @@ def main() -> int:
     for section in ("text", "attrs", "html"):
         for key in data.get(section, {}):
             probe = re.sub(r"\s+", " ", key)
+            if key in COMPOSED:
+                continue
             if key not in text_src and probe not in text_src:
                 dead.append((section, key))
 
     total = sum(len(data.get(s, {})) for s in ("text", "attrs", "html"))
     print("I18N DEAD KEYS")
     print(f"  - keys checked: {total} (text/attrs/html)")
+    print(f"  - composed at run time, not searchable: {len(COMPOSED)}")
     if not dead:
         print("I18N DEAD KEYS: none — every key is still referenced")
         return 0

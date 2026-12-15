@@ -128,15 +128,30 @@
     const els = [base].concat(Array.prototype.slice.call(base.querySelectorAll('*')));
     for (let i = 0; i < els.length; i++) {
       const el = els[i];
-      if (el.__dieAttr) continue;
       for (let a = 0; a < ATTRS.length; a++) {
         const attr = ATTRS[a];
         const val = el.getAttribute(attr);
         if (!val) continue;
-        const rep = dict[val];
+        // Track both sides per attribute: the English source and the value we
+        // wrote. `out === val` means the attribute still holds our translation;
+        // anything else (a JS writer put the English back, or never translated
+        // it) must go through the dictionary again. A per-element guard cannot
+        // work here — experience.js rewrites the mode toggle's aria-label on
+        // every switch (row 113).
+        const rec = el.__dieAttr && el.__dieAttr[attr];
+        if (rec && rec.out === val) continue;
+        // `dict` here is hi.attrs (the attribute-value dictionary). A value
+        // written by JavaScript at runtime often exists only in hi.text —
+        // experience.js builds `'Switch to ' + next + ' view'`, which is a text
+        // key — so fall back to the text dictionary before giving up.
+        let rep = dict[val];
+        if (rep === undefined || rep === val) {
+          const td = textDict();
+          if (td) rep = td[val];
+        }
         if (rep === undefined || rep === val) continue;
         el.__dieAttr = el.__dieAttr || {};
-        el.__dieAttr[attr] = val;
+        el.__dieAttr[attr] = { src: val, out: rep };
         el.setAttribute(attr, rep);
       }
     }
@@ -160,7 +175,10 @@
     els.forEach(function (el) {
       if (!el.__dieAttr) return;
       Object.keys(el.__dieAttr).forEach(function (attr) {
-        el.setAttribute(attr, el.__dieAttr[attr]);
+        const rec = el.__dieAttr[attr];
+        // Only undo our own write. If JavaScript replaced the attribute after
+        // us, that newer value is the truth and must not be clobbered.
+        if (el.getAttribute(attr) === rec.out) el.setAttribute(attr, rec.src);
       });
       delete el.__dieAttr;
     });
@@ -224,6 +242,15 @@
           }
           continue;
         }
+        if (r.type === 'attributes') {
+          // A JS writer rewrote an aria-label / title / data-tip-* after boot
+          // (mode toggle, language toggle, map export button). The value is
+          // English again, so it has to go back through walkAttrs.
+          if (r.target && !(r.target.closest && r.target.closest(SKIP))) {
+            pendingNodes.push(r.target);
+          }
+          continue;
+        }
         for (let j = 0; j < r.addedNodes.length; j++) {
           const n = r.addedNodes[j];
           // A text node cannot be a TreeWalker root (nextNode() would skip the
@@ -243,7 +270,15 @@
     });
     SCOPES.forEach(function (sel) {
       const el = document.querySelector(sel);
-      if (el) observer.observe(el, { childList: true, subtree: true, characterData: true });
+      if (el) {
+        observer.observe(el, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+          attributes: true,
+          attributeFilter: ATTRS
+        });
+      }
     });
   }
 
