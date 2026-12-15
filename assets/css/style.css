@@ -8983,6 +8983,15 @@ html[data-experience="general"] .tab-group[aria-current="page"]:focus-visible {
   opacity: 0.45;
   cursor: not-allowed;
 }
+.btn.hero-btn.hero-full-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+}
+.hero-full-icon {
+  flex: 0 0 auto;
+}
 .hero-stats {
   display: flex;
   flex-wrap: wrap;
@@ -9318,6 +9327,47 @@ html[data-experience="general"] .tab-group[aria-current="page"]:focus-visible {
   margin-top: 2px;
   color: var(--ink-faint);
 }
+/* Full-screen view: the hero plate fills the viewport and both canvases grow
+   with it (the ResizeObserver repaints them at the new size). */
+.hero-synchrony:fullscreen,
+.hero-synchrony.is-pseudo-full {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 22px 24px 18px;
+  border: 0;
+  border-radius: 0;
+  overflow: auto;
+  box-shadow: none;
+  background: var(--surface);
+}
+.hero-synchrony.is-pseudo-full {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+}
+.hero-synchrony::backdrop {
+  background: var(--paper);
+}
+html.hero-pseudo-lock,
+html.hero-pseudo-lock body {
+  overflow: hidden;
+}
+.hero-synchrony:fullscreen .hero-sync-figures,
+.hero-synchrony.is-pseudo-full .hero-sync-figures {
+  gap: 18px;
+}
+.hero-synchrony:fullscreen .hero-map-box,
+.hero-synchrony.is-pseudo-full .hero-map-box {
+  height: min(68vh, 700px);
+}
+.hero-synchrony:fullscreen .hero-matrix-box,
+.hero-synchrony.is-pseudo-full .hero-matrix-box {
+  height: min(82vh, 860px);
+  max-width: min(100%, 1020px);
+}
 @media (max-width: 780px) {
   .hero-sync-layout-map {
     grid-template-columns: minmax(0, 1fr);
@@ -9341,9 +9391,11 @@ html[data-experience="general"] .tab-group[aria-current="page"]:focus-visible {
   .hero-actions {
     width: 100%;
     padding-top: 0;
+    flex-wrap: wrap;
   }
   .btn.hero-btn {
-    width: 100%;
+    flex: 1 1 150px;
+    width: auto;
     min-height: 36px;
     justify-content: center;
   }

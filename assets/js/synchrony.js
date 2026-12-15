@@ -786,6 +786,7 @@
       });
       ramp.style.background = "linear-gradient(90deg," + stops.join(",") + ")";
     }
+    updateFullButton();
   }
 
   function rebuildMap() {
@@ -1147,6 +1148,87 @@
     }
   }
 
+  /* ------------------------------------------------------------ fullscreen --- */
+  function fullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+  function isFullscreen(hero) {
+    return !!hero && (fullscreenElement() === hero || hero.classList.contains("is-pseudo-full"));
+  }
+  function updateFullButton() {
+    const btn = $("heroSyncFullBtn");
+    const label = $("heroSyncFullLabel");
+    const hero = $("heroSynchrony");
+    if (!btn || !label || !hero) return;
+    const on = isFullscreen(hero);
+    label.textContent = on ? t("Exit full screen") : t("Full screen");
+    const desc = on ? t("Exit full screen view")
+      : t("View the synchrony figures full screen");
+    btn.setAttribute("aria-label", desc);
+    btn.setAttribute("title", desc);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.classList.toggle("is-fullscreen", on);
+  }
+  function setPseudoFull(on) {
+    const hero = $("heroSynchrony");
+    if (!hero) return;
+    hero.classList.toggle("is-pseudo-full", on);
+    document.documentElement.classList.toggle("hero-pseudo-lock", on);
+    if (on) hero.scrollTop = 0;
+    updateFullButton();
+    schedule();
+  }
+  function onFullscreenChange() {
+    updateFullButton();
+    const hero = $("heroSynchrony");
+    if (hero) {
+      if (isFullscreen(hero)) hero.scrollTop = 0;
+    }
+    window.setTimeout(schedule, 80);
+    schedule();
+  }
+  function toggleFullscreen() {
+    const hero = $("heroSynchrony");
+    if (!hero) return;
+    if (fullscreenElement() === hero) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) {
+        try {
+          const p = exit.call(document);
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) { /* ignore */ }
+      }
+      return;
+    }
+    if (hero.classList.contains("is-pseudo-full")) {
+      setPseudoFull(false);
+      return;
+    }
+    const req = hero.requestFullscreen || hero.webkitRequestFullscreen;
+    if (!req) {
+      setPseudoFull(true);
+      return;
+    }
+    let p;
+    try {
+      p = req.call(hero);
+    } catch (e) {
+      setPseudoFull(true);
+      return;
+    }
+    if (p && p.then) {
+      p.then(function () { onFullscreenChange(); })
+        .catch(function () { setPseudoFull(true); });
+    } else {
+      onFullscreenChange();
+    }
+  }
+  function onFullscreenKey(ev) {
+    if (ev.key !== "Escape") return;
+    const hero = $("heroSynchrony");
+    if (hero && hero.classList.contains("is-pseudo-full")) setPseudoFull(false);
+  }
+
   /* --------------------------------------------------------------- wiring --- */
   function wire() {
     if (wired) return;
@@ -1169,6 +1251,12 @@
     }
     const btn = $("heroSyncPngBtn");
     if (btn) btn.addEventListener("click", exportPNG);
+    const fullBtn = $("heroSyncFullBtn");
+    if (fullBtn) fullBtn.addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+    document.addEventListener("keydown", onFullscreenKey);
+    updateFullButton();
 
     const schedule2 = schedule;
     if (window.ResizeObserver) {
@@ -1181,6 +1269,7 @@
       window.addEventListener("resize", schedule2);
     }
     document.addEventListener("die:lang", function () {
+      updateFullButton();
       if (!dataReady) return;
       paintChrome();
       if (matrixGeo) paintMatrix();

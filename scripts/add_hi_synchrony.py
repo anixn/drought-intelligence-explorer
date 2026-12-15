@@ -44,6 +44,10 @@ TEXT = {
         "डैश वाली गेरुई रेखाएँ उन राज्यों को जोड़ती हैं जो अक्सर उल्टी दिशा में चलते हैं। "
         "समूह उन राज्यों के समूह हैं जिनके साल साथ चलते हैं — किसी नोड पर माउस ले जाएँ या "
         "उसकी सबसे मज़बूत कड़ी देखने के लिए तीर कुंजियाँ इस्तेमाल करें।",
+    "Full screen": "पूरी स्क्रीन",
+    "Exit full screen": "पूरी स्क्रीन से बाहर",
+    "View the synchrony figures full screen": "समकालिकता आकृतियाँ पूरी स्क्रीन में देखें",
+    "Exit full screen view": "पूरी स्क्रीन से बाहर निकलें",
     "Matrix": "मैट्रिक्स",
     "The drought synchrony matrix": "सूखा समकालिकता मैट्रिक्स",
     "34 × 34 Pearson r, detrended state series · ordered by Ward clusters":
@@ -122,6 +126,8 @@ ATTRS = {
         "दोनों समकालिकता आकृतियों की उच्च रिज़ॉल्यूशन PNG डाउनलोड करें",
     "Export the drought synchrony map and matrix as a high-resolution PNG":
         "सूखा समकालिकता का नक्शा और मैट्रिक्स उच्च रिज़ॉल्यूशन PNG में सेव करें",
+    "View the synchrony figures full screen": "समकालिकता आकृतियाँ पूरी स्क्रीन में देखें",
+    "Exit full screen view": "पूरी स्क्रीन से बाहर निकलें",
     "Map of India with the 34 states and union territories shaded by "
     "drought-synchrony cluster. Solid links connect state pairs whose detrended "
     "December SPEI-12 series correlate at r of at least 0.45; dashed rust arcs "

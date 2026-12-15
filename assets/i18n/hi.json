@@ -767,7 +767,11 @@
     "Strongest correlation: {name} (r = {r})": "सबसे मज़बूत सहसंबंध: {name} (r = {r})",
     "The synchrony payload could not be loaded — no placeholder is shown.": "समकालिकता डेटा लोड नहीं हो सका — कोई नकली आकृति नहीं दिखाई गई है।",
     "Synchrony figure saved": "समकालिकता आकृति सेव हो गई",
-    "High-resolution PNG of the map and matrix with the provenance stamp downloaded.": "स्रोत-मुहर के साथ नक्शे और मैट्रिक्स की उच्च रिज़ॉल्यूशन PNG डाउनलोड हो गई।"
+    "High-resolution PNG of the map and matrix with the provenance stamp downloaded.": "स्रोत-मुहर के साथ नक्शे और मैट्रिक्स की उच्च रिज़ॉल्यूशन PNG डाउनलोड हो गई।",
+    "Full screen": "पूरी स्क्रीन",
+    "Exit full screen": "पूरी स्क्रीन से बाहर",
+    "View the synchrony figures full screen": "समकालिकता आकृतियाँ पूरी स्क्रीन में देखें",
+    "Exit full screen view": "पूरी स्क्रीन से बाहर निकलें"
   },
   "attrs": {
     "Switch to General view": "आसान दृश्य पर जाएँ",
@@ -836,7 +840,9 @@
     "Map of India with the 34 states and union territories shaded by drought-synchrony cluster. Solid links connect state pairs whose detrended December SPEI-12 series correlate at r of at least 0.45; dashed rust arcs connect anti-phase pairs at r of minus 0.20 or lower. Use the arrow keys to step through states.": "भारत का नक्शा जिसमें 34 राज्य और केंद्रशासित प्रदेश सूखा-समकालिकता समूह के रंग में हैं। ठोस कड़ियाँ उन राज्य-जोड़ियों को जोड़ती हैं जिनकी प्रवृत्ति हटाकर दिसंबर SPEI-12 शृंखलाओं का r कम से कम 0.45 है; डैश वाले गेरुए चाप उन जोड़ियों को जोड़ते हैं जिनका r −0.20 या उससे कम है। राज्यों को एक-एक करके देखने के लिए तीर कुंजियाँ इस्तेमाल करें।",
     "Drought-synchrony clusters": "सूखा-समकालिकता समूह",
     "Correlation matrix of 34 Indian states and union territories, rows and columns ordered by six drought-synchrony clusters. Teal cells are synchronous, rust cells are anti-phase, paper cream is near zero. Use the arrow keys to read a state pair.": "34 भारतीय राज्यों और केंद्रशासित प्रदेशों का सहसंबंध मैट्रिक्स, पंक्तियाँ और स्तंभ छह सूखा-समकालिकता समूहों के क्रम में। टील खाने समकालिक हैं, ज़ंगिया खाने विपरीत दिशा में हैं, हल्का क्रीम लगभग शून्य है। राज्य-जोड़ी पढ़ने के लिए तीर कुंजियाँ इस्तेमाल करें।",
-    "Correlation scale": "सहसंबंध पैमाना"
+    "Correlation scale": "सहसंबंध पैमाना",
+    "View the synchrony figures full screen": "समकालिकता आकृतियाँ पूरी स्क्रीन में देखें",
+    "Exit full screen view": "पूरी स्क्रीन से बाहर निकलें"
   },
   "html": {
     "In <b>{date}</b> this indicator has no value for <b>{district}</b> — missing values are never imputed (R10).": "<b>{date}</b> में इस सूचकांक का <b>{district}</b> के लिए कोई मान नहीं है — अनुपलब्ध मान कभी अंतर्गमित नहीं किए जाते (R10)।",
