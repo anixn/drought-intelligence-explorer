@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-15e" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-15n" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -1744,6 +1744,234 @@
               <p class="chart-foot" id="evoFoot">—</p>
             </section>
           </div>
+
+          <!-- HERO FIGURE — India drought synchrony (Era A, static full record) --
+               Two linked views of one statistical finding at the foot of
+               Overview: the geographic synchrony network (map) and the 34 × 34
+               clustered Pearson-r matrix of detrended December SPEI-12, 1901–
+               2025. Deliberately static — it ignores the study context so the
+               whole era-A record is always in one view (R2 era-labelled; R9
+               correlation and clustering are exploratory; R10 missing values
+               are never imputed). assets/js/synchrony.js paints both canvases
+               from data/atlas-synchrony.json, built by
+               scripts/build_drought_synchrony.py. -->
+          <section
+            class="hero-synchrony"
+            id="heroSynchrony"
+            aria-labelledby="heroSyncTitle"
+          >
+            <header class="hero-head">
+              <div class="hero-heading">
+                <div class="hero-eyebrow-row">
+                  <span
+                    class="era-pill hero-era"
+                    data-era="a"
+                    role="note"
+                    tabindex="0"
+                    aria-label="Era A: Drought Atlas reconstruction, 1901 to 2025"
+                    title="Era A — Drought Atlas of India reconstruction (SPEI), 1901–2025. A reconstruction, never spliced with Era B or Era C."
+                    ><span class="era-dot" aria-hidden="true"></span>Era
+                    <b>A</b> &middot; Reconstruction</span
+                  >
+                  <span class="hero-kicker"
+                    >India Drought Synchrony &middot; 1901–2025</span
+                  >
+                </div>
+                <h2 class="hero-title" id="heroSyncTitle">
+                  Which states get drought together?
+                </h2>
+                <p class="hero-lede">
+                  SPEI-12 is a standardised z-score, so state-by-state Pearson
+                  correlation compares like with like. Each state is the
+                  area-weighted mean of its districts; 1901–2025, December,
+                  with each state's linear trend removed first so shared drift
+                  does not pass for co-variability. The map draws links at
+                  r ≥ 0.45; the matrix shows every pair.
+                </p>
+              </div>
+              <div class="hero-actions">
+                <button
+                  type="button"
+                  class="btn hero-btn"
+                  id="heroSyncPngBtn"
+                  title="Download a high-resolution PNG of both synchrony figures"
+                  aria-label="Export the drought synchrony map and matrix as a high-resolution PNG"
+                >
+                  Export PNG
+                </button>
+              </div>
+            </header>
+
+            <div
+              class="hero-stats"
+              role="group"
+              aria-label="Figure at a glance"
+            >
+              <div class="hero-stat">
+                <b id="heroSyncStatStates">—</b>
+                <span>States &amp; UTs</span>
+              </div>
+              <div class="hero-stat">
+                <b id="heroSyncStatYears">—</b>
+                <span>Years</span>
+              </div>
+              <div class="hero-stat">
+                <b id="heroSyncStatClusters">—</b>
+                <span>Clusters</span>
+              </div>
+              <div class="hero-stat">
+                <b id="heroSyncStatEdges">—</b>
+                <span>Strong links</span>
+              </div>
+            </div>
+
+            <div class="hero-sync-figures">
+              <figure class="hero-sync-figure" id="heroMapFigure">
+                <figcaption class="hero-sync-caption">
+                  <span class="hero-sync-fig-kicker">Map</span>
+                  <span class="hero-sync-fig-title"
+                    >Drought synchrony across India</span
+                  >
+                  <span class="hero-sync-fig-meta"
+                    >Solid links r ≥ 0.45 &middot; dashed rust r ≤ −0.20</span
+                  >
+                </figcaption>
+                <div class="hero-sync-layout hero-sync-layout-map">
+                  <div
+                    class="hero-sync-canvas-box hero-map-box"
+                    id="heroMapBox"
+                  >
+                    <canvas
+                      id="heroMapCanvas"
+                      role="application"
+                      tabindex="0"
+                      aria-label="Map of India with the 34 states and union territories shaded by drought-synchrony cluster. Solid links connect state pairs whose detrended December SPEI-12 series correlate at r of at least 0.45; dashed rust arcs connect anti-phase pairs at r of minus 0.20 or lower. Use the arrow keys to step through states."
+                    ></canvas>
+                    <div
+                      class="hero-tip"
+                      id="heroMapTip"
+                      aria-hidden="true"
+                      hidden
+                    ></div>
+                    <div class="hero-status" id="heroMapStatus">
+                      Loading the synchrony record…
+                    </div>
+                  </div>
+                  <div class="hero-map-side">
+                    <div
+                      class="hero-cluster-key"
+                      id="heroClusterKey"
+                      aria-label="Drought-synchrony clusters"
+                    ></div>
+                    <p class="hero-sync-figure-note">
+                      Solid links join states whose dry and wet years move
+                      together; dashed rust joins states that tend to move in
+                      opposite directions. Clusters are groups of states whose
+                      years move together — hover a node or use the arrow keys
+                      for its strongest link.
+                    </p>
+                  </div>
+                </div>
+              </figure>
+
+              <figure class="hero-sync-figure" id="heroMatrixFigure">
+                <figcaption class="hero-sync-caption">
+                  <span class="hero-sync-fig-kicker">Matrix</span>
+                  <span class="hero-sync-fig-title"
+                    >The drought synchrony matrix</span
+                  >
+                  <span class="hero-sync-fig-meta"
+                    >34 × 34 Pearson r, detrended state series &middot; ordered
+                    by Ward clusters</span
+                  >
+                </figcaption>
+                <div class="hero-sync-layout hero-sync-layout-matrix">
+                  <div
+                    class="hero-sync-canvas-box hero-matrix-box"
+                    id="heroMatrixBox"
+                  >
+                    <canvas
+                      id="heroMatrixCanvas"
+                      role="application"
+                      tabindex="0"
+                      aria-label="Correlation matrix of 34 Indian states and union territories, rows and columns ordered by six drought-synchrony clusters. Teal cells are synchronous, rust cells are anti-phase, paper cream is near zero. Use the arrow keys to read a state pair."
+                    ></canvas>
+                    <div
+                      class="hero-tip"
+                      id="heroMatrixTip"
+                      aria-hidden="true"
+                      hidden
+                    ></div>
+                    <div class="hero-status" id="heroMatrixStatus">
+                      Loading the synchrony record…
+                    </div>
+                  </div>
+                  <div class="hero-matrix-foot">
+                    <div class="hero-legend" aria-label="Correlation scale">
+                      <span class="hero-legend-end">Anti-phase</span>
+                      <div class="hero-ramp-wrap">
+                        <div
+                          class="hero-ramp hero-ramp-corr"
+                          id="heroCorrRamp"
+                          aria-hidden="true"
+                        ></div>
+                        <div class="hero-ramp-ticks" aria-hidden="true">
+                          <span style="left: 0">−0.50</span>
+                          <span style="left: 37.04%">0</span>
+                          <span style="left: 100%">+0.85</span>
+                        </div>
+                      </div>
+                      <span class="hero-legend-end">Synchronous</span>
+                    </div>
+                    <p class="hero-sync-figure-note">
+                      Blocks along the diagonal are the six Ward clusters.
+                      Hover a cell or use the arrow keys to read the exact r and
+                      see the pair on the map.
+                    </p>
+                  </div>
+                </div>
+              </figure>
+            </div>
+
+            <div class="hero-notes">
+              <p class="hero-note">
+                <b>How to read it.</b> Each node is one state or union
+                territory, placed at its centroid; states are shaded by their
+                drought-synchrony cluster. The matrix shows all 561 state
+                pairs: teal means the two series move together, rust means
+                they move in opposite directions, cream means little relation.
+                Pearson r is computed on the area-weighted December SPEI-12
+                series after each state's linear trend over 1901–2025 is
+                removed, so a shared drift (for example a long drying trend)
+                does not masquerade as synchrony. Correlation is not causation.
+              </p>
+              <p class="hero-source">
+                <span
+                  >Era A reconstruction — Drought Atlas of India, Version 2
+                  (SPEI-12, December, 1901–2025), area-weighted from the 0.05°
+                  grid onto 718 districts and then to the state by district
+                  area. SPEI-12 is a standardised z-score, so Pearson r is
+                  like-for-like across states; the clustering is Ward (k = 6)
+                  on 1 − r and is exploratory, not a significance test. 34 of
+                  36 states and union territories have Atlas grid cells; six
+                  island districts (Andaman &amp; Nicobar, Lakshadweep, Diu,
+                  Mahe) have none and are not shown. A reconstruction, never
+                  spliced with Era B or Era C.</span
+                >
+                <span class="hero-cite" data-i18n-skip
+                  >Source: Chuphal, D. S., Kushwaha, A. P., Aadhar, S., &amp;
+                  Mishra, V. (2024), Zenodo, doi:10.5281/zenodo.20368514,
+                  CC-BY-4.0.</span
+                >
+              </p>
+            </div>
+            <div
+              class="sr-only"
+              id="heroSyncLive"
+              role="status"
+              aria-live="polite"
+            ></div>
+          </section>
         </div>
 
         <!-- ============ VIEW 2: HISTORICAL ANALYSIS ============ -->
@@ -6003,7 +6231,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-15e";
+        var ASSET_VERSION = "2026-12-15n";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across
@@ -6046,6 +6274,7 @@ LIMIT 15;</pre>
           "projections",
           "summary",
           "atlas",
+          "synchrony",
           "crossval",
           "district-profile",
           "permalink",

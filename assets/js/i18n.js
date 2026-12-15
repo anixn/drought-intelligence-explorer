@@ -413,6 +413,8 @@
     // contact data: an e-mail address and the ORCID label stay Latin
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     /^ORCID iD$/,
+    // statistic symbols stay Latin (D30)
+    /^Pearson r$/,
     // data values: state, district and scenario names are proper nouns
     /^(SSP\d)/,
   ];

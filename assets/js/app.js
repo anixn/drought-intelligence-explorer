@@ -3690,6 +3690,7 @@
       renderTimeSeries(); renderDistChart(); renderRanking();
       Evo.ready ? Evo.render(true) : Evo.init();
       if (DIE.Insights) run(() => DIE.Insights.refresh());
+      if (DIE.Synchrony) run(() => DIE.Synchrony.init());
       setTimeout(() => { DIE.MapView.evoMap && DIE.MapView.evoMap.invalidateSize(); }, 60);
     },
     historical() { Historical.ready ? Historical.renderAll() : Historical.init(); },
