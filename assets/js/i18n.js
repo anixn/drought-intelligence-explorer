@@ -25,7 +25,11 @@
   const LANGS = ['en', 'hi'];
   const ATTRS = ['title', 'aria-label', 'placeholder', 'data-tip-title', 'data-tip-body', 'data-tip-short'];
   const SKIP = 'script,style,svg,code,pre,kbd,samp,.mono,[data-i18n-skip]';
-  const SCOPES = ['#topbar', '#sidebar', '#workspace', '#toastStack', '#navTip', '#expChooser', 'footer'];
+  const SCOPES = ['#topbar', '#sidebar', '#workspace', '#toastStack', '#navTip', '#expChooser', 'footer',
+    // the boot / failure overlay is chrome too: its Retry, Diagnostics and
+    // Copy diagnostics labels must read in the chosen language even when the
+    // data failed to load (row 112)
+    '#bootOverlay'];
   const MONTHS_HI = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून',
     'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
   const $ = (id) => document.getElementById(id);
@@ -398,6 +402,7 @@
         if (!p) continue;
         if (p.closest(COVERAGE_SKIP)) continue;
         if (p.closest('[hidden]')) continue;          // only what is on screen
+        if (p.closest('.is-hidden')) continue;        // class-hidden chrome (boot overlay)
         const raw = (n.nodeValue || '').replace(/\s+/g, ' ').trim();
         if (raw.length < 4) continue;
         if (hi.text[raw] !== undefined) continue;

@@ -762,7 +762,10 @@
     "six island districts have no Atlas cells (718 of 724 covered); the gap is reported, never filled": "छह द्वीप ज़िलों में एटलस सेल नहीं (724 में से 718 ढके); अंतर दिखाया जाता है, कभी नहीं भरा जाता",
     "OPTIONAL": "वैकल्पिक",
     "standardisation-baseline sensitivity (fixed 1981–2020 vs rolling) stays a methodology note, not a UI default": "मानकीकरण-आधार संवेदनशीलता (स्थिर 1981–2020 बनाम रोलिंग) मेथडोलॉजी टिप्पणी ही रहती है, UI डिफ़ॉल्ट नहीं",
-    "Everything shown on this surface comes from the published catalogue — no synthetic placeholders (R3).": "इस सतह पर दिखने वाला सब प्रकाशित कैटलॉग से आता है — कोई सिंथेटिक प्लेसहोल्डर नहीं (R3)।"
+    "Everything shown on this surface comes from the published catalogue — no synthetic placeholders (R3).": "इस सतह पर दिखने वाला सब प्रकाशित कैटलॉग से आता है — कोई सिंथेटिक प्लेसहोल्डर नहीं (R3)।",
+    "Diagnostics": "निदान विवरण",
+    "Copy diagnostics": "निदान कॉपी करें",
+    "Copied": "कॉपी हो गया"
   },
   "attrs": {
     "Switch to General view": "आसान दृश्य पर जाएँ",
