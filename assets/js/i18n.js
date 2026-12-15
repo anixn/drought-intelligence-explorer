@@ -371,6 +371,9 @@
     /^(Era [ABC])/,
     /^(India Drought Monitor|Google Earth Engine)/,
     /^(Complete record|archived snapshot|Zenodo|DOI|doi)/,
+    // contact data: an e-mail address and the ORCID label stay Latin
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    /^ORCID iD$/,
     // data values: state, district and scenario names are proper nouns
     /^(SSP\d)/,
   ];

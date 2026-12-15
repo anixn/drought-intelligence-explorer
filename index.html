@@ -33,6 +33,37 @@
       name="author"
       content="Ankit Deshmukh, Ph.D. — Pandit Deendayal Energy University"
     />
+    <!-- Link previews (Open Graph + X). The card is a static 1200 x 630 PNG
+         rendered by scripts/make_social_card.py, so a pasted link is
+         self-describing in WhatsApp, X and LinkedIn. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Drought Intelligence Explorer" />
+    <meta property="og:title" content="Drought Intelligence Explorer — India" />
+    <meta
+      property="og:description"
+      content="Interactive district-level drought indicators for India — SPI, SPEI, soil-moisture anomaly and vegetation condition, with events, trends, propagation, IMD validation and CMIP6 projection ensembles."
+    />
+    <meta property="og:url" content="https://drought.ankitdeshmukh.com/" />
+    <meta
+      property="og:image"
+      content="https://drought.ankitdeshmukh.com/assets/images/social-card.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Drought Intelligence Explorer — India · Hydroclimatic Analytics"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Drought Intelligence Explorer — India" />
+    <meta
+      name="twitter:description"
+      content="District-level drought indicators for India with events, trends, propagation, IMD validation and CMIP6 projections."
+    />
+    <meta
+      name="twitter:image"
+      content="https://drought.ankitdeshmukh.com/assets/images/social-card.png"
+    />
     <meta name="theme-color" content="#F6F1E6" />
     <!-- D27: resolve the experience before first paint so a General reader
          never sees the Scientific layout flash. experience.js validates the
@@ -77,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-14t" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-15a" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -5768,6 +5799,12 @@ LIMIT 15;</pre>
                 Computational Hydrology &middot; Drought Analysis &middot;
                 Geospatial Modelling &middot; Hydroclimatic Extremes
               </p>
+              <p class="footer-contact">
+                <span>Contact</span>
+                <a href="mailto:deshmukh.acad@gmail.com"
+                  >deshmukh.acad@gmail.com</a
+                >
+              </p>
               <nav class="footer-more" aria-label="More from Ankit Deshmukh">
                 <span class="footer-title-sm">More from Ankit Deshmukh</span>
                 <span class="footer-more-links">
@@ -5797,6 +5834,18 @@ LIMIT 15;</pre>
                     target="_blank"
                     rel="noopener"
                     >Blog</a
+                  >
+                  <a
+                    href="https://github.com/anixn/drought-intelligence-explorer"
+                    target="_blank"
+                    rel="noopener"
+                    >Source Code (GitHub)</a
+                  >
+                  <a
+                    href="https://orcid.org/0000-0002-1433-3872"
+                    target="_blank"
+                    rel="noopener"
+                    >ORCID iD</a
                   >
                 </span>
               </nav>
@@ -5954,7 +6003,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-14t";
+        var ASSET_VERSION = "2026-12-15a";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across

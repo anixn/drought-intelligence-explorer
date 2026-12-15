@@ -86,8 +86,27 @@
         try { hit = sessionStorage.getItem(cacheKey(path)); } catch (e) { /* storage unavailable */ }
       }
       if (hit !== null) { rememberText(path, hit); return hit; }
-      const res = await fetch(dataUrl(path), { cache: 'no-cache' });
-      if (!res.ok) throw new Error('HTTP ' + res.status + ' — ' + path);
+      let res;
+      try {
+        res = await fetch(dataUrl(path), { cache: 'no-cache' });
+      } catch (e) {
+        // Record where the request went: the fatal screen quotes it, because
+        // "Failed to fetch" alone points the reader at the wrong file.
+        DIE.lastRequestError = {
+          url: dataUrl(path),
+          status: 0,
+          remote: !!(DIE.dataBase && REMOTE_PREFIX.test(path))
+        };
+        throw e;
+      }
+      if (!res.ok) {
+        DIE.lastRequestError = {
+          url: res.url || dataUrl(path),
+          status: res.status,
+          remote: !!(DIE.dataBase && REMOTE_PREFIX.test(path))
+        };
+        throw new Error('HTTP ' + res.status + ' — ' + path);
+      }
       const text = await res.text();
       if (sessionCacheable) {
         try { if (text.length < 3_000_000) sessionStorage.setItem(cacheKey(path), text); } catch (e) { /* quota */ }
@@ -261,6 +280,17 @@
       DIE.dataSource = src || null;
       DIE.dataBase = null;
       DIE.dataVersion = null;
+      return src;
+    }
+    // A local checkout reads the committed bulk data, not the remote snapshot:
+    // the snapshot host's CORS policy need not include localhost, and a bare
+    // clone then works offline. Production hosts are unchanged.
+    if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/i.test(location.hostname) ||
+        /\.local$/i.test(location.hostname)) {
+      DIE.dataSource = src;
+      DIE.dataBase = null;
+      DIE.dataVersion = null;
+      console.info('[DIE] local development: reading the committed same-origin data (data-source.json base ignored)');
       return src;
     }
     let base = String(src.base);
