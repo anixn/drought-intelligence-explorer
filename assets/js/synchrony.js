@@ -980,7 +980,7 @@
     // title + lede
     ctx.textAlign = "left";
     ctx.fillStyle = INK_STRONG;
-    ctx.font = "600 80px " + SERIF;
+    ctx.font = "600 72px " + SERIF;
     ctx.fillText("Which states get drought together?", pad, yTitle);
     ctx.fillStyle = INK_SOFT;
     ctx.font = ledeFont;
