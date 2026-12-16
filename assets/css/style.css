@@ -8884,7 +8884,7 @@ html[data-experience="general"] .tab-group[aria-current="page"]:focus-visible {
    chrome derives from the active accent tokens (focus rings, controls).
    =========================================================================== */
 :root {
-  --t-display: clamp(24px, 3vw, 36px);
+  --t-display: clamp(21px, 2.3vw, 30px);
   --track-display: -0.018em;
   --t-stat: 22px;
 }
