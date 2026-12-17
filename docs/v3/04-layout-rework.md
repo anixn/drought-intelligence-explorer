@@ -323,3 +323,13 @@ Owner: *"if indicator are already on the strip what is the purpose of left side 
   lag cross-correlation + heatmap right, single-date comparison + capability note below.
 - **Events** stays table-first full-width for now with the strip + popover applied; its stage layout (timeline/map vs
   catalogue) is the next P3 step.
+
+## 11. Session 127 — D44 product-bar hint + Events stage
+
+- **D44:** every view's `.vi-hint` text and `.vi-actions` links now live at the right end of the product row
+  (`#tabHint` inside `.tab-row`), swapping dynamically with the active view (`DIE.Layout.updateTabHint`); the
+  `.view-intro` strips are hidden. Hint text ellipsizes, drops ≤1100 px (actions stay), whole hint hidden ≤760 px.
+  Overview stage top at 1600 px: 227 px Scientific / 204 px General (previously 283 / 260).
+- **Events stage (P3 complete):** `evtTimelinePanel` + `evtDetailPanel` on the left (detail opens below the timeline
+  when a catalogue row is chosen), `evtDistPanel` + `sensPanel` on the right, `catPanel` (catalogue table) full width
+  below. `catPanel` keeps search/year filter/CSV; event definition controls remain in the popover.

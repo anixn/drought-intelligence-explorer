@@ -473,6 +473,7 @@
     const changed = tabId && tabId !== currentTab;
     currentTab = tabId || currentTab;
     restoreAll();
+    updateTabHint(currentTab);
     toggleDrawerSections(tabId);
 
     if (RECORD_TABS[tabId]) {
@@ -522,6 +523,48 @@
     if (changed && drawerOpen) closeDrawer(false);
     if (!RECORD_TABS[tabId]) closeDrawer(false);
     syncIndicatorProxy();
+  }
+
+  /* D44 · the active view's intro hint + action links live in the product row
+     (right of the product tabs) and swap with the active lens. */
+  const VIEW_OF_TAB = {
+    overview: "viewOverview",
+    historical: "viewHistorical",
+    events: "viewEvents",
+    propagation: "viewPropagation",
+    projections: "viewProjections",
+    summary: "viewSummary",
+    atlas: "viewAtlas",
+    crossval: "viewCrossval",
+    district: "viewDistrict",
+    engine: "viewEngine",
+    data: "viewData",
+  };
+  let hintMoved = [];
+
+  function updateTabHint(tabId) {
+    const host = $("tabHint");
+    if (!host) return;
+    // restore previous view's hint + actions to their origin intro
+    for (let i = hintMoved.length - 1; i >= 0; i--) {
+      const m = hintMoved[i];
+      try {
+        if (m.next && m.next.parentNode === m.parent) m.parent.insertBefore(m.node, m.next);
+        else m.parent.appendChild(m.node);
+      } catch (e) { /* ignore */ }
+    }
+    hintMoved = [];
+    const view = $(VIEW_OF_TAB[tabId] || "");
+    if (!view) return;
+    const intro = view.querySelector(".view-intro");
+    if (!intro) return;
+    const add = (node) => {
+      if (!node) return;
+      hintMoved.push({ node: node, parent: node.parentNode, next: node.nextSibling });
+      host.appendChild(node);
+    };
+    add(intro.querySelector(".vi-hint"));
+    add(intro.querySelector(".vi-actions"));
   }
 
   DIE.Layout = {
