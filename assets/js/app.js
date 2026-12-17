@@ -1748,6 +1748,27 @@
     cards.dataset.loaded = '1';
   }
 
+  /** Footer data-source line: all sources actually shipped, read from the
+   *  data contract (never hand-typed years or model counts beyond metadata). */
+  function footerSourcesText() {
+    const meta = DIE.meta || {};
+    const src = meta.sources || [];
+    const has = (id) => src.some((x) => x.id === id);
+    const parts = [];
+    if (has('chirps-gee')) parts.push('CHIRPS v2.0 precipitation');
+    if (has('era5-land-gee')) parts.push('ERA5-Land PET & soil moisture');
+    if (has('modis-ndvi-gee')) parts.push('MODIS MOD13A3 NDVI');
+    if (meta.era_a) parts.push('Drought Atlas of India v2 (SPEI reconstruction)');
+    const ec = meta.era_c || {};
+    const ens = ec.ensemble || ec.models;
+    if (ens && ens.n) {
+      parts.push('CMIP6 ensemble (' + ens.n + ' models)');
+    }
+    parts.push('IMD gridded benchmark (validation)');
+    if (has('boundaries')) parts.push('India district boundaries');
+    return t('Sources: {v}', { v: parts.join(' \u00b7 ') + '.' });
+  }
+
   function renderStaticText() {
     $('chipUpdated').textContent = t('Updated · {v}', { v: DIE.meta.last_updated });
 
@@ -1818,6 +1839,7 @@
     // footer provenance is a COMPACT pointer; the full data_provenance text
     // stays in data/metadata.json and renders live in Docs section B
     $('footerDisclaimer').textContent = t(DIE.meta.disclaimer);
+    if ($('footerProvenance')) $('footerProvenance').textContent = footerSourcesText();
     $('footerVersion').textContent = 'v' + DIE.meta.version + ' · methodology ' + DIE.meta.methodology_version +
       ' · ' + (demo ? 'demonstration build (synthetic data)' : 'historical research build (GEE-derived data)');
     // Version history section (Documentation & Resources)

@@ -183,6 +183,40 @@
     }
   }
 
+  /* ----------------------------------------------------------- footer ------ */
+  /* Phones (<=760 px): the app footer shrinks to one info icon that opens the
+   * compact footer panel as a bottom sheet (backdrop, Esc, focus return). */
+  function wireFooter() {
+    const foot = $("appFooter");
+    const btn = $("footerInfoBtn");
+    const close = $("footerClose");
+    const back = $("footerBackdrop");
+    if (!foot || !btn) return;
+    const mq = window.matchMedia("(max-width: 760px)");
+    const setOpen = (open) => {
+      if (open && !mq.matches) return;
+      foot.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      if (back) back.hidden = !open;
+      document.body.classList.toggle("footer-open", open);
+      if (open && close) close.focus();
+      else if (!open) btn.focus();
+    };
+    btn.addEventListener("click", () => setOpen(!foot.classList.contains("is-open")));
+    if (close) close.addEventListener("click", () => setOpen(false));
+    if (back) back.addEventListener("click", () => setOpen(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && foot.classList.contains("is-open")) {
+        e.preventDefault();
+        closeDrawer(false);
+        setOpen(false);
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (!mq.matches && foot.classList.contains("is-open")) setOpen(false);
+    });
+  }
+
   /* ----------------------------------------------------------- drawer ------ */
   /* D40/D42: desktop = anchored popover card under the strip trigger (not a
    * full-height second sidebar); phones <=760 px = modal bottom sheet with the
@@ -374,6 +408,7 @@
       if (!el.getAttribute("title")) el.setAttribute("title", pair[1]);
     });
     wireStageTabs();
+    wireFooter();
     buildIndicatorProxy();
     syncIndicatorProxy();
     wireDrawer();

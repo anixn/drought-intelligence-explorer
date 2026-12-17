@@ -10339,3 +10339,199 @@ html[data-experience="general"] .tab-row {
     transition: none;
   }
 }
+
+
+/* ===========================================================================
+   v3.0 app footer (D46): one compact, consistent footer on every view —
+   credit in one dot-separated line, runtime data-source list (CHIRPS,
+   ERA5-Land, MODIS, Atlas, CMIP6, IMD benchmark, boundaries), disclaimer,
+   links and version. On phones it shrinks to a single info icon that opens
+   the panel as a bottom sheet.
+   =========================================================================== */
+.app-footer {
+  background: var(--surface);
+  color: var(--ink-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 0;
+  margin: 0 0 18px;
+  overflow: visible;
+}
+.footer-info-btn,
+.footer-close-row {
+  display: none;
+}
+.footer-info-btn {
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.footer-info-btn:hover {
+  color: var(--accent-ink);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.footer-info-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.footer-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 18px 10px;
+}
+.footer-credit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.footer-title {
+  font-family: var(--serif);
+  font-size: var(--t-13h);
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+.footer-author {
+  margin: 0;
+  font-size: var(--t-11);
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.footer-author a {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.footer-author a:hover {
+  text-decoration: underline;
+}
+.footer-sep {
+  margin: 0 4px;
+  color: var(--ink-faint);
+}
+.footer-role {
+  color: var(--ink-soft);
+}
+.footer-sources-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.footer-title-sm {
+  flex: 0 0 auto;
+  font-size: var(--t-10);
+  font-weight: 700;
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.footer-text {
+  margin: 0;
+  font-size: var(--t-11);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.footer-text a {
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.footer-text a:hover {
+  text-decoration: underline;
+}
+.footer-disclaimer {
+  margin: 0;
+  font-size: var(--t-10);
+  line-height: 1.55;
+  color: var(--ink-faint);
+}
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--hairline);
+  font-size: var(--t-10);
+  color: var(--ink-faint);
+}
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.footer-links a {
+  color: var(--accent-ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+.footer-links a:hover {
+  text-decoration: underline;
+}
+.footer-backdrop {
+  display: none;
+}
+@media (max-width: 760px) {
+  .app-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 8px;
+    margin: 0 0 10px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+  .footer-info-btn {
+    display: inline-flex;
+  }
+  .footer-panel {
+    display: none;
+  }
+  .app-footer.is-open .footer-panel {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1600;
+    max-height: 80dvh;
+    overflow-y: auto;
+    padding: 10px 16px 16px;
+    background: var(--surface);
+    border-top: 1px solid var(--hairline-strong);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -18px 44px rgba(46, 40, 32, 0.22);
+  }
+  .footer-close-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-backdrop:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1550;
+    background: rgba(46, 40, 32, 0.34);
+  }
+  body.footer-open {
+    overflow: hidden;
+  }
+  .footer-credit-row {
+    flex-direction: column;
+    gap: 2px;
+  }
+}

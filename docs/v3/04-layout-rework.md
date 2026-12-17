@@ -347,3 +347,13 @@ Owner: *"if indicator are already on the strip what is the purpose of left side 
 - **Projections and District** receive the same shell (no sidebar, strip, dynamic hint); their stage layouts and
   strip primary selectors are the next P4 increment.
 - Quick Export routing in `app.js` adds Summary → `sumCsvBtn`, Cross-validation → `cvCsvBtn`.
+
+## 13. Session 129 — D46 app-footer
+
+Consistent compact footer on every view: one-line author credit (Ankit Deshmukh, Ph.D. · Assistant Professor, Dept. of
+Civil Engineering, PDEU · email · ankitdeshmukh.com · ORCID), runtime data-source line built by
+`footerSourcesText()` from `data/metadata.json` (CHIRPS v2.0 precipitation · ERA5-Land PET & soil moisture · MODIS
+MOD13A3 NDVI · Drought Atlas of India v2 (SPEI reconstruction) · CMIP6 ensemble (8 models) · IMD gridded benchmark
+(validation) · India district boundaries), disclaimer, compact links (Manuscript PDF, Source Code, Research, Tools,
+Blog, full provenance) and version. Phones ≤760 px: the footer shows a single info `ⓘ` button; tapping opens the panel
+as a bottom sheet (backdrop, Esc/close, focus return — `DIE.Layout.wireFooter`).
