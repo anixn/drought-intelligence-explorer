@@ -5732,15 +5732,27 @@ input[type="range"] {
 }
 /* The product is the primary destination (Owner 2026-12-14: "a little bit
  * better color that standout tabbar, and tabs as they are primary way people
- * will click"). It is a paper tab in the tinted strip: rounded top corners,
- * the 2 px top rule in the product hue, and a square base. The era hue still
- * identifies the product, so R2-era honesty and D10 colour roles are
- * unchanged. */
+ * will click"). It is a paper folder tab in the tinted strip: a 10 px rounded
+ * top and a 1 px hue outline on the top, left and right edges, with an open
+ * bottom that continues into the paper lens row below. The 2 px top accent
+ * rule is retired (Owner 2026-12-16, session 117: "I don't like the generic
+ * border on rounded tab ... I want top, left and center" — the approved mock
+ * shown to the Owner was the 1 px outline, top + left + right, no accent).
+ * The 1 px top border is offset by a 1 px smaller top padding so the label
+ * keeps the neighbours' baseline; the 1 px negative bottom margin plus a
+ * panel-coloured bottom border masks the lens row's top hairline, and z-index
+ * keeps that open base above it. The era hue still identifies the product,
+ * so R2-era honesty and D10 colour roles are unchanged. */
 .tab-group[aria-current="page"] {
   position: relative;
+  z-index: 2;
   color: var(--tg-ink);
   background: var(--panel);
-  box-shadow: inset 0 2px 0 var(--tg);
+  border: 1px solid var(--tg-line);
+  border-bottom-color: var(--panel);
+  padding-top: 6px;
+  margin-bottom: -1px;
+  box-shadow: none;
 }
 .tab-group[aria-current="page"]:focus-visible {
   outline-color: var(--tg);
@@ -5815,7 +5827,7 @@ input[type="range"] {
   color: var(--tg-ink);
 }
 .tab-group[aria-current="page"] .tg-years {
-  /* Hue ink on the paper tab (the tab itself carries the hue rule). */
+  /* Hue ink on the paper tab (the tab outline carries the hue). */
   color: var(--tg-ink);
 }
 .tab-lenses {
@@ -5902,7 +5914,7 @@ input[type="range"] {
 @media (forced-colors: active) {
   .tab-group[aria-current="page"] {
     border: 1px solid CanvasText;
-    border-bottom: 2px solid CanvasText;
+    border-bottom-color: Canvas;
   }
   .tab-group[aria-current="page"] .tg-years,
   .lens-label {
@@ -8797,6 +8809,11 @@ html[data-experience="general"] .tab-group[aria-current="page"] {
   color: var(--on-accent);
   background: var(--tg);
   box-shadow: inset 0 -2px 0 var(--tg-ink);
+  /* General has no second row for a paper tab to open into: the solid clay
+   * chip keeps its plain shape (the Scientific outline is reset here). */
+  border: 0;
+  margin-bottom: 0;
+  padding-top: 7px;
 }
 html[data-experience="general"] .tab-group[aria-current="page"] .tg-years {
   color: var(--on-accent);
