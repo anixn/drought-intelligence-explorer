@@ -10351,6 +10351,14 @@ body[data-tab="atlas"] #stripViewSlot,
 body[data-tab="crossval"] #stripViewSlot {
   display: inline-flex;
 }
+/* era products carry their own variable selector on the strip, so the global
+   indicator proxy is hidden there (no duplicate dropdown) */
+body[data-tab="projections"] #stripIndField,
+body[data-tab="summary"] #stripIndField,
+body[data-tab="atlas"] #stripIndField,
+body[data-tab="crossval"] #stripIndField {
+  display: none;
+}
 #stripViewSlot .proj-field {
   display: inline-flex;
   flex-direction: row;
@@ -10364,11 +10372,51 @@ body[data-tab="crossval"] #stripViewSlot {
 }
 #stripViewSlot select {
   width: auto;
-  max-width: 150px;
+  min-width: 122px;
+  max-width: 250px;
   min-height: var(--ctl-h);
-  padding: 4px 20px 4px 8px;
+  padding: 4px 24px 4px 8px;
   border-radius: var(--ctl-r, 9px);
   font-size: var(--t-11);
+}
+#stripViewSlot .proj-field {
+  max-width: 100%;
+}
+/* panels moved into the popover read as quiet sections, not stacked cards */
+.details-drawer .drawer-slot .panel {
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.details-drawer .drawer-slot .panel:first-child {
+  margin-top: 0;
+  border-top: 0;
+}
+.details-drawer .drawer-slot .panel > .panel-head {
+  padding: 10px 0 6px;
+  border-bottom: 0;
+  background: transparent;
+  flex-wrap: wrap;
+}
+.details-drawer .drawer-slot .panel .panel-title {
+  font-size: var(--t-13h);
+}
+.details-drawer .drawer-slot .table-help,
+.details-drawer .drawer-slot .panel-note,
+.details-drawer .drawer-slot .el-status {
+  padding-left: 0;
+  padding-right: 0;
+  font-size: var(--t-11);
+}
+@media (max-width: 760px) {
+  #stripViewSlot select {
+    max-width: 250px;
+  }
 }
 body[data-tab="district"] #stripTimeSlot {
   display: inline-flex;

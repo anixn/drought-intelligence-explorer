@@ -621,7 +621,14 @@
           const cy = document.getElementById("projCustomYears");
           if (sc) opts.push(sc);
           if (cy) opts.push(cy);
-          markStripped([$("projControlPanel")]);
+          // secondary/technical panels live in the popover on Projections
+          ["projStatusPanel", "projCheckPanel", "projRoadmapPanel"].forEach((id) => {
+            const p = $(id);
+            if (p) opts.push(p);
+          });
+          const ctrl = $("projControlPanel");
+          const wrap = ctrl && ctrl.closest(".panel-grid");
+          markStripped([ctrl, wrap]);
         } else if (tabId === "summary") {
           const sc = document.querySelector("#sumControlPanel .proj-scenario");
           if (sc) opts.push(sc);
