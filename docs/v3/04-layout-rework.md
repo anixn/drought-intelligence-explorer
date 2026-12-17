@@ -357,3 +357,9 @@ MOD13A3 NDVI · Drought Atlas of India v2 (SPEI reconstruction) · CMIP6 ensembl
 (validation) · India district boundaries), disclaimer, compact links (Manuscript PDF, Source Code, Research, Tools,
 Blog, full provenance) and version. Phones ≤760 px: the footer shows a single info `ⓘ` button; tapping opens the panel
 as a bottom sheet (backdrop, Esc/close, focus return — `DIE.Layout.wireFooter`).
+
+## 14. Session 130 — D47 footer alignment + P4 Projections / District
+
+- Footer: standard desktop 2-column grid (full-width credit row, Data sources | Disclaimer columns, links + version row); mobile left-aligned pill “About this site” opening the sheet.
+- Projections: #projectionsStage (map left; band + ranking right), divergence + future-events panels full width below; projVariable/projStatistic/projWindow moved to #stripViewSlot; top .panel-grid single column so the audit stays clean.
+- District: geography, indicator proxy and year/month on the strip (previously hidden with the sidebar); district stage layout remains the next P4 item.

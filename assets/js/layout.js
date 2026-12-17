@@ -401,6 +401,9 @@
       ["seasonSelect", "Season"],
       ["propIndA", "Indicator A"],
       ["propIndB", "Indicator B"],
+      ["projVariable", "Indicator and timescale"],
+      ["projStatistic", "Ensemble statistic"],
+      ["projWindow", "Time window"],
     ].forEach((pair) => {
       const el = $(pair[0]);
       if (!el) return;
@@ -433,7 +436,7 @@
   /* Per-view shell moves (P3): the four Record lenses share geography + the
    indicator select (or the propagation pair) + the analysis period on the
    strip; secondary Event-definition controls move into the popover. */
-  const RECORD_TABS = { overview: 1, historical: 1, events: 1, propagation: 1 };
+  const RECORD_TABS = { overview: 1, historical: 1, events: 1, propagation: 1, district: 1 };
 
   function moveGeoToStrip() {
     const geoSlot = $("stripGeoSlot");
@@ -511,9 +514,9 @@
     updateTabHint(currentTab);
     toggleDrawerSections(tabId);
 
-    if (RECORD_TABS[tabId]) {
-      moveGeoToStrip();
-      const nodes = periodNodes();
+    if (RECORD_TABS[tabId] || tabId === "projections") {
+      if (RECORD_TABS[tabId]) moveGeoToStrip();
+      const nodes = RECORD_TABS[tabId] && tabId !== "district" ? periodNodes() : [];
       if (tabId === "overview") {
         const perSlot = $("drawerPeriodSlot");
         if (perSlot && nodes.length) {
@@ -538,6 +541,19 @@
           moveNodes([seg], viewSlot);
           const secV = $("drawerSecView");
           if (secV) secV.hidden = false;
+        }
+      }
+      if (tabId === "district") {
+        // District keeps geography + indicator + year/month on the strip.
+      }
+      if (tabId === "projections") {
+        const viewSlot = $("stripViewSlot");
+        if (viewSlot) {
+          ["projVariable", "projStatistic", "projWindow"].forEach((id) => {
+            const el = $(id);
+            const field = el && el.closest(".proj-field");
+            if (field) moveNodes([field], viewSlot);
+          });
         }
       }
       if (tabId === "events") {

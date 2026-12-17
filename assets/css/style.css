@@ -10341,6 +10341,45 @@ html[data-experience="general"] .tab-row {
 }
 
 
+/* ---- P4 · Projections stage + view slots --------------------------------- */
+#stripViewSlot {
+  display: none;
+}
+body[data-tab="projections"] #stripViewSlot {
+  display: inline-flex;
+}
+#stripViewSlot .proj-field {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+}
+#stripViewSlot .proj-field > span,
+#stripViewSlot .proj-field > label {
+  display: none;
+}
+#stripViewSlot select {
+  width: auto;
+  max-width: 150px;
+  min-height: var(--ctl-h);
+  padding: 4px 20px 4px 8px;
+  border-radius: var(--ctl-r, 9px);
+  font-size: var(--t-11);
+}
+body[data-tab="district"] #stripTimeSlot {
+  display: inline-flex;
+}
+#viewProjections .stage-map .proj-map {
+  height: clamp(320px, calc(100dvh - var(--topbar-h) - 340px), 540px) !important;
+}
+#viewProjections .stage-evidence .panel {
+  min-width: 0;
+}
+#viewProjections > .panel-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* ===========================================================================
    v3.0 app footer (D46): one compact, consistent footer on every view —
    credit in one dot-separated line, runtime data-source list (CHIRPS,
@@ -10382,16 +10421,20 @@ html[data-experience="general"] .tab-row {
   outline-offset: 2px;
 }
 .footer-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 18px 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 10px 32px;
+  align-items: start;
+  padding: 14px 20px 12px;
 }
 .footer-credit-row {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 12px;
+  gap: 2px 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
 }
 .footer-title {
   font-family: var(--serif);
@@ -10450,6 +10493,23 @@ html[data-experience="general"] .tab-row {
 .footer-text a:hover {
   text-decoration: underline;
 }
+.footer-sources-row {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+.footer-sources-row .footer-text {
+  flex: none;
+}
+.footer-disclaimer-col {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
 .footer-disclaimer {
   margin: 0;
   font-size: var(--t-10);
@@ -10457,13 +10517,14 @@ html[data-experience="general"] .tab-row {
   color: var(--ink-faint);
 }
 .footer-bottom {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 4px 14px;
-  padding-top: 6px;
-  border-top: 1px dashed var(--hairline);
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
   font-size: var(--t-10);
   color: var(--ink-faint);
 }
@@ -10486,9 +10547,9 @@ html[data-experience="general"] .tab-row {
 @media (max-width: 760px) {
   .app-footer {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
-    padding: 8px;
+    padding: 8px 12px;
     margin: 0 0 10px;
     background: transparent;
     border: 0;
@@ -10496,6 +10557,15 @@ html[data-experience="general"] .tab-row {
   }
   .footer-info-btn {
     display: inline-flex;
+    width: auto;
+    gap: 6px;
+    padding: 0 14px;
+    height: 36px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: var(--t-11);
+    font-weight: 600;
+    color: var(--ink-soft);
   }
   .footer-panel {
     display: none;
@@ -10530,8 +10600,18 @@ html[data-experience="general"] .tab-row {
   body.footer-open {
     overflow: hidden;
   }
+  .footer-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
   .footer-credit-row {
     flex-direction: column;
     gap: 2px;
+    padding-bottom: 6px;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
