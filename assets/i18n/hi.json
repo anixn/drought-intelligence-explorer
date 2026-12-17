@@ -533,7 +533,6 @@
     "Indicator pair": "सूचक जोड़ी",
     "Lead (A)": "अगुवा (A)",
     "Response (B)": "प्रतिक्रिया (B)",
-    "drives the cross-correlation & district-pattern panels · the heatmap scans all pairs": "क्रॉस-सहसंबंध और ज़िला-पैटर्न पैनल चलाता है · हीटमैप सारी जोड़ियाँ जाँचता है",
     "Matched months only · pairwise deletion · lags −12 to +12 months": "सिर्फ़ मेल खाते महीने · जोड़ीदार विलोपन · अंतराल −12 से +12 महीने",
     "optimal lag (B after A)": "इष्टतम अंतराल (A के बाद B)",
     "Pearson r at optimal lag": "इष्टतम अंतराल पर Pearson r",
@@ -789,7 +788,9 @@
     "{n} districts · {s} states/UTs": "{n} ज़िले · {s} राज्य/केंद्रशासित प्रदेश",
     "Gaps": "खाली जगह",
     "Meteorological": "मौसम",
-    "Water balance": "पानी का संतुलन"
+    "Water balance": "पानी का संतुलन",
+    "Indicator A": "सूचक A",
+    "Chart display": "ग्राफ़ का रूप"
   },
   "attrs": {
     "Switch to General view": "आसान दृश्य पर जाएँ",

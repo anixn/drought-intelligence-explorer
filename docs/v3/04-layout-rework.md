@@ -306,3 +306,20 @@ strip of only the primary selectors, a single *More filters & export* popover, n
   (`filters.js` + `hi.json`).
 - Measured at 1600 px: stage top moved 360 → 283 px (Scientific) and → 260 px (General); at 360 px Scientific
   471 → 334 px. Audits stay at 0 findings; screenshots in the session's `v3-review2` folder.
+
+## 10. Session 126 — D43 sidebar retirement + P3 start
+
+Owner: *"if indicator are already on the strip what is the purpose of left side sidebar, sort this and start P3."*
+- **Sidebar retired on the four Record lenses** (`overview`, `historical`, `events`, `propagation`) in both modes; the
+  workspace goes full-width and `#navToggle` is hidden on those tabs. The strip indicator select carries family
+  `<optgroup>`s (translated through the i18n `label` attribute).
+- **Strip on all four lenses:** Historical/Events = geography · indicator · analysis period (From, To, Season);
+  Propagation = geography · indicator pair (`#propIndA/B` moved out of the retired `#propStrip`) · analysis period;
+  Overview unchanged (geography · indicator · year/month). All hold one 42 px row at 1280 and 1600 px.
+- **Popover per lens:** Events → *Event definition* (minimum duration, truncation level); Historical → *Chart display*
+  (trend granularity); Overview keeps analysis period, map/chart display and Export PNG; receipt block on all four.
+- **Stage-grid:** Historical → B/C map sub-tabs left (one map at a time, Leaflet resized on switch), historical summary
+  + frequency + trend right, recurrence + ranking table full width below. Propagation → district pattern map left,
+  lag cross-correlation + heatmap right, single-date comparison + capability note below.
+- **Events** stays table-first full-width for now with the strip + popover applied; its stage layout (timeline/map vs
+  catalogue) is the next P3 step.

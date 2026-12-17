@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-17i" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-17l" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -1230,6 +1230,21 @@
               </label>
               <div
                 class="strip-group"
+                id="stripPairSlot"
+                role="group"
+                aria-label="Indicator pair"
+              >
+<label class="map-ctl"
+              ><span>Lead (A)</span>
+              <select id="propIndA" class="panel-ctl" aria-label="Indicator A"></select>
+            </label>
+<label class="map-ctl"
+              ><span>Response (B)</span>
+              <select id="propIndB" class="panel-ctl" aria-label="Indicator B"></select>
+            </label>
+              </div>
+              <div
+                class="strip-group"
                 id="stripTimeSlot"
                 role="group"
                 aria-label="Observation date"
@@ -1244,6 +1259,12 @@
                   ></select>
                 </label>
               </div>
+              <div
+                class="strip-group"
+                id="stripPeriodSlot"
+                role="group"
+                aria-label="Analysis period"
+              ></div>
             </div>
             <div class="strip-actions" id="stripActions">
               <button
@@ -2091,7 +2112,60 @@
             </div>
           </div>
 
-          <section class="panel hist-summary-panel" id="histSummaryPanel">
+                    <!-- Two-column analytical stage (D37/D39/P3): one map at a time on
+               the left (B duration / C severity sub-tabs), summary + frequency
+               + trend on the right; recurrence and the ranking table follow
+               full-width below. -->
+          <div class="stage-grid" id="historicalStage">
+            <div class="stage-map">
+              <div
+                class="stage-subtabs seg"
+                role="group"
+                aria-label="Historical map"
+              >
+                <button
+                  type="button"
+                  class="stage-subtab"
+                  data-stage-map="durPanel"
+                  aria-pressed="true"
+                >
+                  B &middot; Drought duration
+                </button>
+                <button
+                  type="button"
+                  class="stage-subtab"
+                  data-stage-map="sevPanel"
+                  aria-pressed="false"
+                >
+                  C &middot; Drought severity
+                </button>
+              </div>
+<section class="panel hist-map-panel" id="durPanel">
+              <div class="panel-head">
+                <div class="panel-titles">
+                  <h2 class="panel-title">B &middot; Drought duration</h2>
+                  <span class="panel-meta" id="durMeta">—</span>
+                </div>
+              </div>
+              <div class="stat-grid" id="durStats"></div>
+              <div class="hist-map" id="durMap"></div>
+              <p class="panel-note" id="durNote">—</p>
+            </section>
+<section class="panel hist-map-panel" id="sevPanel" hidden>
+              <div class="panel-head">
+                <div class="panel-titles">
+                  <h2 class="panel-title">C &middot; Drought severity</h2>
+                  <span class="panel-meta" id="sevMeta">—</span>
+                </div>
+              </div>
+              <div class="stat-grid" id="sevStats"></div>
+              <div class="hist-map" id="sevMap"></div>
+              <p class="panel-note" id="sevNote">—</p>
+            </section>
+            </div>
+
+            <div class="stage-evidence">
+<section class="panel hist-summary-panel" id="histSummaryPanel">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">Historical drought characteristics</h2>
@@ -2104,9 +2178,7 @@
             <div class="stat-grid hist-stats" id="histStats"></div>
             <p class="panel-note" id="histNote">—</p>
           </section>
-
-          <!-- A: frequency -->
-          <section class="panel hist-panel-wide" id="freqPanel">
+<section class="panel hist-panel-wide" id="freqPanel">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">A &middot; Drought frequency</h2>
@@ -2139,35 +2211,7 @@
             </div>
             <p class="chart-foot" id="freqFoot">—</p>
           </section>
-
-          <!-- B + C: duration and severity (spatial maps + stats) -->
-          <div class="hist-map-row">
-            <section class="panel hist-map-panel" id="durPanel">
-              <div class="panel-head">
-                <div class="panel-titles">
-                  <h2 class="panel-title">B &middot; Drought duration</h2>
-                  <span class="panel-meta" id="durMeta">—</span>
-                </div>
-              </div>
-              <div class="stat-grid" id="durStats"></div>
-              <div class="hist-map" id="durMap"></div>
-              <p class="panel-note" id="durNote">—</p>
-            </section>
-            <section class="panel hist-map-panel" id="sevPanel">
-              <div class="panel-head">
-                <div class="panel-titles">
-                  <h2 class="panel-title">C &middot; Drought severity</h2>
-                  <span class="panel-meta" id="sevMeta">—</span>
-                </div>
-              </div>
-              <div class="stat-grid" id="sevStats"></div>
-              <div class="hist-map" id="sevMap"></div>
-              <p class="panel-note" id="sevNote">—</p>
-            </section>
-          </div>
-
-          <!-- D: long-term trends -->
-          <section class="panel" id="trendPanel">
+<section class="panel" id="trendPanel">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">D &middot; Long-term trend</h2>
@@ -2200,9 +2244,10 @@
             <p class="chart-foot" id="trendFoot">-</p>
             <p class="ev-verify"><a href="#data/k-methodology/method-trends">How the trend test is made &rarr;</a></p>
           </section>
+            </div>
+          </div>
 
-          <!-- E: recurrence -->
-          <section class="panel" id="recurPanel">
+<section class="panel" id="recurPanel">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">E &middot; Recurrence</h2>
@@ -2212,9 +2257,7 @@
             <div class="stat-grid recur-grid" id="recurStats"></div>
             <p class="chart-foot" id="recurFoot">—</p>
           </section>
-
-          <!-- District-wise ranking table -->
-          <section class="panel table-panel" id="tablePanel">
+<section class="panel table-panel" id="tablePanel">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">District-wise ranking</h2>
@@ -2610,26 +2653,25 @@
             </div>
           </div>
 
-          <!-- Workspace scope strip: the indicator pair drives the
-               cross-correlation and district-pattern panels below. -->
-          <div class="ws-strip" id="propStrip" role="group" aria-label="Indicator pair">
-            <span class="ws-strip-label">Indicator pair</span>
-            <label class="map-ctl"
-              ><span>Lead (A)</span>
-              <select id="propIndA" class="panel-ctl" aria-label="Indicator A"></select>
-            </label>
-            <label class="map-ctl"
-              ><span>Response (B)</span>
-              <select id="propIndB" class="panel-ctl" aria-label="Indicator B"></select>
-            </label>
-            <span class="ws-strip-note"
-              >drives the cross-correlation &amp; district-pattern panels
-              &middot; the heatmap scans all pairs</span
-            >
-          </div>
+          <!-- Two-column analytical stage (P3): district pattern map left,
+               lag cross-correlation + heatmap right; single-date comparison
+               and the capability note follow full-width below. -->
+          <div class="stage-grid" id="propagationStage">
+            <div class="stage-map">
+<section class="panel" id="propMapPanel">
+            <div class="panel-head">
+              <div class="panel-titles">
+                <h2 class="panel-title">District-wise propagation pattern</h2>
+                <span class="panel-meta" id="propMapMeta">—</span>
+              </div>
+            </div>
+            <div class="hist-map prop-map" id="propMap"></div>
+            <p class="chart-foot" id="propMapFoot">—</p>
+          </section>
+            </div>
 
-          <!-- Temporal relationship -->
-          <section class="panel" id="propMainPanel">
+            <div class="stage-evidence">
+<section class="panel" id="propMainPanel">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">
@@ -2649,9 +2691,7 @@
             <p class="chart-foot" id="propFoot">-</p>
             <p class="ev-verify"><a href="#data/k-methodology/method-correlation">How the lag correlation is made &rarr;</a></p>
           </section>
-
-          <!-- Correlation heatmap -->
-          <section class="panel" id="propHeatPanel">
+<section class="panel" id="propHeatPanel">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">Indicator correlation heatmap</h2>
@@ -2667,21 +2707,10 @@
             <div class="chart-box prop-heat-chart" id="propHeatChart"></div>
             <p class="chart-foot" id="propHeatFoot">—</p>
           </section>
-
-          <!-- District propagation patterns -->
-          <section class="panel" id="propMapPanel">
-            <div class="panel-head">
-              <div class="panel-titles">
-                <h2 class="panel-title">District-wise propagation pattern</h2>
-                <span class="panel-meta" id="propMapMeta">—</span>
-              </div>
             </div>
-            <div class="hist-map prop-map" id="propMap"></div>
-            <p class="chart-foot" id="propMapFoot">—</p>
-          </section>
+          </div>
 
-          <!-- Module A migrated: spatial comparison -->
-          <section class="panel module" id="modA">
+<section class="panel module" id="modA">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">Single-date spatial comparison</h2>
@@ -2741,9 +2770,7 @@
             </div>
             <p class="chart-foot" id="cmpFoot">—</p>
           </section>
-
-          <!-- Unavailable capability -->
-          <section class="panel na-panel" id="propNaPanel">
+<section class="panel na-panel" id="propNaPanel">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">Hydrological drought propagation</h2>
@@ -6204,6 +6231,14 @@ LIMIT 15;</pre>
           <h3 class="drawer-h">Analysis period</h3>
           <div class="drawer-slot" id="drawerPeriodSlot"></div>
         </section>
+        <section class="drawer-sec" id="drawerSecEvent" hidden>
+          <h3 class="drawer-h">Event definition</h3>
+          <div class="drawer-slot" id="drawerEventSlot"></div>
+        </section>
+        <section class="drawer-sec" id="drawerSecView" hidden>
+          <h3 class="drawer-h">Chart display</h3>
+          <div class="drawer-slot" id="drawerViewSlot"></div>
+        </section>
         <section class="drawer-sec" id="drawerSecDisplay">
           <h3 class="drawer-h">Map &amp; chart display</h3>
           <div class="drawer-slot" id="drawerDisplaySlot">
@@ -6412,7 +6447,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-17i";
+        var ASSET_VERSION = "2026-12-17l";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across

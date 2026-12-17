@@ -90,11 +90,21 @@
     const sel = $("stripIndicatorSelect");
     if (!sel || sel.options.length) return;
     const list = (DIE.meta && DIE.meta.indicators) || [];
-    list.forEach((ind) => {
-      const o = document.createElement("option");
-      o.value = ind.id;
-      o.textContent = ind.label + " · " + ind.units;
-      sel.appendChild(o);
+    // Family optgroups replace the retired sidebar radio list (D43); the
+    // labels are chrome keys translated by i18n.js through the observer.
+    const famLabel = { spi: "Meteorological", spei: "Water balance", land: "Land surface" };
+    ["spi", "spei", "land"].forEach((fam) => {
+      const items = list.filter((ind) => ind.family === fam);
+      if (!items.length) return;
+      const grp = document.createElement("optgroup");
+      grp.label = famLabel[fam];
+      items.forEach((ind) => {
+        const o = document.createElement("option");
+        o.value = ind.id;
+        o.textContent = ind.label + " · " + ind.units;
+        grp.appendChild(o);
+      });
+      sel.appendChild(grp);
     });
     sel.addEventListener("change", () => {
       const id = sel.value;
@@ -352,10 +362,18 @@
       ["stripIndicatorSelect", "Drought indicator"],
       ["yearSelect", "Observation year"],
       ["monthSelect", "Observation month"],
+      ["fromYearSelect", "From year"],
+      ["toYearSelect", "To year"],
+      ["seasonSelect", "Season"],
+      ["propIndA", "Indicator A"],
+      ["propIndB", "Indicator B"],
     ].forEach((pair) => {
       const el = $(pair[0]);
-      if (el && !el.getAttribute("title")) el.setAttribute("title", pair[1]);
+      if (!el) return;
+      if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", pair[1]);
+      if (!el.getAttribute("title")) el.setAttribute("title", pair[1]);
     });
+    wireStageTabs();
     buildIndicatorProxy();
     syncIndicatorProxy();
     wireDrawer();
@@ -377,54 +395,132 @@
     });
   }
 
+  /* Per-view shell moves (P3): the four Record lenses share geography + the
+   indicator select (or the propagation pair) + the analysis period on the
+   strip; secondary Event-definition controls move into the popover. */
+  const RECORD_TABS = { overview: 1, historical: 1, events: 1, propagation: 1 };
+
+  function moveGeoToStrip() {
+    const geoSlot = $("stripGeoSlot");
+    if (!geoSlot) return;
+    const geoFields = GEO_IDS.map((id) => $(id))
+      .map((sel) => (sel ? sel.closest(".field") : null))
+      .filter(Boolean);
+    const owners = geoFields.map((f) => f.closest(".side-sec"));
+    moveNodes(geoFields, geoSlot);
+    markStripped(owners);
+  }
+
+  function periodNodes() {
+    const from = $("fromYearSelect");
+    const to = $("toYearSelect");
+    const season = $("seasonSelect");
+    const nodes = [];
+    const row = from && from.closest(".field-row");
+    if (row) {
+      nodes.push(row);
+    } else {
+      const a = from && from.closest(".field");
+      const b = to && to.closest(".field");
+      if (a) nodes.push(a);
+      if (b) nodes.push(b);
+    }
+    const s = season && season.closest(".field");
+    if (s) nodes.push(s);
+    return nodes;
+  }
+
+  function toggleDrawerSections(tabId) {
+    const disp = $("drawerSecDisplay");
+    if (disp) disp.hidden = tabId !== "overview";
+    const exp = $("drawerSecExport");
+    if (exp) exp.hidden = tabId !== "overview";
+    const per = $("drawerSecPeriod");
+    if (per) per.hidden = true;
+    const evt = $("drawerSecEvent");
+    if (evt) evt.hidden = true;
+    const view = $("drawerSecView");
+    if (view) view.hidden = true;
+  }
+
+  function wireStageTabs() {
+    document.querySelectorAll("[data-stage-map]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.stageMap;
+        const group = btn.closest(".stage-subtabs");
+        if (group) {
+          group.querySelectorAll("[data-stage-map]").forEach((b) => {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+        }
+        ["durPanel", "sevPanel"].forEach((id) => {
+          const p = $(id);
+          if (p) p.hidden = id !== targetId;
+        });
+        setTimeout(() => {
+          const mapId = targetId === "sevPanel" ? "sevMap" : "durMap";
+          if (DIE.MapView && DIE.MapView[mapId] && DIE.MapView[mapId].invalidateSize) {
+            DIE.MapView[mapId].invalidateSize();
+          }
+        }, 60);
+      });
+    });
+  }
+
   /** Apply the per-view control moves; call on every tab entry and mode change. */
   function sync(tabId) {
     if (!inited) return;
+    const changed = tabId && tabId !== currentTab;
     currentTab = tabId || currentTab;
     restoreAll();
+    toggleDrawerSections(tabId);
 
-    if (tabId === "overview") {
-      const geoSlot = $("stripGeoSlot");
-      if (geoSlot) {
-        const geoFields = GEO_IDS.map((id) => $(id))
-          .map((sel) => (sel ? sel.closest(".field") : null))
-          .filter(Boolean);
-        // Capture the owning sidebar sections BEFORE moving the nodes: once
-        // moved, closest('.side-sec') would walk the strip instead.
-        const geoOwners = geoFields.map((f) => f.closest(".side-sec"));
-        moveNodes(geoFields, geoSlot);
-        markStripped(geoOwners);
-      }
-
-      const perSlot = $("drawerPeriodSlot");
-      if (perSlot) {
-        const from = $("fromYearSelect");
-        const to = $("toYearSelect");
-        const season = $("seasonSelect");
-        const nodes = [];
-        const row = from && from.closest(".field-row");
-        if (row) {
-          nodes.push(row);
-        } else {
-          const a = from && from.closest(".field");
-          const b = to && to.closest(".field");
-          if (a) nodes.push(a);
-          if (b) nodes.push(b);
+    if (RECORD_TABS[tabId]) {
+      moveGeoToStrip();
+      const nodes = periodNodes();
+      if (tabId === "overview") {
+        const perSlot = $("drawerPeriodSlot");
+        if (perSlot && nodes.length) {
+          const owners = nodes.map((n) => n.closest(".side-sec"));
+          moveNodes(nodes, perSlot);
+          markStripped(owners);
+          const secP = $("drawerSecPeriod");
+          if (secP) secP.hidden = false;
         }
-        const s = season && season.closest(".field");
-        if (s) nodes.push(s);
-        const owners = nodes.map((n) => n.closest(".side-sec"));
-        moveNodes(nodes, perSlot);
-        markStripped(owners);
-        const secP = $("drawerSecPeriod");
-        if (secP) secP.hidden = nodes.length === 0;
+      } else {
+        const perSlot = $("stripPeriodSlot");
+        if (perSlot && nodes.length) {
+          const owners = nodes.map((n) => n.closest(".side-sec"));
+          moveNodes(nodes, perSlot);
+          markStripped(owners);
+        }
       }
-    } else {
-      const secP = $("drawerSecPeriod");
-      if (secP) secP.hidden = true;
+      if (tabId === "historical") {
+        const viewSlot = $("drawerViewSlot");
+        const seg = document.querySelector("#trendPanel .panel-actions .seg");
+        if (viewSlot && seg) {
+          moveNodes([seg], viewSlot);
+          const secV = $("drawerSecView");
+          if (secV) secV.hidden = false;
+        }
+      }
+      if (tabId === "events") {
+        const evtSlot = $("drawerEventSlot");
+        if (evtSlot) {
+          const a = $("evtMinDur") && $("evtMinDur").closest(".map-ctl");
+          const b = $("evtThreshold") && $("evtThreshold").closest(".map-ctl");
+          const evNodes = [a, b].filter(Boolean);
+          moveNodes(evNodes, evtSlot);
+          const strip = $("evtStrip");
+          if (strip) markStripped([strip]);
+          const secEvt = $("drawerSecEvent");
+          if (secEvt) secEvt.hidden = evNodes.length === 0;
+        }
+      }
     }
 
-    if (tabId !== "overview") closeDrawer(false);
+    if (changed && drawerOpen) closeDrawer(false);
+    if (!RECORD_TABS[tabId]) closeDrawer(false);
     syncIndicatorProxy();
   }
 

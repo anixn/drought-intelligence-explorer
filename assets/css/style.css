@@ -9524,8 +9524,32 @@ html[data-experience="general"] .tab-nav {
   background: var(--tg-band, rgba(110, 98, 80, 0.05));
   border-top: 1px solid var(--hairline);
 }
-body:not([data-tab="overview"]) .context-strip {
+/* The four Record lenses share the strip (P3); other products keep it hidden
+   until P4/P5 gives them their own primary selectors. */
+body:not([data-tab="overview"]):not([data-tab="historical"]):not([data-tab="events"]):not([data-tab="propagation"]) .context-strip {
   display: none;
+}
+#stripPairSlot,
+#stripPeriodSlot {
+  display: none;
+}
+body[data-tab="propagation"] #stripPairSlot {
+  display: inline-flex;
+}
+body[data-tab="historical"] #stripPeriodSlot,
+body[data-tab="events"] #stripPeriodSlot,
+body[data-tab="propagation"] #stripPeriodSlot {
+  display: inline-flex;
+}
+body:not([data-tab="overview"]) #stripTimeSlot {
+  display: none;
+}
+body[data-tab="propagation"] #stripIndField {
+  display: none;
+}
+.context-strip .field-row {
+  display: inline-flex;
+  gap: 6px;
 }
 .strip-primary {
   flex: 1 1 auto;
@@ -9569,14 +9593,28 @@ body:not([data-tab="overview"]) .context-strip {
 }
 .context-strip select {
   width: auto;
-  max-width: 170px;
+  max-width: 150px;
   min-height: var(--ctl-h);
   padding: 4px 22px 4px 8px;
   border-radius: var(--ctl-r, 9px);
   font-size: var(--t-11);
 }
 #stripIndicatorSelect {
-  max-width: 190px;
+  max-width: 185px;
+}
+#stripPairSlot select {
+  max-width: 124px;
+}
+#stripPeriodSlot select {
+  max-width: 96px;
+}
+#viewPropagation .stage-evidence .prop-map,
+#viewPropagation .stage-map .prop-map {
+  height: clamp(320px, calc(100dvh - var(--topbar-h) - 260px), 560px);
+}
+.details-drawer .seg {
+  display: inline-flex;
+  flex-wrap: wrap;
 }
 .context-strip select:disabled {
   opacity: 0.55;
@@ -9786,15 +9824,24 @@ html[data-experience="general"] .strip-quick {
   overflow: hidden;
 }
 
-/* ---- D38 · General mode has no sidebar column on Overview ---------------- */
-html[data-experience="general"] body[data-tab="overview"] .sidebar {
+/* ---- D43 · Record lenses carry their controls on the strip, so the left
+   sidebar column is retired on all four Record lenses in both modes; the
+   products that still own a console keep it until P4/P5. ---------------- */
+body[data-tab="overview"] .sidebar,
+body[data-tab="historical"] .sidebar,
+body[data-tab="events"] .sidebar,
+body[data-tab="propagation"] .sidebar {
   display: none;
 }
-html[data-experience="general"] body[data-tab="overview"] .nav-toggle {
+body[data-tab="overview"] .nav-toggle,
+body[data-tab="historical"] .nav-toggle,
+body[data-tab="events"] .nav-toggle,
+body[data-tab="propagation"] .nav-toggle {
   display: none !important;
 }
-/* A moved sidebar section leaves its origin empty while on Overview. */
-.sidebar .side-sec.is-stripped {
+/* A moved sidebar section (or workspace strip) leaves its origin empty. */
+.sidebar .side-sec.is-stripped,
+.ws-strip.is-stripped {
   display: none;
 }
 
@@ -10058,7 +10105,10 @@ body.drawer-open {
   .stage-map #map {
     height: 340px;
   }
-  html[data-experience="general"] body[data-tab="overview"] .topbar {
+  body[data-tab="overview"] .topbar,
+  body[data-tab="historical"] .topbar,
+  body[data-tab="events"] .topbar,
+  body[data-tab="propagation"] .topbar {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "brand nav";
   }
@@ -10126,6 +10176,57 @@ body.drawer-open {
     flex: 1 1 100%;
     justify-content: flex-end;
   }
+}
+/* ---- P3 · Record lenses (Historical, Propagation) ------------------------ */
+.stage-subtabs {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+}
+.stage-subtab {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 12px;
+  min-height: var(--ctl-h);
+  background: transparent;
+  font: inherit;
+  font-size: var(--t-11);
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.stage-subtab:hover {
+  color: var(--ink);
+}
+.stage-subtab[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.stage-subtab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#viewHistorical .stage-map .hist-map-panel .hist-map {
+  height: clamp(320px, calc(100dvh - var(--topbar-h) - 340px), 520px);
+}
+#viewHistorical .stage-evidence .hist-2col {
+  grid-template-columns: minmax(0, 1fr);
+}
+#viewHistorical .stage-evidence .hist-summary-panel .stat-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#viewPropagation .stage-map .prop-map {
+  height: clamp(320px, calc(100dvh - var(--topbar-h) - 260px), 560px);
+}
+#viewPropagation .stage-evidence .prop-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+#viewPropagation .stage-evidence .prop-heat-chart {
+  height: 340px;
 }
 @media (prefers-reduced-motion: reduce) {
   .details-drawer {
