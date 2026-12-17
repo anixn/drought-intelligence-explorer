@@ -1,0 +1,260 @@
+# DIE v3.0 — Layout rework: audit and proposal
+
+**Drought → Water → Farm → Household** · branch `v3-dev` · session 123 · 2026-12-17
+
+> **Status: proposal for Owner review. No code changed yet.**
+> Brief: `D:\OneDrive\Desktop\Die 3.0.md` (three calm zones, progressive
+> disclosure, map-first stage, task-first navigation). Companion docs:
+> `docs/v3/00-kickoff.md`, `docs/v3/01-data-source-survey.md`,
+> `docs/v3/03-gridded-stack-config.md`.
+> The brief itself asks for this order: *"First audit the current
+> component/layout structure and propose a file-by-file UI refactoring plan
+> before editing code."*
+
+## 1. What the brief asks for — and what must not move
+
+The brief asks for three things:
+
+1. **Complexity in layers** — overview first, zoom and filter, details on demand.
+2. **One calm three-zone shell** — slim context/lineage bar · task-first
+   navigation + one compact control strip (with *More filters & export* drawer)
+   · two-column analytical stage (map left ~55 %, evidence right ~45 %).
+3. **Nothing scientific hidden** — era boundaries, provenance, gaps, receipts
+   and export headers stay visible on the face of every view.
+
+These v2.1 decisions are recent Owner rulings and the rework **keeps them**:
+
+| Rule | What it fixes | Layout consequence |
+|---|---|---|
+| D11 product-first navigation | One top-level tab per product/era | Keep the product bar as Level 1 |
+| D22 / D29 tab chrome | Active product solid hue, lens row monochrome under parent hue | Keep `.tab-nav` structure; only add the control strip beneath it |
+| D27 General / Scientific | Two reading depths | General = no persistent sidebar; Scientific = pinned sidebar (proposed D38) |
+| D31 Overview synchrony hero | India Synchrony map + 34×34 matrix, full screen/PNG | Stays last on Overview, after the primary stage |
+| Panel rules R1–R4 | ≤2 columns, full-row default, declared pairs only | New `.stage-grid` is a separate 2-column grammar; `.panel-grid` rules unchanged |
+| D23 controls, type tokens, page scale | 30 px controls, `--t-*`, `--ws-pad-x`, 18 px gutter / 14 px stack | The strip and drawer use the same tokens; no new bare px |
+| M11 i18n + `navAudit` N1–N5 + `panelAudit` | Translated chrome, zero nav/panel findings | Every new label is a chrome key; both audits stay at 0 |
+
+## 2. Audit of the current shell (v2.1, measured 2026-12-17)
+
+### 2.1 Skeleton
+
+| Piece | Current state | Notes |
+|---|---|---|
+| `header.topbar#topbar` | 64 px (52 px General), sticky | Brand, era pill, mode toggle, language, Tour/Docs, status chips |
+| `aside.sidebar#sidebar` | 286 px (`--sidebar-w`), sticky full height, collapsible to `.sidebar-mini` | Study context: Observation date, Geography, Indicator, Analysis period; plus per-product "rail consoles" (Era C, Atlas, Contents) and quick actions |
+| `main.workspace#workspace` | flex-1, padding 14/18 px, gap 14 px | Vertical stack: `.tab-nav`, then one of 11 view `<div>`s |
+| `.tab-nav` | sticky under topbar | 4 product tabs (Record, Projections, Atlas, Engine Lab) + lens row (Overview, Historical, Events, Propagation) |
+| Views | 11: `#overview`, `#historical`, `#events`, `#propagation`, `#engine`, `#projections`, `#summary`, `#atlas`, `#crossval`, `#district`, `#data` | ~40 `section.panel` blocks total |
+| `footer.app-footer` | 5-track action row | Unchanged |
+
+### 2.2 Overview flow today
+
+`view-intro` → `insightCard` (General) → `ask-band` ("Ask the record") → `kpiRow` →
+`mapPanel` (map + legend + selected district + regional summary) → `tsPanel` →
+`rankPanel` → `distPanel` → `evoPanel` → `heroSynchrony` (full width, last).
+
+### 2.3 Pain points (the brief's "tool fatigue")
+
+1. **Two places to set one thing.** The sidebar shows Study context *and* a
+   read-only console that mirrors panel selects; the panels still carry their
+   own controls. On Overview the map only appears after roughly a screen of
+   intro, insight, ask-band and KPI cards.
+2. **Everything is full-width.** Map, series, rank, distribution and evolution
+   stack vertically; nothing is side-by-side, so the user scrolls between a
+   map and the evidence for the same month.
+3. **Three stacked bars before content** on desktop and phone: topbar → product
+   bar → lens row → (sidebar). On phone the sidebar becomes a drawer and every
+   control sits in a long drawer.
+4. **Controls differ per view.** Geography/indicator/period live in the
+   sidebar; Events has its own controls in the panel; Projections/Atlas/Crossval
+   each carry panel control blocks + sidebar consoles.
+5. **Advanced knobs have no home.** Baseline, thresholds, per-model members,
+   trend options and exports are spread between panel footers, the footer row
+   and sidebar notes — no single "details" place.
+
+## 3. Proposed v3 layout — three calm zones
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│ A  topbar: brand ─ era pill ─ receipt chips ─ mode ─ lang ─ tour/docs    │  52 / 64 px
+├────────────┬─────────────────────────────────────────────────────────────┤
+│            │ B1 product tabs (solid active hue, D29)                     │
+│  sidebar   │ B2 lens row (child tabs, parent hue)                        │
+│  (Study    │ B3 context strip: [Region] [Indicator] [Date/Season]        │  one row, 30 px controls
+│  context)  │     …… [More filters & export ⌄]                            │
+│  §3.3      ├─────────────────────────────────────────────────────────────┤
+│            │ C  stage-grid:  map + scrubber   │  evidence stack          │
+│            │                ~55 %              │  KPI → chart → list ~45 %│
+│            │  …… full-width secondary panels below (panel-grid R1–R4)    │
+├────────────┴─────────────────────────────────────────────────────────────┤
+│ footer: five tracks (unchanged)                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+### 3.1 Zone A — top context and lineage bar (keep, trim)
+
+- Current `header.topbar` stays; no new bar is added (that would make four bars).
+- Add one compact **receipt chip group** in the status area:
+  `Baseline 1981–2020 · 724/724 districts · Gaps shown`.
+  Values come from `data/metadata.json` at runtime (never hardcoded; `consistency_check` rules apply).
+- Era pill, data-currency chip, mode toggle, language toggle, Tour/Docs remain
+  exactly where they are.
+
+### 3.2 Zone B — task-first navigation + one control strip
+
+**B1/B2:** the D29 product bar and lens row stay as designed. No structural change.
+
+**B3 — `.context-strip`** (new): one horizontal row under the lens row (sticky
+with `.tab-nav`), holding only the 3–4 primary selectors for the active view:
+
+| View | Region | Indicator / measure | Date / period | Extra |
+|---|---|---|---|---|
+| Overview | Geography (All India / State / District select) | Drought indicator (SPI/SPEI/SMA/VCI) | Observation year · month + small slider | Latest button |
+| Historical | Geography | Drought indicator | Analysis period (From–To) · Season | — |
+| Events | Geography | Drought indicator | Analysis period · Season | severity threshold in drawer |
+| Propagation | Geography | Indicator pair | Analysis period | lag range in drawer |
+| Projections | Geography | Scenario · Indicator | Window (near/mid/late) · Statistic | — |
+| Atlas | Geography | Timescale | Year scrubber + month | anchor years 1918/1965/1972/1987/2002 |
+| Cross-validation | Geography | Comparison pair | Analysis period | — |
+| District profile | District (search/select) | Indicator | Month | — |
+| Engine Lab / Documentation | — | — | — | no strip |
+
+The strip **drives the same underlying controls** (same element IDs, same
+`change` handlers) — existing selects are moved into the strip, not duplicated.
+Secondary controls (baseline notes, threshold, per-model members, trend options,
+sensitivity durations, QC options, exports) move into:
+
+**`.details-drawer`** — opened by `More filters & export` at the right end of the
+strip. Desktop: right sheet (~360 px) over the stage, focus-trapped, `Esc`
+closes; phone: bottom sheet (max 80 vh, scrollable). It holds the existing
+advanced controls and the export buttons, plus a static receipt block (source,
+era, window, baseline, n, gap policy). It is `hidden` until opened and never
+holds data required for the default view.
+
+### 3.3 Sidebar policy
+
+- **General mode (default):** the sidebar is **not shown as a column**; its
+  Study-context controls live in the context strip (B3), so the first paint on
+  phone and desktop is map-first. `.sidebar-mini` quick actions (Docs, Reset,
+  Copy link, Export) move into the strip's right end (paper-plane/copy/reset
+  icons) so discoverability rules still hold.
+- **Scientific mode:** keeps the pinned sidebar (existing Study context +
+  product console) beside the strip as today, because researchers asked for
+  always-visible context. On phone it stays the existing drawer.
+- The collapse toggle still works in both modes; in Scientific collapsed, the
+  mini rail keeps the 4 quick actions.
+
+This is proposed as **D38** for Owner confirmation (alternative: keep the sidebar
+in both modes, collapsed by default in General).
+
+### 3.4 Zone C — the two-column analytical stage
+
+New wrapper inside each view: `.stage-grid` (CSS grid, `grid-template-columns:
+minmax(0, 55fr) minmax(0, 45fr)`, gap `--ws-gap` (14 px); ≤ 1100 px → one
+column, map panel first). It is **not** `.panel-grid`; panel R1–R4 remain
+untouched for the full-width regions below it.
+
+Inside `.stage-grid`:
+
+- **Left `.stage-map`:** the view's primary map panel (sticky on desktop while
+  the right column scrolls only if it is shorter — actual height is
+  content-driven), with legend and timeline scrubber **inside the map panel
+  footer** (not a separate card).
+- **Right `.stage-evidence`:** 2–3 stacked cards:
+  1. **KPI mini-strip** (3–4 numbers, each with `n` where relevant);
+  2. **primary chart** (time series / runs timeline / band chart);
+  3. **compact ranked list or event table** (top 8 rows + "show all").
+
+Per-view stage contents (every existing panel id kept; unused panels stay
+below full-width):
+
+| View | Left (map) | Right (evidence) |
+|---|---|---|
+| **Overview** | `mapPanel` + date scrubber in footer | `kpiRow` (compact 4) · `tsPanel` · `rankPanel` top 8 |
+| **Historical** | `durPanel` + `sevPanel` tabs (one map, segmented switch) | `histSummaryPanel` · `freqPanel` · `trendPanel` |
+| **Events** | `evtTimelinePanel` becomes the scrubber strip; `evtMap`/event detail map left | `evtDetailPanel` · `evtDistPanel` · event table |
+| **Propagation** | `propMapPanel` | `propMainPanel` · `propHeatPanel` (lag matrix) |
+| **Projections** | `projMapPanel` | `projBandPanel` · `projRankingPanel` top · `projCheckPanel` |
+| **Summary** | `sumMapPanel` | `sumTrajPanel` · `sumStatePanel` |
+| **Atlas** | `atlasMapPanel` (+ year scrubber in footer) | `atlasSharePanel` · `atlasCaveatPanel` |
+| **Cross-validation** | `cvMapPanel` | `cvKpiPanel` · `cvMonthlyPanel` · `cvTablePanel` top 8 |
+| **District** | `dpHeadlinePanel` + `dpStripPanel` full-width header | `dpTrendPanel` · `dpEventPanel` · `dpEraPanel` |
+
+Below the stage, full-width panels use the existing `.panel-grid` / single
+column rules as today: `insightCard` (General, after the stage as the recap
+flashcard — or above it as a one-line teaser; proposed: keep above, trimmed to
+two lines), `ask-band` → becomes a compact row of 4 question chips (General
+only), `distPanel`, `evoPanel`, `sensPanel`, caveats, `heroSynchrony` last on
+Overview. Docs/Engine/Data views are single-column content views unchanged.
+
+### 3.5 Phone behaviour (≤ 760 px)
+
+- Order: topbar → product bar → lens row → context strip (horizontally
+  scrollable chips or 2-row grid) → `stage-map` → `stage-evidence` → rest.
+- `More filters & export` opens the bottom sheet; body scroll locks; focus
+  returns to the trigger on close.
+- No sidebar column; the existing drawer toggle remains in the topbar.
+- The strip never hides the era pill, data-currency chip, or "projections are
+  not forecasts" statement (`navAudit` N1–N5 keep gating this).
+
+## 4. What changes in the code — file by file
+
+| File | Change | Risk / mitigation |
+|---|---|---|
+| `index.html` | (a) add `.context-strip` markup under `.tab-lenses` (moves existing selects by id; no id renames); (b) add `.details-drawer` + backdrop + trigger button; (c) wrap existing panels in `.stage-grid` → `.stage-map` / `.stage-evidence`; (d) add receipt chip group in topbar; (e) trim `ask-band` to 4 chips | All panel/control IDs unchanged → JS bindings untouched; one PR per view group |
+| `assets/css/style.css` | New section "v3 shell": `.context-strip`, `.stage-grid`, `.stage-map` (sticky), `.details-drawer`, bottom-sheet rules, General-mode column policy; reuse `--ws-*`, `--t-*`, `--tg*`; no new bare px without a token or decision note | Add tokens only where needed (e.g. `--strip-h`, `--drawer-w`) and document them |
+| `assets/js/app.js` | New small `DIE.Layout` module: sync strip selects ↔ existing controls, open/close drawer with focus trap + `Esc`, sticky map measure, body class `data-mode`/`data-stage`; move quick actions in General | No analytics function changes; strip elements are the same selects/ids |
+| `assets/js/analytics.js`, `charts.js`, `atlas.js`, `crossval.js`, `district-profile.js`, `engine-data.js` | Only resize/observer hooks where charts must re-fit the narrower/wider stage (Plotly `responsive` already on); no query or calculation edits | Verify charts re-fit at 360/768/1280/1600 px |
+| `assets/js/i18n` / `hi.json` | New chrome keys for strip labels, drawer, receipt chips (English strings as keys; Hindi marked `pending-owner`) | `i18n_audit`, `i18n_deadkeys` gates |
+| `scripts/consistency_check.py` | Not modified; new receipt reads metadata at runtime | Run full gate suite |
+| `scripts/` (optional) | `layout_audit.py` static check: strip/drawer markup present, no duplicate ids, every strip select exists in JS bindings | Nice-to-have after PR1 |
+| `docs/v3/04-layout-rework.md` | This proposal; updated with final decisions | — |
+| `docs/v2/05-decision-register.md` | D37–D41 entries once ratified | Decision register owns the record |
+
+### 4.1 Phasing (one PR/commit each, gates after every step)
+
+1. **P1 — shell scaffolding (no visual change):** add tokens, `.context-strip`
+   container, `.details-drawer` skeleton, `DIE.Layout`; nothing moved yet.
+2. **P2 — Overview stage:** the only view reworked end-to-end (strip, drawer,
+   two-column stage, phone pass, screenshots).
+3. **P3 — Record lenses:** Historical, Events, Propagation.
+4. **P4 — Era products:** Projections, Summary, Atlas, Cross-val, District.
+5. **P5 — Sidebar policy + General/Scientific polish:** General default
+   without sidebar; quick actions in strip; Engine/Data untouched except shell.
+6. **P6 — gates + browser pass:** all routes EN+HI × General+Scientific at
+   360/768/1280/1600; `consistency_check`, `i18n_audit`, `i18n_deadkeys`,
+   `build_status`, `regression_check`, `build_drought_synchrony --check`,
+   `DIE.navAudit()` 0, `DIE.panelAudit()` 0, `DIE.I18n.auditCoverage()` for new keys.
+
+Each phase keeps every existing hash route, panel id and export contract.
+
+## 5. Provenance and guardrails in the new layout
+
+- **Receipt line stays visible:** topbar chip group (baseline, n districts, gap
+  policy) + per-view footer receipt (source, era, window) as today.
+- **Era identity:** product bar colour + era pill unchanged; the v3 new layer
+  (`#impact`, ICRISAT/DES) will arrive later as a new product tab, not as a new
+  colour inside Record.
+- **No hidden data:** the drawer holds controls only, never the only copy of a
+  receipt. Gaps stay rendered; hatching for "no agriculture record" comes with
+  the impact layer, not this rework.
+- **Interpretation guardrails:** correlation-not-causation, projections-are-not-
+  forecasts and sample-`n` statements remain in the same panels, with the same
+  string keys.
+
+## 6. Open decisions for the Owner (proposed defaults)
+
+| # | Question | Proposed default |
+|---|---|---|
+| **D37** | Adopt the three-zone shell (strip + stage + drawer) for v3? | **Yes** — implement P1–P2 on `v3-dev` first, Owner reviews Overview before P3–P5 |
+| **D38** | Sidebar policy | **General:** no persistent sidebar (controls in strip + drawer, quick actions in strip). **Scientific:** pinned sidebar as today |
+| **D39** | Which selectors are primary in the strip | Exactly the table in §3.2; everything else in the drawer |
+| **D40** | Details drawer form | Right sheet on desktop (360 px), bottom sheet on phone; focus-trapped, `Esc`, trigger `aria-expanded` |
+| **D41** | Insight card & Ask-the-record placement on Overview | `insightCard` stays above the stage, trimmed to 2 lines in General; `ask-band` becomes 4 compact question chips above the stage; hero stays last |
+
+## 7. Verification of this session
+
+- Audit measured against `index.html` (6,406 lines), `assets/css/style.css`
+  (227,818 bytes), `assets/js/app.js` (184,848 bytes) and the 11 view ids.
+- No code or data changed; gates untouched. `python scripts/check_gee_layers.py`
+  and `consistency_check --check` re-run after the PROGRESS update.
