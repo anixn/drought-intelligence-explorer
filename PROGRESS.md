@@ -7,22 +7,24 @@
 ## 1. Status flag
 
 ```
-| STATUS:        v2.1.0 LIVE on master (21c16f0); v3.0 layout rework in     |
-|                progress on v3-dev: P1-P2 built (session 124) - three-zone |
-|                shell + Overview stage; Owner review of Overview before    |
-|                P3-P5. Data unchanged: snapshot v2026.09, DOIs unchanged.  |
-| PHASE:         v3.0 layout rework (D37-D41 accepted): P1 shell + P2       |
-|                Overview done; P3 Record lenses next. Owner-side v2.1      |
-|                items (Hindi sign-off, release tag/DOI, monthly refresh)   |
-|                unchanged.                                                 |
-| ROADMAP:       M0-M10 complete (v2.0.0 released 2026-11-22); M11 released |
-|                in v2.1.0; v3.0 exploration: data surveys (119-122) +      |
-|                layout rework P1-P2 (124).                                 |
-| LAST SESSION:  2026-12-17 (row 130 - D47: footer standard 2-col grid +     |
-|                mobile pill; P4 Projections stage + strip selectors;       |
-|                District strip controls)                                   |
-| BLOCKERS:      P3-P5 await Owner review of Overview; Owner-side v2.1      |
-|                items unchanged; no technical blockers.                    |
+| STATUS:        v2.1.0 LIVE on master (21c16f0); v3.0 layout rework        |
+|                P1-P5 + P6 partial on v3-dev (D37-D53, sessions 124-137):  |
+|                one shell on every tab (no sidebar, strip + popover,       |
+|                mobile one-row ribbon with filters/icons in the sheet),    |
+|                hero/footer/topbar polished, Projections/Atlas/Engine Lab  |
+|                tidied. Data unchanged: snapshot v2026.09, DOIs unchanged. |
+| PHASE:         P6 final verification + release checklist pending. v3.0    |
+|                substantive build (data/log/impact layer) not started.     |
+|                Owner-side v2.1 items unchanged.                           |
+| ROADMAP:       M0-M10 complete (v2.0.0, 2026-11-22); M11 released in      |
+|                v2.1.0; v3.0: data surveys (119-122), layout rework        |
+|                P1-P5 + P6 partial (124-137).                              |
+| LAST SESSION:  2026-12-18 (row 137 - D53: mobile one-row ribbon with      |
+|                filters/icons in More filters & export; Atlas + Engine Lab |
+|                tidy; Year label markup repaired)                          |
+| BLOCKERS:      P6 matrix + Owner merge decision for v3-dev; v3 data build |
+|                (ICRISAT crosswalk/ingest, DES APY, GEE C1-C5 Owner runs); |
+|                Owner-side v2.1 items unchanged; no technical blockers.    |
 | BRANCH:        master = v2.1.0 (live); v3-dev = working branch           |
 ```
 
@@ -1024,6 +1026,21 @@ All committed decisions and conflict resolutions are recorded in `docs/v2/05-dec
 
 ## 9. Next recommended task
 
+> **Updated 2026-12-18 (session 137): D53 — layout rework P1–P5 + P6 partial complete; what is left before a v3 release gate.**
+> **Done:** single shell on every tab (no sidebar; strip + popover; mobile one-row ribbon with primary filters + quick icons inside
+> More filters & export); Overview/Historical/Events/Propagation stages; Projections/Summary/Atlas/Cross-validation/District
+> P4 stages and strip/View options; hero side-by-side + combined legend + read-me popover; consistent compact footer (mobile
+> pill sheet); decluttered topbar (era pill + currency only); segmented EN | हिंदी switch; Projections/Atlas/Engine Lab tidy.
+> **P6 remaining:** (1) full EN + HI × General + Scientific × 360/768/1280/1600 screenshot & audit matrix on every route
+> (re-run `navAudit`, `panelAudit`, `I18n.auditCoverage`), including warm-browser checks of store-backed panels
+> (Projections/Summary/Atlas/Cross-validation data paint); (2) tour.html visual consistency check; (3) update
+> `docs/v2/05-decision-register.md` / docs index / release notes; (4) Owner review + explicit "merge and push" for
+> v3-dev → master (master stays v2.1.0 until then).
+> **Not started (v3.0 substance):** ICRISAT crosswalk + Parquet ingest, DES APY audit, Owner GEE runs C1–C5, log/record
+> layer, Drought → Water → Farm → Household impact tab (`#impact`), PNG District Brief, D32–D36 formalisation.
+> **Owner-side v2.1 items unchanged:** Hindi wording sign-off (β), GitHub release v2.1.0 tag/DOI, boundary-licence
+> decision, monthly era-B refresh (75 d lag, amber), Scientific Data submission review.
+>
 > **Updated 2026-12-17 (session 130): D47 — standard footer alignment + mobile pill; P4 Projections stage + District strip.**
 > Footer: 2-col grid (credit row full width / data sources | disclaimer / links + version), mobile = left-aligned “About this site” pill opening the bottom sheet.
 > Projections: map left; band + ranking right; divergence + events below; primary selects (indicator, statistic, window) moved to the strip; status/selection stack 1-col (panelAudit clean). District: geography + indicator + year/month on the strip (sidebar controls now reachable). Audits: projections/district panelAudit 0, navAudit 0, 0 errors.
