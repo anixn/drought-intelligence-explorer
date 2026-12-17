@@ -404,6 +404,14 @@
       ["projVariable", "Indicator and timescale"],
       ["projStatistic", "Ensemble statistic"],
       ["projWindow", "Time window"],
+      ["projGeography", "Geography"],
+      ["sumVariable", "Indicator and timescale"],
+      ["sumWindow", "Future window"],
+      ["sumMetric", "Map statistic"],
+      ["atlasVariable", "Atlas timescale"],
+      ["atlasMonth", "Month"],
+      ["cvVariable", "Cross-validated timescale"],
+      ["cvMetric", "Map statistic"],
     ].forEach((pair) => {
       const el = $(pair[0]);
       if (!el) return;
@@ -437,6 +445,7 @@
    indicator select (or the propagation pair) + the analysis period on the
    strip; secondary Event-definition controls move into the popover. */
   const RECORD_TABS = { overview: 1, historical: 1, events: 1, propagation: 1, district: 1 };
+  const ERA_TABS = { projections: 1, summary: 1, atlas: 1, crossval: 1 };
 
   function moveGeoToStrip() {
     const geoSlot = $("stripGeoSlot");
@@ -479,6 +488,8 @@
     if (evt) evt.hidden = true;
     const view = $("drawerSecView");
     if (view) view.hidden = true;
+    const opts = $("drawerSecViewOpts");
+    if (opts) opts.hidden = true;
   }
 
   function wireStageTabs() {
@@ -514,7 +525,7 @@
     updateTabHint(currentTab);
     toggleDrawerSections(tabId);
 
-    if (RECORD_TABS[tabId] || tabId === "projections") {
+    if (RECORD_TABS[tabId] || ERA_TABS[tabId]) {
       if (RECORD_TABS[tabId]) moveGeoToStrip();
       const nodes = RECORD_TABS[tabId] && tabId !== "district" ? periodNodes() : [];
       if (tabId === "overview") {
@@ -546,14 +557,42 @@
       if (tabId === "district") {
         // District keeps geography + indicator + year/month on the strip.
       }
-      if (tabId === "projections") {
+      if (ERA_TABS[tabId]) {
+        // D48 · era products: primary selects on the strip, secondary
+        // controls (scenario, custom years) in the popover's View options.
         const viewSlot = $("stripViewSlot");
+        const ids = {
+          projections: ["projVariable", "projStatistic", "projWindow", "projGeography"],
+          summary: ["sumVariable", "sumWindow", "sumMetric"],
+          atlas: ["atlasVariable", "atlasMonth"],
+          crossval: ["cvVariable", "cvMetric"],
+        }[tabId] || [];
         if (viewSlot) {
-          ["projVariable", "projStatistic", "projWindow"].forEach((id) => {
+          ids.forEach((id) => {
             const el = $(id);
             const field = el && el.closest(".proj-field");
             if (field) moveNodes([field], viewSlot);
           });
+        }
+        const optSlot = $("drawerViewOptsSlot");
+        const opts = [];
+        if (tabId === "projections") {
+          const sc = document.querySelector("#projControlPanel .proj-scenario");
+          const cy = document.getElementById("projCustomYears");
+          if (sc) opts.push(sc);
+          if (cy) opts.push(cy);
+          markStripped([$("projControlPanel")]);
+        } else if (tabId === "summary") {
+          const sc = document.querySelector("#sumControlPanel .proj-scenario");
+          if (sc) opts.push(sc);
+          markStripped([$("sumControlPanel")]);
+        } else if (tabId === "crossval") {
+          markStripped([$("cvControlPanel")]);
+        }
+        if (optSlot && opts.length) {
+          moveNodes(opts, optSlot);
+          const secOpts = $("drawerSecViewOpts");
+          if (secOpts) secOpts.hidden = false;
         }
       }
       if (tabId === "events") {

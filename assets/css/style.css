@@ -10345,7 +10345,10 @@ html[data-experience="general"] .tab-row {
 #stripViewSlot {
   display: none;
 }
-body[data-tab="projections"] #stripViewSlot {
+body[data-tab="projections"] #stripViewSlot,
+body[data-tab="summary"] #stripViewSlot,
+body[data-tab="atlas"] #stripViewSlot,
+body[data-tab="crossval"] #stripViewSlot {
   display: inline-flex;
 }
 #stripViewSlot .proj-field {
@@ -10379,6 +10382,33 @@ body[data-tab="district"] #stripTimeSlot {
 #viewProjections > .panel-grid {
   grid-template-columns: minmax(0, 1fr);
 }
+.panel.is-stripped {
+  display: none;
+}
+#viewDistrict .stage-map {
+  position: static;
+}
+#viewDistrict .stage-map .dp-stats {
+  border-top: 1px solid var(--hairline);
+}
+.details-drawer .drawer-slot .proj-field,
+.details-drawer .drawer-slot fieldset.proj-scenario {
+  margin: 0 0 10px;
+}
+.details-drawer .drawer-slot fieldset.proj-scenario {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.details-drawer .drawer-slot .proj-scenario label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 12px;
+  font-size: var(--t-12);
+  color: var(--ink);
+}
+
 
 /* ===========================================================================
    v3.0 app footer (D46): one compact, consistent footer on every view —

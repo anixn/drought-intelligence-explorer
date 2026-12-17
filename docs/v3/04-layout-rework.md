@@ -363,3 +363,9 @@ as a bottom sheet (backdrop, Esc/close, focus return — `DIE.Layout.wireFooter`
 - Footer: standard desktop 2-column grid (full-width credit row, Data sources | Disclaimer columns, links + version row); mobile left-aligned pill “About this site” opening the sheet.
 - Projections: #projectionsStage (map left; band + ranking right), divergence + future-events panels full width below; projVariable/projStatistic/projWindow moved to #stripViewSlot; top .panel-grid single column so the audit stays clean.
 - District: geography, indicator proxy and year/month on the strip (previously hidden with the sidebar); district stage layout remains the next P4 item.
+
+## 15. Session 132 — D48 P4 finished
+
+- Era products: strip primary selects for Projections (indicator, statistic, window, geography), Summary (variable, window, metric), Atlas (timescale, month), Cross-validation (variable, metric); secondary scenario / custom-year controls in the popover View options; redundant Selection panels hidden (strip Export/Copy cover CSV and share).
+- District: #districtStage long-term trend left, drought events + era context right; headline and all-indicators strip full width above.
+- Next: P5 polish (General/Scientific, Hindi residue) and P6 full gates/screenshots.

@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-17t" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-17u" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -3946,8 +3946,7 @@
             <button type="button" class="btn btn-ghost" id="dpShareBtn">Copy link</button>
           </div>
 
-          <div class="panel-grid">
-            <section class="panel panel-span-all" id="dpHeadlinePanel" aria-label="District headline">
+          <section class="panel panel-span-all" id="dpHeadlinePanel" aria-label="District headline">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title" id="dpTitle">District profile</h2>
@@ -3969,7 +3968,9 @@
               <p class="table-help" id="dpStripNote"></p>
             </section>
 
-            <section class="panel panel-span-all" id="dpTrendPanel" aria-label="Long-term trend">
+            <div class="stage-grid" id="districtStage">
+              <div class="stage-map">
+<section class="panel panel-span-all" id="dpTrendPanel" aria-label="Long-term trend">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Long-term trend</h2>
@@ -3980,8 +3981,9 @@
               <div class="dp-stats" id="dpTrendStats"></div>
               <p class="chart-foot" id="dpTrendFoot"></p>
             </section>
-
-            <section class="panel" id="dpEventPanel" data-x="scientific" aria-label="Drought events for this district">
+              </div>
+              <div class="stage-evidence">
+<section class="panel" id="dpEventPanel" data-x="scientific" aria-label="Drought events for this district">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Drought events</h2>
@@ -4007,7 +4009,7 @@
               <p class="table-help" id="dpEventNote"></p>
             </section>
 
-            <section class="panel" id="dpEraPanel" data-x="scientific" aria-label="Era context">
+                <section class="panel" id="dpEraPanel" data-x="scientific" aria-label="Era context">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Era context</h2>
@@ -4017,7 +4019,9 @@
               <div class="dp-era" id="dpEra"></div>
               <p class="table-help" id="dpEraNote"></p>
             </section>
-          </div>
+              </div>
+            </div>
+
         </div>
 
         <!-- ============ VIEW 11: DATA, METHODOLOGY & DOWNLOADS ============ -->
@@ -6255,6 +6259,10 @@ LIMIT 15;</pre>
           <h3 class="drawer-h">Chart display</h3>
           <div class="drawer-slot" id="drawerViewSlot"></div>
         </section>
+        <section class="drawer-sec" id="drawerSecViewOpts" hidden>
+          <h3 class="drawer-h">View options</h3>
+          <div class="drawer-slot" id="drawerViewOptsSlot"></div>
+        </section>
         <section class="drawer-sec" id="drawerSecDisplay">
           <h3 class="drawer-h">Map &amp; chart display</h3>
           <div class="drawer-slot" id="drawerDisplaySlot">
@@ -6463,7 +6471,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-17t";
+        var ASSET_VERSION = "2026-12-17u";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across
