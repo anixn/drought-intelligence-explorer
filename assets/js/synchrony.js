@@ -1159,9 +1159,9 @@
     const btn = $("heroSyncFullBtn");
     const label = $("heroSyncFullLabel");
     const hero = $("heroSynchrony");
-    if (!btn || !label || !hero) return;
+    if (!btn || !hero) return;
     const on = isFullscreen(hero);
-    label.textContent = on ? t("Exit full screen") : t("Full screen");
+    if (label) label.textContent = on ? t("Exit full screen") : t("Full screen");
     const desc = on ? t("Exit full screen view")
       : t("View the synchrony figures full screen");
     btn.setAttribute("aria-label", desc);

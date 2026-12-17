@@ -10646,3 +10646,90 @@ body[data-tab="district"] #stripTimeSlot {
     align-items: flex-start;
   }
 }
+
+
+/* ===========================================================================
+   v3.0 hero synchrony polish (D49): the map and matrix sit side by side, one
+   combined legend (clusters + correlation scale) and one shared reading guide
+   below; the full-screen control is icon-only; PNG export is retired.
+   =========================================================================== */
+.hero-sync-figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.hero-sync-layout-map {
+  display: block;
+}
+.hero-map-box,
+.hero-matrix-box {
+  height: clamp(340px, 30vw, 480px);
+  max-width: none;
+  width: 100%;
+}
+.hero-legend-combined {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 24px;
+  margin-top: 12px;
+  padding: 10px 4px 2px;
+  border-top: 1px solid var(--hairline);
+}
+.hero-legend-block {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.hero-legend-combined .hero-legend {
+  width: 100%;
+}
+.hero-legend-combined .hero-cluster-key {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+}
+.hero-legend-combined .hero-cluster-item {
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-11);
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+.hero-legend-combined .hero-cluster-swatch {
+  margin-top: 0;
+}
+.hero-legend-combined .hero-cluster-members {
+  display: none;
+}
+.btn.hero-btn.hero-full-btn {
+  flex: 0 0 auto;
+  width: 32px;
+  min-height: 30px;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+}
+.hero-notes {
+  margin-top: 10px;
+}
+@media (max-width: 1024px) {
+  .hero-sync-figures {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-map-box,
+  .hero-matrix-box {
+    height: 420px;
+  }
+}
+@media (max-width: 640px) {
+  .hero-map-box,
+  .hero-matrix-box {
+    height: 340px;
+  }
+  .hero-legend-combined {
+    flex-direction: column;
+    gap: 8px;
+  }
+}

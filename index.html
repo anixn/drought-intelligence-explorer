@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-17u" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-17w" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -1885,16 +1885,6 @@
                       d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"
                     />
                   </svg>
-                  <span id="heroSyncFullLabel">Full screen</span>
-                </button>
-                <button
-                  type="button"
-                  class="btn hero-btn"
-                  id="heroSyncPngBtn"
-                  title="Download a high-resolution PNG of both synchrony figures"
-                  aria-label="Export the drought synchrony map and matrix as a high-resolution PNG"
-                >
-                  Export PNG
                 </button>
               </div>
             </header>
@@ -1954,20 +1944,7 @@
                       Loading the synchrony record…
                     </div>
                   </div>
-                  <div class="hero-map-side">
-                    <div
-                      class="hero-cluster-key"
-                      id="heroClusterKey"
-                      aria-label="Drought-synchrony clusters"
-                    ></div>
-                    <p class="hero-sync-figure-note">
-                      Solid links join states whose dry and wet years move
-                      together; dashed rust joins states that tend to move in
-                      opposite directions. Clusters are groups of states whose
-                      years move together — hover a node or use the arrow keys
-                      for its strongest link.
-                    </p>
-                  </div>
+
                 </div>
               </figure>
 
@@ -2003,8 +1980,26 @@
                       Loading the synchrony record…
                     </div>
                   </div>
-                  <div class="hero-matrix-foot">
-                    <div class="hero-legend" aria-label="Correlation scale">
+
+                </div>
+              </figure>
+            </div>
+
+            <!-- Combined legend for both figures (cluster key + correlation
+                 scale); the reading guide below is shared too. -->
+            <div
+              class="hero-legend-combined"
+              aria-label="Legend for the synchrony map and matrix"
+            >
+              <div class="hero-legend-block">
+                <div
+                  class="hero-cluster-key"
+                  id="heroClusterKey"
+                  aria-label="Drought-synchrony clusters"
+                ></div>
+              </div>
+              <div class="hero-legend-block">
+                <div class="hero-legend" aria-label="Correlation scale">
                       <span class="hero-legend-end">Anti-phase</span>
                       <div class="hero-ramp-wrap">
                         <div
@@ -2020,14 +2015,7 @@
                       </div>
                       <span class="hero-legend-end">Synchronous</span>
                     </div>
-                    <p class="hero-sync-figure-note">
-                      Blocks along the diagonal are the six Ward clusters.
-                      Hover a cell or use the arrow keys to read the exact r and
-                      see the pair on the map.
-                    </p>
-                  </div>
-                </div>
-              </figure>
+              </div>
             </div>
 
             <div class="hero-notes">
@@ -6471,7 +6459,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-17u";
+        var ASSET_VERSION = "2026-12-17w";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across

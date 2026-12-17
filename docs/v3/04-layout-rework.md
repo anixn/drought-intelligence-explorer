@@ -369,3 +369,8 @@ as a bottom sheet (backdrop, Esc/close, focus return — `DIE.Layout.wireFooter`
 - Era products: strip primary selects for Projections (indicator, statistic, window, geography), Summary (variable, window, metric), Atlas (timescale, month), Cross-validation (variable, metric); secondary scenario / custom-year controls in the popover View options; redundant Selection panels hidden (strip Export/Copy cover CSV and share).
 - District: #districtStage long-term trend left, drought events + era context right; headline and all-indicators strip full width above.
 - Next: P5 polish (General/Scientific, Hindi residue) and P6 full gates/screenshots.
+
+## 16. Session 133 — D49 hero polish + P5 shell polish
+
+- Hero: map and matrix side by side (stacked ≤1024 px), combined legend (clusters + correlation ramp), shared read-me + provenance, icon-only full-screen control, PNG export removed.
+- P5: one shell everywhere confirmed — no sidebar on any tab, strip quick actions in both modes, dynamic product-bar hint, anchored popover, District and era-product controls on strip / View options. P6 full gate matrix remains.
