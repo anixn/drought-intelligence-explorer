@@ -460,6 +460,12 @@
     wireStageTabs();
     wireFooter();
     wireHeroRead();
+    const onMobileChange = () => {
+      closeDrawer(false);
+      sync(currentTab);
+    };
+    if (MOBILE_MQ.addEventListener) MOBILE_MQ.addEventListener("change", onMobileChange);
+    else if (MOBILE_MQ.addListener) MOBILE_MQ.addListener(onMobileChange);
     buildIndicatorProxy();
     syncIndicatorProxy();
     wireDrawer();
@@ -485,7 +491,8 @@
    indicator select (or the propagation pair) + the analysis period on the
    strip; secondary Event-definition controls move into the popover. */
   const RECORD_TABS = { overview: 1, historical: 1, events: 1, propagation: 1, district: 1 };
-  const ERA_TABS = { projections: 1, summary: 1, atlas: 1, crossval: 1 };
+  const ERA_TABS = { projections: 1, summary: 1, atlas: 1, crossval: 1, engine: 1 };
+  const MOBILE_MQ = window.matchMedia("(max-width: 760px)");
 
   function moveGeoToStrip() {
     const geoSlot = $("stripGeoSlot");
@@ -632,9 +639,21 @@
         } else if (tabId === "summary") {
           const sc = document.querySelector("#sumControlPanel .proj-scenario");
           if (sc) opts.push(sc);
+          if ($("sumCaveatPanel")) opts.push($("sumCaveatPanel"));
           markStripped([$("sumControlPanel")]);
+        } else if (tabId === "atlas") {
+          const share = document.querySelector("#atlasControlPanel [data-share]");
+          const shareField = share && share.closest(".proj-field");
+          if (shareField) opts.push(shareField);
+          if ($("atlasCaveatPanel")) opts.push($("atlasCaveatPanel"));
         } else if (tabId === "crossval") {
+          if ($("cvCaveatPanel")) opts.push($("cvCaveatPanel"));
           markStripped([$("cvControlPanel")]);
+        } else if (tabId === "engine") {
+          if ($("elStatusPanel")) opts.push($("elStatusPanel"));
+          if ($("elCatalogPanel")) opts.push($("elCatalogPanel"));
+          const st = $("elStatusPanel");
+          markStripped([st && st.closest(".panel-grid")]);
         }
         if (optSlot && opts.length) {
           moveNodes(opts, optSlot);
@@ -657,8 +676,35 @@
       }
     }
 
+    /* Mobile (<=760 px): one-row ribbon. Primary filters + quick actions move
+       into the More filters & export sheet so the strip is never two rows. */
+    const qRow = $("drawerQuickRow");
+    if (qRow) qRow.hidden = true;
+    const fSec = $("drawerSecFilters");
+    if (fSec) fSec.hidden = true;
+    if (MOBILE_MQ.matches) {
+      if (qRow) {
+        const qBtns = Array.prototype.slice.call(document.querySelectorAll(".strip-quick"));
+        if (qBtns.length) {
+          moveNodes(qBtns, qRow);
+          qRow.hidden = false;
+        }
+      }
+      const fSlot = $("drawerFilterSlot");
+      const prim = $("stripPrimary");
+      if (fSlot && prim && fSec) {
+        // measure visibility BEFORE moving into the (hidden) drawer
+        const anyField = Array.prototype.some.call(
+          prim.querySelectorAll("select, input"),
+          (el) => el.offsetParent !== null
+        );
+        moveNodes([prim], fSlot);
+        fSec.hidden = !anyField;
+      }
+    }
+
     if (changed && drawerOpen) closeDrawer(false);
-    if (!RECORD_TABS[tabId]) closeDrawer(false);
+    if (!RECORD_TABS[tabId] && !ERA_TABS[tabId]) closeDrawer(false);
     syncIndicatorProxy();
   }
 

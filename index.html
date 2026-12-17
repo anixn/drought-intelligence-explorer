@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-18a" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-18d" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -1233,6 +1233,8 @@
                 role="group"
                 aria-label="Observation date"
               >
+                <label class="field strip-field">
+                  <span class="field-label">Year</span>
                   <select id="yearSelect" aria-label="Observation year"></select>
                 </label>
                 <label class="field strip-field">
@@ -6261,6 +6263,11 @@ LIMIT 15;</pre>
         </button>
       </div>
       <div class="drawer-body" id="drawerBody">
+        <div class="drawer-quick-row" id="drawerQuickRow" hidden></div>
+        <section class="drawer-sec" id="drawerSecFilters" hidden>
+          <h3 class="drawer-h">Filters</h3>
+          <div class="drawer-slot" id="drawerFilterSlot"></div>
+        </section>
         <section class="drawer-sec" id="drawerSecPeriod" hidden>
           <h3 class="drawer-h">Analysis period</h3>
           <div class="drawer-slot" id="drawerPeriodSlot"></div>
@@ -6485,7 +6492,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-18a";
+        var ASSET_VERSION = "2026-12-18d";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across

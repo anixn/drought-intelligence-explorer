@@ -10974,3 +10974,112 @@ html[data-experience="general"] body[data-lang="hi"] .topbar .lang-seg-hi {
     gap: 6px;
   }
 }
+
+
+/* ===========================================================================
+   Session 137 — mobile one-row ribbon (everything in More filters & export),
+   Atlas / Engine Lab / era-product tidy.
+   =========================================================================== */
+body[data-tab="engine"] #stripIndField,
+body[data-tab="data"] #stripIndField {
+  display: none;
+}
+.panel-grid.is-stripped {
+  display: none;
+}
+.drawer-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px 2px;
+}
+.drawer-quick-row[hidden] {
+  display: none !important;
+}
+.drawer-quick-row .strip-quick {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--hairline);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.details-drawer .strip-primary {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  flex-wrap: wrap;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+  padding: 0;
+}
+.details-drawer .strip-primary > * {
+  flex: 0 0 auto;
+  width: 100%;
+}
+.details-drawer .strip-primary .strip-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+.details-drawer .strip-primary .field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  flex: 1 1 110px;
+  min-width: 0;
+  margin: 0;
+}
+.details-drawer .strip-primary .field-label {
+  display: block !important;
+  margin: 0;
+  font-size: var(--t-10);
+  font-weight: 600;
+  letter-spacing: var(--track);
+  color: var(--ink-soft);
+  white-space: normal;
+}
+.details-drawer .strip-primary .field-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.details-drawer .strip-primary select {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: var(--ctl-h);
+}
+.details-drawer .strip-primary .strip-cap {
+  display: block;
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .context-strip {
+    flex-wrap: nowrap;
+    padding: 5px 12px;
+  }
+  .strip-actions {
+    flex: 1 1 100%;
+    justify-content: stretch;
+  }
+  .strip-more {
+    flex: 1 1 auto;
+    width: 100%;
+    justify-content: center;
+    min-height: 34px;
+  }
+  .proj-banner {
+    padding: 9px 12px;
+    font-size: var(--t-11);
+    line-height: 1.5;
+  }
+  .details-drawer .strip-primary {
+    gap: 10px;
+  }
+}
