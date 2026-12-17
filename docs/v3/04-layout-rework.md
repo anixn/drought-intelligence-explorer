@@ -2,7 +2,7 @@
 
 **Drought → Water → Farm → Household** · branch `v3-dev` · session 123 · 2026-12-17
 
-> **Status: proposal for Owner review. No code changed yet.**
+> **Status: accepted by the Owner ("go", 2026-12-17) as D37–D41. P1 (shell scaffolding) and P2 (Overview stage) are implemented on `v3-dev` — see §8; P3–P5 await the Owner's review of the Overview.**
 > Brief: `D:\OneDrive\Desktop\Die 3.0.md` (three calm zones, progressive
 > disclosure, map-first stage, task-first navigation). Companion docs:
 > `docs/v3/00-kickoff.md`, `docs/v3/01-data-source-survey.md`,
@@ -258,3 +258,27 @@ Each phase keeps every existing hash route, panel id and export contract.
   (227,818 bytes), `assets/js/app.js` (184,848 bytes) and the 11 view ids.
 - No code or data changed; gates untouched. `python scripts/check_gee_layers.py`
   and `consistency_check --check` re-run after the PROGRESS update.
+
+## 8. Implementation status — P1 + P2 (session 124, 2026-12-17)
+
+Built on `v3-dev`; `master` stays v2.1.0. Files: `assets/css/style.css` (v3 shell section + tokens `--strip-h: 44px`,
+`--drawer-w: 360px`, `--ws-gap: 14px`), `index.html`, `assets/js/layout.js` (new, loaded before `layout-audit`),
+`assets/js/app.js` (init/switchTab/Experience.onChange hooks; Overview ranking top 8), `assets/js/i18n.js`
+(`#detailsDrawer` scope), `assets/i18n/hi.json` (+18 keys, `review: pending-owner`), `tour.html` (cache token).
+
+| Area | As built | Note |
+|---|---|---|
+| Receipt chips | `#receiptChips` in `#topbarStatus`: `Baseline 1981–2020 · 724 districts · Gaps shown`; values parsed at runtime from `data/metadata.json` (`reference_period`, `spatial_units`), refreshed by `DIE.Layout.renderReceipt()` | Hidden ≤1520 px; `#chipAvail` steps aside ≤1700 px so the word mark never truncates at 1600 px |
+| Context strip | `.context-strip` under `#tabLenses`: group captions (`Geography`, `Indicator`, `Observation date`), geo fields + period fields moved by `DIE.Layout`, `#stripIndicatorSelect` proxy synced both ways with `#indicatorList`, year/month controls, `More filters & export` trigger, General-only quick actions (Docs/Reset/Copy/Export) | One row ≥1025 px; horizontally scrolling row ≤1024 px; primary row + actions row ≤640 px; hidden on non-Overview tabs until P3/P4 |
+| Details drawer | Right sheet 360 px desktop / bottom sheet ≤80 dvh phone; statically holds `#mapToolbar`, trend checkbox, `Export PNG`, Downloads link and the runtime receipt list; `#drawerPeriodSlot` receives the analysis-period fields on Overview; focus trap, Esc, inert `#topbar`+`#layout`, focus return | `DIE.Layout.open/closeDrawer`; receipt rows: Source, Era, Indicator, Window, Baseline, Coverage, Gaps |
+| Overview stage | `.stage-grid` (`minmax(0,55fr) minmax(0,45fr)`; 1 column ≤1100 px): left `.stage-map` (sticky ≥1101 px) = `#mapPanel` + `#mapFoot` scrubber (`#dateSlider`, `#dateSliderLabel`, `#latestBtn`, `#datePanelMeta`) with the map rail as a 3-box strip under the map; right `.stage-evidence` = `#kpiRow` 2×2, `#evidenceLine`, `#tsPanel`, `#rankPanel` (top 8) | `.stage-grid` is outside `panelAudit`; `.ov-grid` is single-column (`#distPanel`, `#evoPanel`) so the audit reports zero findings; hero last |
+| Ask band + insight | `.ask-band` is a compact row of four question chips (`.a`/`.go` hidden; `data-ask` routing unchanged); General `#insightCard` clamped to 2 lines | Copy unchanged, i18n keys unchanged |
+| Sidebar policy | General on Overview: sidebar hidden (`html[data-experience="general"] body[data-tab="overview"] .sidebar`) and `#navToggle` hidden; other tabs keep the sidebar in General until P5 | Scientific keeps the sidebar on Overview: the Drought-indicator radio list + footer (geo/date/period sections moved out) |
+
+Verification (session 124): `consistency_check --check` PASS (1031 facts, 30 surfaces); `i18n_audit --check` PASS;
+`i18n_deadkeys --check` 0 unused; `build_status --check` PASS; `build_drought_synchrony --check` PASS;
+`regression_check` PASS (735 values); `check_gee_layers` PASS. Browser/Edge audits: EN + HI × General + Scientific at
+360/768/1280/1600 px on Overview, plus all 11 routes at 1280 px — `DIE.navAudit()` 0 findings, `DIE.panelAudit()` 0
+findings, 0 console errors, no horizontal page overflow; indicator proxy ↔ radio sync, reset, extent/state change,
+tab restore, General↔Scientific switch, drawer focus trap (40 Tabs), Esc + focus return exercised. Screenshots:
+`sci-1600e`, `gen-1600e`, `p-sci-360e`, `p-gen-360e`, `hi-1280-drawer`, `p-hi-360` (temp review folder).

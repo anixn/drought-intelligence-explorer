@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-16d" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-17g" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -324,6 +324,16 @@
           title="Valid district-month observations / expected, current indicator"
           >Availability &middot; —</span
         >
+        <span
+          class="receipt-group"
+          id="receiptChips"
+          role="group"
+          aria-label="Record receipt"
+        >
+          <span class="chip receipt-chip" id="chipBaseline">—</span>
+          <span class="chip receipt-chip" id="chipDistricts">—</span>
+          <span class="chip receipt-chip" id="chipGaps">—</span>
+        </span>
       </div>
     </header>
 
@@ -473,49 +483,6 @@
             Study context
             <span class="group-note">&mdash; applies to every Record view</span>
           </div>
-
-        <!-- OVERVIEW · Observation date (M7.4). The date drives every
-             Overview panel, so the controls lead the rail — reachable without
-             scrolling to the panels they change. Shown only while Overview is
-             the active lens (body[data-tab="overview"]). -->
-        <section
-          class="side-sec tab-sec"
-          data-side="overview"
-          aria-labelledby="secObsH"
-        >
-          <h2 id="secObsH">Observation date</h2>
-          <div class="field-row">
-            <label class="field"
-              ><span class="field-label">Year</span>
-              <select id="yearSelect" aria-label="Observation year"></select
-            ></label>
-            <label class="field"
-              ><span class="field-label">Month</span>
-              <select id="monthSelect" aria-label="Observation month"></select
-            ></label>
-          </div>
-          <div class="date-slider-row">
-            <input
-              type="range"
-              id="dateSlider"
-              min="0"
-              max="239"
-              value="239"
-              step="1"
-              aria-label="Observation date slider"
-            />
-          </div>
-          <span class="mono date-slider-label" id="dateSliderLabel">—</span>
-          <button
-            type="button"
-            class="btn btn-ghost btn-block"
-            id="latestBtn"
-            title="Jump to the latest available observation"
-          >
-            Latest observation
-          </button>
-          <p class="side-note" id="datePanelMeta">—</p>
-        </section>
 
         <!-- GLOBAL · Geography -->
         <section class="side-sec" data-side="global" aria-labelledby="secGeoH">
@@ -1236,6 +1203,124 @@
               </button>
             </div>
           </div>
+
+          <!-- B3 · context strip (D37/D39): the primary selectors for the
+               active view, under the lens row. Geography and analysis-period
+               fields are the same controls moved here by DIE.Layout; the
+               indicator select mirrors the sidebar radio group both ways. -->
+          <div
+            class="context-strip"
+            id="contextStrip"
+            aria-label="Primary controls"
+          >
+            <div class="strip-primary" id="stripPrimary">
+              <div
+                class="strip-group"
+                id="stripGeoSlot"
+                role="group"
+                aria-label="Geography"
+              >
+                <span class="strip-cap" aria-hidden="true">Geography</span>
+              </div>
+              <label class="field strip-field" id="stripIndField">
+                <span class="strip-cap" aria-hidden="true">Indicator</span>
+                <span class="field-label">Drought indicator</span>
+                <select
+                  id="stripIndicatorSelect"
+                  aria-label="Drought indicator"
+                ></select>
+              </label>
+              <div
+                class="strip-group"
+                id="stripTimeSlot"
+                role="group"
+                aria-label="Observation date"
+              >
+                <span class="strip-cap" aria-hidden="true"
+                  >Observation date</span
+                >
+                <label class="field strip-field">
+                  <span class="field-label">Year</span>
+                  <select id="yearSelect" aria-label="Observation year"></select>
+                </label>
+                <label class="field strip-field">
+                  <span class="field-label">Month</span>
+                  <select
+                    id="monthSelect"
+                    aria-label="Observation month"
+                  ></select>
+                </label>
+              </div>
+            </div>
+            <div class="strip-actions" id="stripActions">
+              <button
+                type="button"
+                class="icon-btn strip-quick"
+                id="stripDocs"
+                data-mini-action="docs"
+                aria-label="Documentation &amp; Resources"
+                title="Documentation &amp; Resources"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="icon-btn strip-quick"
+                id="stripReset"
+                data-mini-action="reset"
+                aria-label="Reset all filters to their defaults"
+                title="Reset all filters to their defaults"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10" />
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="icon-btn strip-quick"
+                id="stripShare"
+                data-share
+                aria-label="Copy a link to the current analysis view"
+                title="Copy a link to the current analysis view"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="icon-btn strip-quick"
+                id="stripExport"
+                data-mini-action="export"
+                aria-label="Export the current analysis"
+                title="Export the current analysis"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <path d="M7 10l5 5 5-5M12 15V3" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost strip-more"
+                id="drawerToggle"
+                aria-expanded="false"
+                aria-controls="detailsDrawer"
+                aria-label="More filters &amp; export"
+                title="More filters &amp; export"
+              >
+                <span>More filters &amp; export</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- ============ VIEW 1: OVERVIEW ============ -->
@@ -1371,13 +1456,101 @@
             </button>
           </section>
 
-          <!-- The observation date lives in the sidebar (M7.4): every Overview
-               panel (summary cards, map, time series, ranking, evolution)
-               follows it, and a rail control is easier to reach than a strip
-               that scrolls away with the panels it drives. -->
+          <!-- Two-column analytical stage (D37/D41): the district map with
+               its date scrubber on the left; headline numbers, series and
+               ranking on the right. Full-width secondary evidence follows. -->
+          <div class="stage-grid" id="overviewStage">
+            <div class="stage-map">
+<section class="panel map-panel" id="mapPanel">
+            <div class="panel-head">
+              <div class="panel-titles">
+                <h2 class="panel-title" id="mapPanelTitle">
+                  Drought conditions by district
+                </h2>
+                <span class="panel-meta" id="mapPanelMeta">—</span>
+              </div>
+            </div>
+            <div class="map-body">
+              <div class="map-wrap">
+                <div
+                  id="map"
+                  role="application"
+                  aria-label="Interactive district drought map of India"
+                ></div>
+                <div class="map-corner-tag" id="mapTag" hidden></div>
+              </div>
+              <aside
+                class="map-rail"
+                aria-label="Map legend and regional summary"
+              >
+                <div class="rail-box" id="legendBox">
+                  <h3 class="rail-title">
+                    Legend <span class="rail-sub" id="legendIndicator">—</span>
+                  </h3>
+                  <div class="legend" id="legend">
+                    <p class="side-note">Loading…</p>
+                  </div>
+                  <p class="rail-note" id="legendNote">—</p>
+                </div>
+                <div class="rail-box" id="selectedBox">
+                  <h3 class="rail-title">Selected district</h3>
+                  <div id="selectedInfo" class="selected-info">
+                    <p class="side-note">
+                      Click a district on the map, or choose one in the sidebar.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-block"
+                    id="clearSelectionBtn"
+                    hidden
+                  >
+                    Clear district selection
+                  </button>
+                </div>
+                <div class="rail-box" id="regionBox">
+                  <h3 class="rail-title">Regional summary</h3>
+                  <div class="region-summary" id="regionSummary">
+                    <p class="side-note">-</p>
+                  </div>
+                </div>
+              </aside>
+            </div>
+              <div
+                class="map-foot"
+                id="mapFoot"
+                role="group"
+                aria-label="Observation date"
+              >
+                <div class="map-foot-slider">
+                  <input
+                    type="range"
+                    id="dateSlider"
+                    min="0"
+                    max="239"
+                    value="239"
+                    step="1"
+                    aria-label="Observation date slider"
+                  />
+                  <span class="mono date-slider-label" id="dateSliderLabel"
+                    >—</span
+                  >
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    id="latestBtn"
+                    title="Jump to the latest available observation"
+                  >
+                    Latest observation
+                  </button>
+                </div>
+                <p class="side-note" id="datePanelMeta">—</p>
+              </div>
+          </section>
+            </div>
 
-          <!-- Summary statistics -->
-          <section class="kpi-row" id="kpiRow" aria-label="Scientific summary">
+            <div class="stage-evidence">
+<section class="kpi-row" id="kpiRow" aria-label="Scientific summary">
             <div class="kpi-card" id="kpiArea">
               <div class="kpi-head">
                 <span class="kpi-label"
@@ -1458,149 +1631,18 @@
             aria-label="Evidence for the summary statistics"
           ></div>
 
-          <!-- Main map -->
-          <section class="panel map-panel" id="mapPanel">
-            <div class="panel-head">
-              <div class="panel-titles">
-                <h2 class="panel-title" id="mapPanelTitle">
-                  Drought conditions by district
-                </h2>
-                <span class="panel-meta" id="mapPanelMeta">—</span>
-              </div>
-              <div class="panel-actions">
-                <button
-                  type="button"
-                  class="btn btn-ghost"
-                  id="mapPngBtn"
-                  title="Export the current map view as PNG"
-                >
-                  Export PNG
-                </button>
-              </div>
-            </div>
-            <!-- Panel-local display controls: they shape THIS map only,
-                 except the basemap, which every map in the app follows. -->
-            <div class="map-toolbar" id="mapToolbar" role="group" aria-label="Map display controls">
-              <label class="map-ctl"
-                ><span>Colour</span>
-                <select id="colourMode" class="panel-ctl" aria-label="Colour mode">
-                  <option value="classes" selected>Severity classes</option>
-                  <option value="continuous">Continuous scale</option>
-                </select>
-              </label>
-              <label class="map-ctl"
-                ><span>Basemap</span>
-                <select
-                  id="basemapSelect"
-                  class="panel-ctl"
-                  aria-label="Basemap"
-                  title="Applies to every map in the dashboard"
-                >
-                  <option value="plain" selected>Plain (offline)</option>
-                  <option value="light">Light reference tiles</option>
-                  <option value="streets">OpenStreetMap</option>
-                </select>
-              </label>
-              <label class="switch"
-                ><input type="checkbox" id="tgDistricts" checked /><span
-                  class="switch-track"
-                ></span
-                ><span class="switch-label">Districts</span></label
-              >
-              <label class="switch"
-                ><input type="checkbox" id="tgStates" checked /><span
-                  class="switch-track"
-                ></span
-                ><span class="switch-label">States</span></label
-              >
-              <label class="switch"
-                ><input type="checkbox" id="tgOutline" checked /><span
-                  class="switch-track"
-                ></span
-                ><span class="switch-label">Outline</span></label
-              >
-              <label class="switch"
-                ><input type="checkbox" id="tgLabels" /><span
-                  class="switch-track"
-                ></span
-                ><span class="switch-label">Labels</span></label
-              >
-            </div>
-            <div class="map-body">
-              <div class="map-wrap">
-                <div
-                  id="map"
-                  role="application"
-                  aria-label="Interactive district drought map of India"
-                ></div>
-                <div class="map-corner-tag" id="mapTag" hidden></div>
-              </div>
-              <aside
-                class="map-rail"
-                aria-label="Map legend and regional summary"
-              >
-                <div class="rail-box" id="legendBox">
-                  <h3 class="rail-title">
-                    Legend <span class="rail-sub" id="legendIndicator">—</span>
-                  </h3>
-                  <div class="legend" id="legend">
-                    <p class="side-note">Loading…</p>
-                  </div>
-                  <p class="rail-note" id="legendNote">—</p>
-                </div>
-                <div class="rail-box" id="selectedBox">
-                  <h3 class="rail-title">Selected district</h3>
-                  <div id="selectedInfo" class="selected-info">
-                    <p class="side-note">
-                      Click a district on the map, or choose one in the sidebar.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    class="btn btn-ghost btn-block"
-                    id="clearSelectionBtn"
-                    hidden
-                  >
-                    Clear district selection
-                  </button>
-                </div>
-                <div class="rail-box" id="regionBox">
-                  <h3 class="rail-title">Regional summary</h3>
-                  <div class="region-summary" id="regionSummary">
-                    <p class="side-note">-</p>
-                  </div>
-                </div>
-              </aside>
-            </div>
-          </section>
-
-          <!-- Time series (full width) -->
-          <div class="chart-grid chart-grid--single">
-            <section class="panel chart-panel" id="tsPanel">
+<section class="panel chart-panel" id="tsPanel">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Drought time series</h2>
                   <span class="panel-meta" id="tsMeta">—</span>
                 </div>
-                <div class="panel-actions">
-                  <label class="check"
-                    ><input type="checkbox" id="tsTrendChk" /><span
-                      >Show linear trend (OLS)</span
-                    ></label
-                  >
-                </div>
               </div>
               <div class="chart-box" id="tsChart"></div>
               <p class="chart-foot" id="tsFoot">—</p>
             </section>
-          </div>
 
-          <!-- District ranking paired with distribution; temporal evolution -->
-          <div class="ov-grid">
-            <!-- General hides the ranking/distribution pair, so the stack
-                 goes with them (the audit must not see an empty column). -->
-            <div class="ov-stack" data-x="scientific">
-              <section class="panel chart-panel" id="rankPanel" data-x="scientific">
+<section class="panel chart-panel" id="rankPanel" data-x="scientific">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Most affected districts</h2>
@@ -1631,8 +1673,12 @@
               <div class="chart-box chart-box-short" id="rankChart"></div>
               <p class="chart-foot" id="rankFoot">—</p>
               </section>
+            </div>
+          </div>
 
-              <section class="panel chart-panel" id="distPanel" data-x="scientific">
+          <!-- Secondary evidence below the stage (full-width) -->
+          <div class="ov-grid">
+<section class="panel chart-panel" id="distPanel" data-x="scientific">
                 <div class="panel-head">
                   <div class="panel-titles">
                     <h2 class="panel-title">Severity distribution</h2>
@@ -1642,9 +1688,8 @@
                 <div class="chart-box chart-box-short" id="distChart"></div>
                 <p class="chart-foot" id="distFoot">—</p>
               </section>
-            </div>
 
-            <section class="panel chart-panel" id="evoPanel">
+<section class="panel chart-panel" id="evoPanel">
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Drought evolution</h2>
@@ -6132,6 +6177,122 @@ LIMIT 15;</pre>
       </main>
     </div>
 
+    <!-- ============ DETAILS DRAWER (D40) ============
+         Secondary controls, exports and the record receipt. Desktop: right
+         sheet 360 px; phone: bottom sheet (max 80 vh). Focus-trapped, Esc
+         closes and focus returns to the trigger. Analysis-period fields are
+         moved here by DIE.Layout (same controls, same handlers). -->
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+    <aside
+      class="details-drawer"
+      id="detailsDrawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawerTitle"
+      hidden
+    >
+      <div class="drawer-head">
+        <h2 class="drawer-title" id="drawerTitle">More filters &amp; export</h2>
+        <button
+          type="button"
+          class="icon-btn drawer-close"
+          id="drawerClose"
+          aria-label="Close details"
+          title="Close details"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawerBody">
+        <section class="drawer-sec" id="drawerSecPeriod" hidden>
+          <h3 class="drawer-h">Analysis period</h3>
+          <div class="drawer-slot" id="drawerPeriodSlot"></div>
+        </section>
+        <section class="drawer-sec" id="drawerSecDisplay">
+          <h3 class="drawer-h">Map &amp; chart display</h3>
+          <div class="drawer-slot" id="drawerDisplaySlot">
+            <div class="map-toolbar" id="mapToolbar" role="group" aria-label="Map display controls">
+              <label class="map-ctl"
+                ><span>Colour</span>
+                <select id="colourMode" class="panel-ctl" aria-label="Colour mode">
+                  <option value="classes" selected>Severity classes</option>
+                  <option value="continuous">Continuous scale</option>
+                </select>
+              </label>
+              <label class="map-ctl"
+                ><span>Basemap</span>
+                <select
+                  id="basemapSelect"
+                  class="panel-ctl"
+                  aria-label="Basemap"
+                  title="Applies to every map in the dashboard"
+                >
+                  <option value="plain" selected>Plain (offline)</option>
+                  <option value="light">Light reference tiles</option>
+                  <option value="streets">OpenStreetMap</option>
+                </select>
+              </label>
+              <label class="switch"
+                ><input type="checkbox" id="tgDistricts" checked /><span
+                  class="switch-track"
+                ></span
+                ><span class="switch-label">Districts</span></label
+              >
+              <label class="switch"
+                ><input type="checkbox" id="tgStates" checked /><span
+                  class="switch-track"
+                ></span
+                ><span class="switch-label">States</span></label
+              >
+              <label class="switch"
+                ><input type="checkbox" id="tgOutline" checked /><span
+                  class="switch-track"
+                ></span
+                ><span class="switch-label">Outline</span></label
+              >
+              <label class="switch"
+                ><input type="checkbox" id="tgLabels" /><span
+                  class="switch-track"
+                ></span
+                ><span class="switch-label">Labels</span></label
+              >
+            </div>
+            <label class="check" id="trendToggleLabel"
+              ><input type="checkbox" id="tsTrendChk" /><span
+                >Show linear trend (OLS)</span
+              ></label
+            >
+          </div>
+        </section>
+        <section class="drawer-sec" id="drawerSecExport">
+          <h3 class="drawer-h">Export</h3>
+          <div class="drawer-export">
+            <button
+              type="button"
+              class="btn btn-solid"
+              id="mapPngBtn"
+              title="Export the current map view as PNG"
+            >
+              Export PNG
+            </button>
+            <a class="drawer-link" href="#data" data-doc="doc-g-downloads"
+              >Downloads &amp; citation &rarr;</a
+            >
+          </div>
+          <p class="drawer-note">
+            Exports carry the era, window, baseline and sample size in their
+            headers.
+          </p>
+        </section>
+        <section class="drawer-sec" id="drawerSecReceipt">
+          <h3 class="drawer-h">Record receipt</h3>
+          <dl class="receipt-list" id="receiptList"></dl>
+        </section>
+      </div>
+    </aside>
+
     <!-- toast stack -->
     <div
       class="toast-stack"
@@ -6257,7 +6418,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-16d";
+        var ASSET_VERSION = "2026-12-17g";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across
@@ -6304,6 +6465,7 @@ LIMIT 15;</pre>
           "crossval",
           "district-profile",
           "permalink",
+          "layout",
           "layout-audit",
         ];
         var inflight = {};

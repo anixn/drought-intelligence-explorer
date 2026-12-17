@@ -25,7 +25,7 @@
   const LANGS = ['en', 'hi'];
   const ATTRS = ['title', 'aria-label', 'placeholder', 'data-tip-title', 'data-tip-body', 'data-tip-short'];
   const SKIP = 'script,style,svg,code,pre,kbd,samp,.mono,[data-i18n-skip]';
-  const SCOPES = ['#topbar', '#sidebar', '#workspace', '#toastStack', '#navTip', '#expChooser', 'footer',
+  const SCOPES = ['#topbar', '#sidebar', '#workspace', '#detailsDrawer', '#toastStack', '#navTip', '#expChooser', 'footer',
     // the boot / failure overlay is chrome too: its Retry, Diagnostics and
     // Copy diagnostics labels must read in the chosen language even when the
     // data failed to load (row 112)

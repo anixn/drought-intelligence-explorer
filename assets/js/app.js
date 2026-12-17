@@ -286,6 +286,8 @@
             // Mode identity: re-tint chart chrome to the active mode hue.
             if (DIE.Charts && DIE.Charts.applyAccent) run(() => DIE.Charts.applyAccent());
           }
+          // v3 shell: sidebar policy and control moves follow the mode.
+          if (DIE.Layout) DIE.Layout.sync(currentTab);
         };
         await DIE.Experience.init();
       }
@@ -357,6 +359,9 @@
       // The chips inside the phone status row are painted above; remeasure so
       // the drawer and sticky offsets use the final three-row height.
       syncTopbarHeight();
+      // v3 shell: indicator proxy, receipt chips, drawer wiring. The per-view
+      // control moves follow the first switchTab inside routeFromHash().
+      if (DIE.Layout) DIE.Layout.init();
       await routeFromHash();
       if (DIE.Permalink) DIE.Permalink.init();
       DIE.App.ready = true;
@@ -484,6 +489,7 @@
     syncNavGroup(tab.id);
     syncSidebar(tab.id);
     syncRailConsoles();
+    if (DIE.Layout) DIE.Layout.sync(tab.id);
     if (DIE.Telemetry) DIE.Telemetry.track('tab_view', { tab: tab.id });
   }
 
@@ -2122,9 +2128,9 @@
     if (byArea) {
       // sort districts in drought (mild or worse) by area descending
       top = rows.filter((r) => DIE.isDroughtClass(DIE.classify(r.v, ds.indicator)))
-        .sort((a, b) => b.d.area - a.d.area).slice(0, 10);
+        .sort((a, b) => b.d.area - a.d.area).slice(0, 8);
     } else {
-      top = rows.sort((a, b) => a.v - b.v).slice(0, 10);
+      top = rows.sort((a, b) => a.v - b.v).slice(0, 8);
     }
 
     const chartRows = top.map((r) => {

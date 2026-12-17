@@ -7777,39 +7777,17 @@ a:hover {
   }
 }
 
-/* --- 6b. Mobile Overview: the map leads (owner request 2026-11-24) ------- *
- * On a phone the district map is the answer to "what is happening now", so
- * it moves directly under the intro. Pure CSS `order`: the desktop reading
- * order (and the DOM, print order and screen-reader surface) is unchanged. */
+/* --- 6b. Mobile Overview: the map leads (D41) --------------------------- *
+ * On a phone the district map is the first thing inside the stage: the stage
+ * stacks map then evidence, secondary panels follow, the hero stays last. */
 @media (max-width: 760px) {
   #viewOverview {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--ws-gap);
   }
   #viewOverview[hidden] {
     display: none;
-  }
-  #viewOverview > #introOverview {
-    order: 0;
-  }
-  #viewOverview > #mapPanel {
-    order: 1;
-  }
-  #viewOverview > #kpiRow {
-    order: 2;
-  }
-  #viewOverview > #evidenceLine {
-    order: 3;
-  }
-  #viewOverview > .ask-band {
-    order: 4;
-  }
-  #viewOverview > .chart-grid {
-    order: 5;
-  }
-  #viewOverview > .ov-grid {
-    order: 6;
   }
 }
 
@@ -9438,5 +9416,701 @@ html.hero-pseudo-lock body {
   .hero-tip {
     min-width: 0;
     max-width: calc(100% - 16px);
+  }
+}
+
+
+/* ===========================================================================
+   v3.0 three-zone shell (D37–D41, 2026-12-17)
+   ---------------------------------------------------------------------------
+   One calm shell above the panels (docs/v3/04-layout-rework.md):
+     · context strip  — primary selectors for the active view, under the lens
+                        row (the same controls, moved by assets/js/layout.js);
+     · details drawer — secondary controls, exports and the record receipt
+                        (right sheet desktop, bottom sheet phone);
+     · stage-grid     — two-column analytical stage (map left, evidence right);
+     · receipt chips  — baseline · districts · gap policy in the topbar.
+   Chrome colour still follows the product palette (--tg/--accent); data colour
+   is untouched (R2/R9/D10). Tokens only — no new colours.
+   =========================================================================== */
+:root {
+  --strip-h: 44px; /* context strip minimum height (30 px control + padding) */
+  --drawer-w: 360px; /* desktop right sheet (D40)                             */
+  --ws-gap: 14px; /* workspace / stage stack gap                             */
+}
+
+/* ---- Overview stack: one gap scale --------------------------------------- */
+#viewOverview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ws-gap);
+}
+#viewOverview > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.map-panel {
+  scroll-margin-top: calc(var(--topbar-h) + 150px);
+}
+
+/* ---- Zone A · receipt chips in the topbar -------------------------------- */
+.receipt-group {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font-family: var(--font);
+  font-size: var(--t-11);
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.receipt-group .receipt-chip {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.receipt-group .receipt-chip + .receipt-chip::before {
+  content: "\00b7";
+  margin: 0 5px;
+  color: var(--ink-faint);
+}
+html[data-experience="general"] .topbar .receipt-group {
+  background: var(--surface);
+  border-color: var(--exp-line);
+}
+html[data-experience="general"] .topbar .receipt-group .receipt-chip {
+  background: transparent;
+  border-color: transparent;
+}
+@media (max-width: 1520px) {
+  .receipt-group {
+    display: none;
+  }
+}
+/* Between the phone status row (<=1100 px) and 1700 px the topbar carries the
+   era pill, data-currency chip and (above 1520 px) the receipt chip group.
+   The per-indicator availability chip restates the evidence line inside every
+   view, so it steps aside first and the word mark never truncates. */
+@media (max-width: 1700px) {
+  .topbar-status #chipAvail {
+    display: none;
+  }
+}
+
+/* ---- B3 · context strip -------------------------------------------------- */
+html[data-experience="general"] .tab-nav {
+  flex-wrap: wrap;
+}
+.context-strip {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  min-height: var(--strip-h);
+  min-width: 0;
+  padding: 6px 14px;
+  background: var(--tg-band, rgba(110, 98, 80, 0.05));
+  border-top: 1px solid var(--hairline);
+}
+body:not([data-tab="overview"]) .context-strip {
+  display: none;
+}
+.strip-primary {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+}
+.strip-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.strip-group:empty {
+  display: none;
+}
+.strip-cap {
+  flex: 0 0 auto;
+  font-size: var(--t-10);
+  font-weight: 700;
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+/* The moved fields keep their (accessible) labels in the DOM; the strip shows
+   one group caption instead of repeating long inline labels. */
+#stripGeoSlot .field-label,
+#stripIndField .field-label {
+  display: none;
+}
+.context-strip .field,
+.strip-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+}
+.context-strip .field-label,
+.strip-field .field-label {
+  margin: 0;
+  white-space: nowrap;
+  font-size: var(--t-10);
+  font-weight: 600;
+  letter-spacing: var(--track);
+  color: var(--ink-soft);
+}
+.context-strip select {
+  width: auto;
+  max-width: 200px;
+  min-height: var(--ctl-h);
+  padding-top: 4px;
+  padding-bottom: 4px;
+  border-radius: var(--ctl-r, 9px);
+  font-size: var(--t-12);
+}
+.context-strip select:disabled {
+  opacity: 0.55;
+}
+.strip-actions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.strip-quick {
+  display: none;
+  color: var(--ink-soft);
+}
+html[data-experience="general"] .strip-quick {
+  display: inline-flex;
+}
+.strip-quick:hover {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+.strip-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--ctl-h);
+  padding: 4px 10px;
+  font-size: var(--t-11);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.strip-more svg {
+  flex: 0 0 auto;
+  transition: transform 0.15s ease;
+}
+.strip-more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* ---- Overview map footer: the date scrubber ------------------------------ */
+.map-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 9px 14px 10px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--hairline);
+}
+.map-foot-slider {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.map-foot-slider input[type="range"] {
+  flex: 1 1 180px;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.map-foot .date-slider-label {
+  min-width: 0;
+  text-align: left;
+  font-size: var(--t-11);
+  white-space: nowrap;
+}
+.map-foot #latestBtn {
+  flex: 0 0 auto;
+  min-height: var(--ctl-h);
+  padding: 4px 10px;
+  font-size: var(--t-11);
+}
+.map-foot .side-note {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: var(--t-10);
+  color: var(--ink-soft);
+}
+
+/* ---- C · two-column analytical stage (D37/D41) --------------------------- */
+.stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  gap: var(--ws-gap);
+  align-items: start;
+}
+.stage-map {
+  min-width: 0;
+}
+@media (min-width: 1101px) {
+  .stage-map {
+    position: sticky;
+    top: calc(var(--topbar-h) + 10px);
+    z-index: 1;
+  }
+}
+.stage-evidence {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ws-gap);
+}
+.stage-evidence .kpi-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.stage-evidence .kpi-card {
+  padding: 10px 12px 9px;
+}
+.stage-evidence .kpi-value {
+  font-size: var(--t-19);
+}
+.stage-evidence .kpi-sub,
+.stage-evidence .kpi-delta {
+  font-size: var(--t-11);
+}
+.stage-evidence .kpi-foot {
+  font-size: var(--t-10);
+}
+/* The stage column is narrower than the full workspace: the map rail becomes
+   a three-box strip under the map instead of a 322 px side rail. */
+.stage-map .map-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.stage-map .map-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-height: none;
+  border-left: 0;
+  border-top: 1px solid var(--border);
+}
+.stage-map .map-rail .rail-box {
+  border-bottom: 0;
+  border-right: 1px solid var(--border);
+  min-width: 0;
+}
+.stage-map .map-rail .rail-box:last-child {
+  border-right: 0;
+}
+.stage-map #map {
+  height: clamp(240px, calc(100dvh - var(--topbar-h) - 360px), 560px);
+}
+#viewOverview .ov-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ws-gap);
+}
+
+/* ---- Ask-the-record band: four compact question chips (D41) ------------- */
+#viewOverview .ask-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+#viewOverview .ask-head {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+#viewOverview .ask-head p {
+  min-width: 0;
+}
+#viewOverview .ask-head h2 {
+  font-size: var(--t-13);
+  letter-spacing: 0.01em;
+}
+#viewOverview .ask-head p {
+  font-size: var(--t-11);
+}
+#viewOverview .ask-card {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 6px 12px;
+  min-height: var(--ctl-h);
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+}
+#viewOverview .ask-card::before {
+  display: none;
+}
+#viewOverview .ask-card .q {
+  font-family: var(--font);
+  font-size: var(--t-12);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+#viewOverview .ask-card .q::after {
+  content: " \2192";
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+#viewOverview .ask-card .a,
+#viewOverview .ask-card .go {
+  display: none;
+}
+/* General insight flashcard trimmed to two lines (D41) */
+#viewOverview .insight-fact {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---- D38 · General mode has no sidebar column on Overview ---------------- */
+html[data-experience="general"] body[data-tab="overview"] .sidebar {
+  display: none;
+}
+html[data-experience="general"] body[data-tab="overview"] .nav-toggle {
+  display: none !important;
+}
+/* A moved sidebar section leaves its origin empty while on Overview. */
+.sidebar .side-sec.is-stripped {
+  display: none;
+}
+
+/* ---- D40 · details drawer ------------------------------------------------ */
+body.drawer-open {
+  overflow: hidden;
+}
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1550;
+  background: rgba(46, 40, 32, 0.34);
+}
+.drawer-backdrop[hidden],
+.details-drawer[hidden] {
+  display: none !important;
+}
+.details-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1600;
+  width: min(var(--drawer-w), 94vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--hairline-strong);
+  box-shadow: -18px 0 44px rgba(46, 40, 32, 0.18);
+  animation: drawer-in 0.2s ease;
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(18px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 10px 16px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--accent-soft);
+}
+.drawer-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--t-15h);
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+.drawer-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 0 16px;
+}
+.drawer-sec {
+  padding: 12px 16px 6px;
+  border-bottom: 1px solid var(--hairline);
+}
+.drawer-sec:last-child {
+  border-bottom: 0;
+}
+.drawer-h {
+  margin: 0 0 8px;
+  font-size: var(--t-10);
+  font-weight: 700;
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.drawer-slot > .field-row {
+  gap: 10px;
+}
+.drawer-slot .field {
+  margin-bottom: 10px;
+}
+.drawer-slot .field-label {
+  color: var(--ink-soft);
+}
+.drawer-slot select {
+  background-color: var(--surface);
+}
+.details-drawer .map-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 0 10px;
+  margin: 0;
+  border-bottom: 0;
+  background: transparent;
+  overflow: visible;
+  contain: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.details-drawer .map-toolbar .switch-track {
+  background: var(--hairline-strong);
+}
+.details-drawer .map-toolbar .switch input:checked + .switch-track {
+  background: var(--accent);
+}
+.details-drawer .map-toolbar .switch input:checked + .switch-track::after {
+  background: var(--on-accent);
+}
+.details-drawer .map-toolbar .switch-label {
+  color: var(--ink);
+  font-size: var(--t-12);
+}
+.details-drawer .map-toolbar > * {
+  flex: 0 1 auto;
+}
+.details-drawer .map-toolbar .map-ctl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  font-size: var(--t-12);
+  color: var(--ink-soft);
+}
+.details-drawer .map-toolbar .map-ctl select {
+  width: auto;
+  min-width: 170px;
+  max-width: 62%;
+}
+.details-drawer .map-toolbar .switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--ctl-h);
+  margin: 0;
+  font-size: var(--t-12);
+}
+.details-drawer .check {
+  min-height: var(--ctl-h);
+  font-size: var(--t-12);
+}
+.drawer-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+.drawer-export .btn {
+  min-height: var(--ctl-h);
+}
+.drawer-link {
+  font-size: var(--t-12);
+  font-weight: 600;
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.drawer-link:hover {
+  text-decoration: underline;
+}
+.drawer-note {
+  margin: 0 0 8px;
+  font-size: var(--t-11);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.receipt-list {
+  margin: 0;
+}
+.receipt-list .receipt-row {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--hairline);
+  font-size: var(--t-11);
+  line-height: 1.45;
+}
+.receipt-list .receipt-row:last-child {
+  border-bottom: 0;
+}
+.receipt-list dt {
+  color: var(--ink-faint);
+  font-weight: 600;
+}
+.receipt-list dd {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* ---- responsive: stage, strip and drawer on smaller viewports ------------ */
+@media (max-width: 1024px) {
+  /* Tablet / drawer mode: the strip stays one row; the selectors scroll
+     horizontally inside it so the strip never grows into a tall block. */
+  .strip-primary {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .strip-primary::-webkit-scrollbar {
+    display: none;
+  }
+  .strip-primary > * {
+    flex: 0 0 auto;
+  }
+  .context-strip .strip-group {
+    flex-wrap: nowrap;
+  }
+  .strip-primary {
+    /* edge fade hints that more selectors sit off to the right */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+  }
+}
+@media (max-width: 1100px) {
+  .stage-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage-map {
+    position: static;
+  }
+}
+@media (max-width: 760px) {
+  .stage-map .map-rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage-map .map-rail .rail-box {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .stage-map .map-rail .rail-box:last-child {
+    border-bottom: 0;
+  }
+  .stage-map #map {
+    height: 340px;
+  }
+  html[data-experience="general"] body[data-tab="overview"] .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand nav";
+  }
+  .details-drawer {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 80dvh;
+    border-left: 0;
+    border-top: 1px solid var(--hairline-strong);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -18px 44px rgba(46, 40, 32, 0.22);
+    animation: sheet-in 0.2s ease;
+  }
+  .drawer-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-top: 10px;
+  }
+  .details-drawer .map-toolbar .map-ctl select {
+    min-width: 0;
+    max-width: 60%;
+  }
+}
+@media (max-width: 640px) {
+  /* Phone: the primary selectors scroll on their own row, actions below. */
+  #viewOverview .insight-card {
+    flex-wrap: nowrap;
+  }
+  #viewOverview .insight-kicker {
+    width: auto;
+  }
+  #viewOverview .insight-fact {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .context-strip {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 6px 12px;
+  }
+  .strip-actions {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .details-drawer {
+    animation: none;
+  }
+  .strip-more svg {
+    transition: none;
   }
 }

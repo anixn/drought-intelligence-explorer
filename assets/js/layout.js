@@ -1,0 +1,368 @@
+/* ===========================================================================
+ * layout.js — v3 three-zone shell (D37–D41)
+ * ---------------------------------------------------------------------------
+ *  One calm shell above the panels (docs/v3/04-layout-rework.md):
+ *    · context strip  — the primary selectors for the active view, built from
+ *                       the SAME controls (moved by id, never duplicated), so
+ *                       filters.js keeps owning state and every handler;
+ *    · details drawer — secondary controls, exports and the record receipt
+ *                       (right sheet desktop, bottom sheet phone, D40);
+ *    · receipt chips  — baseline · districts · gap policy in the topbar, read
+ *                       from data/metadata.json at runtime (never typed here);
+ *    · indicator proxy— the compact strip select mirrors the sidebar radio
+ *                       group both ways (the sidebar list stays the rich view).
+ *
+ *  Invariants:
+ *    - every existing control id, listener and export contract is unchanged;
+ *      moving a node never re-binds a handler (same element);
+ *    - moving is scoped to the active view and fully restored on leaving it,
+ *      so other tabs keep the sidebar controls exactly as before (P2 scope);
+ *    - the drawer is focus-trapped, closes on Esc, restores focus to its
+ *      trigger, and never holds the only copy of a receipt (R2/R10).
+ * =========================================================================== */
+(function () {
+  "use strict";
+
+  const DIE = (window.DIE = window.DIE || {});
+  const $ = (id) => document.getElementById(id);
+  const t = (key, vars) =>
+    DIE.I18n && DIE.I18n.t ? DIE.I18n.t(key, vars)
+      : (vars ? key.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m)) : key);
+
+  const GEO_IDS = ["extentSelect", "stateSelect", "districtSelect"];
+  const DRAWER_SELECTOR =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  let inited = false;
+  let currentTab = null;
+  let moved = [];          // [{ node, parent, next }]
+  let stripped = [];       // sidebar sections emptied by a move
+  let drawerOpen = false;
+  let lastFocus = null;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[c]));
+  }
+
+  /* ------------------------------------------------------- control moves --- */
+  function moveNodes(nodes, target) {
+    if (!target) return;
+    nodes.forEach((node) => {
+      if (!node || !node.parentNode) return;
+      moved.push({ node: node, parent: node.parentNode, next: node.nextSibling });
+      target.appendChild(node);
+    });
+  }
+
+  function markStripped(sections) {
+    sections.forEach((sec) => {
+      if (sec && stripped.indexOf(sec) === -1) {
+        stripped.push(sec);
+        sec.classList.add("is-stripped");
+      }
+    });
+  }
+
+  function restoreAll() {
+    for (let i = moved.length - 1; i >= 0; i--) {
+      const m = moved[i];
+      try {
+        if (m.next && m.next.parentNode === m.parent) m.parent.insertBefore(m.node, m.next);
+        else m.parent.appendChild(m.node);
+      } catch (e) { /* node tree changed unexpectedly: leave it in place */ }
+    }
+    moved = [];
+    stripped.forEach((sec) => sec.classList.remove("is-stripped"));
+    stripped = [];
+  }
+
+  /* --------------------------------------------------- indicator proxy ----- */
+  function syncIndicatorProxy() {
+    const sel = $("stripIndicatorSelect");
+    const st = DIE.state;
+    if (!sel || !st) return;
+    if (sel.value !== String(st.indicator)) sel.value = String(st.indicator);
+  }
+
+  function buildIndicatorProxy() {
+    const sel = $("stripIndicatorSelect");
+    if (!sel || sel.options.length) return;
+    const list = (DIE.meta && DIE.meta.indicators) || [];
+    list.forEach((ind) => {
+      const o = document.createElement("option");
+      o.value = ind.id;
+      o.textContent = ind.label + " · " + ind.units;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", () => {
+      const id = sel.value;
+      const radio = document.querySelector('#indicatorList input[name="indicator"][value="' + id + '"]');
+      if (radio) {
+        radio.checked = true;
+        // Goes through filters.js' existing delegated handler (indicatorList
+        // change): remembers the month and loads the indicator dataset.
+        radio.dispatchEvent(new Event("change", { bubbles: true }));
+      } else if (DIE.Filters) {
+        DIE.Filters.set({ indicator: id });
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------- receipt ------ */
+  function metaBaseline() {
+    const m = /(\d{4})\s*[-–]\s*(\d{4})/.exec((DIE.meta && DIE.meta.reference_period) || "");
+    return m ? m[1] + "–" + m[2] : "—";
+  }
+  function metaNumber(re) {
+    const m = re.exec((DIE.meta && DIE.meta.spatial_units) || "");
+    return m ? m[1] : null;
+  }
+  function sourceFor(ind) {
+    const id = (ind && ind.id) || "";
+    if (/^spi_/.test(id)) return t("CHIRPS v2.0 precipitation");
+    if (/^spei_/.test(id)) return t("CHIRPS v2.0 + ERA5-Land PET");
+    if (/^soil_moisture/.test(id)) return t("ERA5-Land 0–100 cm soil water");
+    if (/^vci/.test(id)) return t("MODIS MOD13A3 NDVI");
+    return t("Gridded multi-source product");
+  }
+
+  function renderReceipt() {
+    const meta = DIE.meta;
+    if (!meta) return;
+    const baseline = metaBaseline();
+    const nDist = metaNumber(/(\d+)\s+units/);
+    const nStates = metaNumber(/(\d+)\s+states/);
+    const period = meta.period || {};
+    const span = period.start && period.end ? period.start + " – " + period.end : "—";
+    const ind = DIE.indicatorById && DIE.state ? DIE.indicatorById.get(DIE.state.indicator) : null;
+
+    const chipBase = $("chipBaseline");
+    if (chipBase) {
+      chipBase.textContent = t("Baseline {span}", { span: baseline });
+      chipBase.title = t("Reference period") + ": " + (meta.reference_period || "—");
+    }
+    const chipN = $("chipDistricts");
+    if (chipN) {
+      chipN.textContent = nDist ? t("{n} districts", { n: nDist }) : "—";
+      chipN.title = meta.spatial_units || "";
+    }
+    const chipG = $("chipGaps");
+    if (chipG) {
+      chipG.textContent = t("Gaps shown");
+      chipG.title = t("Missing values are never imputed; gaps are shown and counted.");
+    }
+
+    const dl = $("receiptList");
+    if (dl) {
+      const rows = [
+        [t("Source"), sourceFor(ind)],
+        [t("Era"), t("Era B · gridded multi-source product")],
+        [t("Indicator"), ind ? ind.label + " · " + ind.units : "—"],
+        [t("Window"), span],
+        [t("Baseline"), baseline],
+        [t("Coverage"), nDist
+          ? t("{n} districts · {s} states/UTs", { n: nDist, s: nStates || "—" })
+          : "—"],
+        [t("Gaps"), t("Not imputed; shown and counted")],
+      ];
+      dl.innerHTML = rows.map((r) =>
+        '<div class="receipt-row"><dt>' + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"
+      ).join("");
+    }
+  }
+
+  /* ----------------------------------------------------------- drawer ------ */
+  function focusables(root) {
+    if (!root) return [];
+    return Array.prototype.slice.call(root.querySelectorAll(DRAWER_SELECTOR))
+      .filter((el) => el.offsetParent !== null && !el.hidden);
+  }
+
+  function openDrawer() {
+    const drawer = $("detailsDrawer");
+    const back = $("drawerBackdrop");
+    const trigger = $("drawerToggle");
+    if (!drawer || drawerOpen) return;
+    lastFocus = trigger || document.activeElement;
+    drawer.hidden = false;
+    if (back) back.hidden = false;
+    document.body.classList.add("drawer-open");
+    setBackgroundInert(true);
+    if (trigger) trigger.setAttribute("aria-expanded", "true");
+    drawerOpen = true;
+    const f = focusables(drawer);
+    (f[0] || drawer).focus();
+    if (DIE.Telemetry && DIE.Telemetry.track) {
+      try { DIE.Telemetry.track("details_drawer", { open: true, tab: currentTab }); } catch (e) {}
+    }
+  }
+
+  function closeDrawer(refocus) {
+    if (!drawerOpen) return;
+    const drawer = $("detailsDrawer");
+    const back = $("drawerBackdrop");
+    const trigger = $("drawerToggle");
+    if (drawer) drawer.hidden = true;
+    if (back) back.hidden = true;
+    document.body.classList.remove("drawer-open");
+    setBackgroundInert(false);
+    if (trigger) trigger.setAttribute("aria-expanded", "false");
+    drawerOpen = false;
+    if (DIE.Telemetry && DIE.Telemetry.track) {
+      try { DIE.Telemetry.track("details_drawer", { open: false, tab: currentTab }); } catch (e) {}
+    }
+    const back_to = lastFocus;
+    lastFocus = null;
+    if (refocus !== false && back_to && back_to.focus && back_to.offsetParent !== null) {
+      back_to.focus();
+    }
+  }
+
+  function setBackgroundInert(on) {
+    ["topbar", "layout"].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      if (on) el.setAttribute("inert", "");
+      else el.removeAttribute("inert");
+    });
+  }
+
+  function wireDrawer() {
+    const trigger = $("drawerToggle");
+    const close = $("drawerClose");
+    const back = $("drawerBackdrop");
+    if (trigger) {
+      trigger.addEventListener("click", () => {
+        if (drawerOpen) closeDrawer();
+        else openDrawer();
+      });
+    }
+    if (close) close.addEventListener("click", () => closeDrawer());
+    if (back) back.addEventListener("click", () => closeDrawer());
+
+    document.addEventListener("keydown", (e) => {
+      if (!drawerOpen) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeDrawer();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const drawer = $("detailsDrawer");
+      const f = focusables(drawer);
+      if (!f.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = f[0];
+      const last = f[f.length - 1];
+      const inside = drawer.contains(document.activeElement);
+      if (e.shiftKey && (document.activeElement === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------- public ---- */
+  function init() {
+    if (inited) return;
+    inited = true;
+    // The strip hides the long inline labels for geography, so name the
+    // selects directly (translated chrome keys; the sidebar labels remain
+    // for the other tabs).
+    const geoNames = {
+      extentSelect: "Geographic extent",
+      stateSelect: "State / UT",
+      districtSelect: "District",
+    };
+    Object.keys(geoNames).forEach((id) => {
+      const el = $(id);
+      if (el && !el.getAttribute("aria-label")) el.setAttribute("aria-label", t(geoNames[id]));
+    });
+    buildIndicatorProxy();
+    syncIndicatorProxy();
+    wireDrawer();
+    renderReceipt();
+
+    if (DIE.bus && DIE.bus.on) {
+      DIE.bus.on("state", (payload) => {
+        syncIndicatorProxy();
+        const changed = (payload && payload.changed) || [];
+        if (changed.indexOf("indicator") !== -1) renderReceipt();
+      });
+      DIE.bus.on("dataset:loaded", () => {
+        syncIndicatorProxy();
+        renderReceipt();
+      });
+    }
+    document.addEventListener("die:lang", () => {
+      renderReceipt();
+    });
+  }
+
+  /** Apply the per-view control moves; call on every tab entry and mode change. */
+  function sync(tabId) {
+    if (!inited) return;
+    currentTab = tabId || currentTab;
+    restoreAll();
+
+    if (tabId === "overview") {
+      const geoSlot = $("stripGeoSlot");
+      if (geoSlot) {
+        const geoFields = GEO_IDS.map((id) => $(id))
+          .map((sel) => (sel ? sel.closest(".field") : null))
+          .filter(Boolean);
+        // Capture the owning sidebar sections BEFORE moving the nodes: once
+        // moved, closest('.side-sec') would walk the strip instead.
+        const geoOwners = geoFields.map((f) => f.closest(".side-sec"));
+        moveNodes(geoFields, geoSlot);
+        markStripped(geoOwners);
+      }
+
+      const perSlot = $("drawerPeriodSlot");
+      if (perSlot) {
+        const from = $("fromYearSelect");
+        const to = $("toYearSelect");
+        const season = $("seasonSelect");
+        const nodes = [];
+        const row = from && from.closest(".field-row");
+        if (row) {
+          nodes.push(row);
+        } else {
+          const a = from && from.closest(".field");
+          const b = to && to.closest(".field");
+          if (a) nodes.push(a);
+          if (b) nodes.push(b);
+        }
+        const s = season && season.closest(".field");
+        if (s) nodes.push(s);
+        const owners = nodes.map((n) => n.closest(".side-sec"));
+        moveNodes(nodes, perSlot);
+        markStripped(owners);
+        const secP = $("drawerSecPeriod");
+        if (secP) secP.hidden = nodes.length === 0;
+      }
+    } else {
+      const secP = $("drawerSecPeriod");
+      if (secP) secP.hidden = true;
+    }
+
+    if (tabId !== "overview") closeDrawer(false);
+    syncIndicatorProxy();
+  }
+
+  DIE.Layout = {
+    init: init,
+    sync: sync,
+    renderReceipt: renderReceipt,
+    openDrawer: openDrawer,
+    closeDrawer: closeDrawer,
+    isOpen: function () { return drawerOpen; },
+  };
+})();
