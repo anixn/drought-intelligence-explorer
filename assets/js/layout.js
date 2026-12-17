@@ -217,6 +217,45 @@
     });
   }
 
+  /* Hero read-me (D50): small icon beside the full-screen control opens the
+   * complete "How to read it" + provenance as a popover (desktop) or bottom
+   * sheet (phones); only the highlighted one-line gist stays inline. */
+  function wireHeroRead() {
+    const btn = $("heroReadBtn");
+    const panel = $("heroReadPanel");
+    const close = $("heroReadClose");
+    const back = $("heroReadBackdrop");
+    if (!btn || !panel) return;
+    const mq = window.matchMedia("(max-width: 760px)");
+    const setOpen = (open) => {
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      const sheet = mq.matches;
+      if (back) back.hidden = !(open && sheet);
+      document.body.classList.toggle("hero-read-open", open && sheet);
+      panel.setAttribute("aria-modal", open && sheet ? "true" : "false");
+      if (open && close) close.focus();
+      else if (!open) btn.focus();
+    };
+    btn.addEventListener("click", () => setOpen(panel.hidden));
+    if (close) close.addEventListener("click", () => setOpen(false));
+    if (back) back.addEventListener("click", () => setOpen(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !panel.hidden) {
+        e.preventDefault();
+        setOpen(false);
+      }
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (panel.hidden || mq.matches) return;
+      if (panel.contains(e.target) || btn.contains(e.target)) return;
+      setOpen(false);
+    });
+    window.addEventListener("resize", () => {
+      if (!mq.matches && !panel.hidden && back) back.hidden = true;
+    });
+  }
+
   /* ----------------------------------------------------------- drawer ------ */
   /* D40/D42: desktop = anchored popover card under the strip trigger (not a
    * full-height second sidebar); phones <=760 px = modal bottom sheet with the
@@ -420,6 +459,7 @@
     });
     wireStageTabs();
     wireFooter();
+    wireHeroRead();
     buildIndicatorProxy();
     syncIndicatorProxy();
     wireDrawer();

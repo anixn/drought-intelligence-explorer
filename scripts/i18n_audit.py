@@ -40,6 +40,7 @@ ALLOWLIST = {
     "1901–2025", "2015–2100",                  # product year windows (numerals)
     "Legend —",                                # dynamic legend head placeholder
     "हिंदी",                                   # the language control's own label
+    "EN",                                      # language switch code label
     "Era C is", "model simulation",
     ", never a forecast. The same selection also drives the band chart, the map and the events panel.",
     "SQL runs inside your browser on the published Parquet store — nothing is uploaded and no server is involved.",

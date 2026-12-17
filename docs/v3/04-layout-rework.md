@@ -374,3 +374,9 @@ as a bottom sheet (backdrop, Esc/close, focus return — `DIE.Layout.wireFooter`
 
 - Hero: map and matrix side by side (stacked ≤1024 px), combined legend (clusters + correlation ramp), shared read-me + provenance, icon-only full-screen control, PNG export removed.
 - P5: one shell everywhere confirmed — no sidebar on any tab, strip quick actions in both modes, dynamic product-bar hint, anchored popover, District and era-product controls on strip / View options. P6 full gate matrix remains.
+
+## 17. Session 134 — D50 hero mobile + language switch; P6 regression
+
+- Mobile hero: title 19 px, compact legend, gist-only inline note, full read-me + provenance in an info-button panel (icon beside full-screen control).
+- Topbar language: segmented EN | हिंदी pill, active option in accent; EN allowlisted.
+- P6 regression pass: 11 routes clean at 1280, General + 360/1600 hero checks; remaining P6 = full EN/HI × mode × width screenshot matrix and final release checklist.

@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-17w" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-17x" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -219,7 +219,10 @@
             <circle cx="12" cy="12" r="9" />
             <path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z" />
           </svg>
-          <span class="lang-toggle-label" id="langToggleLabel">हिंदी</span>
+          <span class="lang-seg" aria-hidden="true">
+            <span class="lang-seg-opt lang-seg-en">EN</span>
+            <span class="lang-seg-opt lang-seg-hi">हिंदी</span>
+          </span>
         </button>
         <a
           class="top-util"
@@ -1886,6 +1889,21 @@
                     />
                   </svg>
                 </button>
+
+                <button
+                  type="button"
+                  class="btn hero-btn hero-read-btn"
+                  id="heroReadBtn"
+                  aria-expanded="false"
+                  aria-controls="heroReadPanel"
+                  aria-label="How to read this figure"
+                  title="How to read this figure"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 11v6M12 7.5v.5" />
+                  </svg>
+                </button>
               </div>
             </header>
 
@@ -2019,8 +2037,40 @@
             </div>
 
             <div class="hero-notes">
+              <p class="hero-note hero-note-brief">
+                <b>How to read it.</b> Clusters shade states; solid links
+                r &ge; 0.45, dashed rust r &le; &minus;0.20. Matrix: teal =
+                together, rust = opposite, cream = little relation.
+                Correlation is not causation.
+              </p>
+            </div>
+            <div class="hero-read-backdrop" id="heroReadBackdrop" hidden></div>
+            <div
+              class="hero-read-panel"
+              id="heroReadPanel"
+              role="dialog"
+              aria-modal="false"
+              aria-labelledby="heroReadTitle"
+              hidden
+            >
+              <div class="hero-read-head">
+                <span class="footer-title-sm" id="heroReadTitle"
+                  >How to read it</span
+                >
+                <button
+                  type="button"
+                  class="icon-btn"
+                  id="heroReadClose"
+                  aria-label="Close read-me"
+                  title="Close"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              </div>
               <p class="hero-note">
-                <b>How to read it.</b> Each node is one state or union
+<b>How to read it.</b> Each node is one state or union
                 territory, placed at its centroid; states are shaded by their
                 drought-synchrony cluster. The matrix shows all 561 state
                 pairs: teal means the two series move together, rust means
@@ -2031,7 +2081,7 @@
                 does not masquerade as synchrony. Correlation is not causation.
               </p>
               <p class="hero-source">
-                <span
+<span
                   >Era A reconstruction — Drought Atlas of India, Version 2
                   (SPEI-12, December, 1901–2025), area-weighted from the 0.05°
                   grid onto 718 districts and then to the state by district
@@ -6459,7 +6509,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-17w";
+        var ASSET_VERSION = "2026-12-17x";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across
