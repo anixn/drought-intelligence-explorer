@@ -1888,8 +1888,8 @@
   function renderTopbar() {
     const ds = currentDataset();
     const ym = DIE.Filters.dateYm();
-    $('chipDate').textContent = t('View · {v}', { v: ym ? DIE.dates.label(ym) : '—' });
-    $('chipAvail').textContent = t('Availability · {p} valid', { p: ds
+    if ($('chipDate')) $('chipDate').textContent = t('View · {v}', { v: ym ? DIE.dates.label(ym) : '—' });
+    if ($('chipAvail')) $('chipAvail').textContent = t('Availability · {p} valid', { p: ds
       ? (ds.report.completeness * 100).toFixed(1) : '—' });
 
     const note = $('indicatorAvailability');
@@ -1900,7 +1900,7 @@
       note.textContent = fullRecord
         ? t('Available {a} – {b} (full record)', { a: DIE.dates.label(from), b: DIE.dates.label(to) })
         : t('Available {a} – {b} · source record begins {y}', { a: DIE.dates.label(from), b: DIE.dates.label(to), y: from.slice(0, 4) });
-      $('chipAvail').title = ds.indicator.label + ' has valid values from ' +
+      if ($('chipAvail')) $('chipAvail').title = ds.indicator.label + ' has valid values from ' +
         DIE.dates.label(from) + ' to ' + DIE.dates.label(to) + '.';
     }
   }

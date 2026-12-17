@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-17x" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-17y" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -313,31 +313,7 @@
           ><span class="era-dot" aria-hidden="true"></span>Era <b>B</b>
           &middot; Gridded Product</span
         >
-        <span
-          class="chip chip-static"
-          id="chipDataMode"
-          title="Data mode declared in data/metadata.json"
-          >Data mode &middot; —</span
-        >
-        <span class="chip" id="chipUpdated">Updated &middot; —</span>
-        <span class="chip" id="chipDate">View &middot; —</span>
-        <span
-          class="chip"
-          id="chipAvail"
-          title="Valid district-month observations / expected, current indicator"
-          >Availability &middot; —</span
-        >
-        <span
-          class="receipt-group"
-          id="receiptChips"
-          role="group"
-          aria-label="Record receipt"
-        >
-          <span class="chip receipt-chip" id="chipBaseline">—</span>
-          <span class="chip receipt-chip" id="chipDistricts">—</span>
-          <span class="chip receipt-chip" id="chipGaps">—</span>
-        </span>
-      </div>
+        <span class="chip" id="chipUpdated">Updated &middot; —</span></div>
     </header>
 
     <!-- Hover/focus explainer for the product bar, lenses and topbar
@@ -6509,7 +6485,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-17x";
+        var ASSET_VERSION = "2026-12-17y";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across
