@@ -5732,30 +5732,33 @@ input[type="range"] {
 }
 /* The product is the primary destination (Owner 2026-12-14: "a little bit
  * better color that standout tabbar, and tabs as they are primary way people
- * will click"). It is a paper folder tab in the tinted strip: a 10 px rounded
- * top and a 1 px hue outline on the top, left and right edges, with an open
- * bottom that continues into the paper lens row below. The 2 px top accent
- * rule is retired (Owner 2026-12-16, session 117: "I don't like the generic
- * border on rounded tab ... I want top, left and center" — the approved mock
- * shown to the Owner was the 1 px outline, top + left + right, no accent).
- * The 1 px top border is offset by a 1 px smaller top padding so the label
- * keeps the neighbours' baseline; the 1 px negative bottom margin plus a
- * panel-coloured bottom border masks the lens row's top hairline, and z-index
- * keeps that open base above it. The era hue still identifies the product,
- * so R2-era honesty and D10 colour roles are unchanged. */
+ * will click"). It is a **solid product-hue tab** in the tinted strip: 10 px
+ * rounded top corners, ivory text, and a flat base resting on the paper lens
+ * row below. Shape history: the 2 px top accent rule was replaced by a 1 px
+ * hue outline on 2026-12-16 (Owner: "I don't like the generic border on
+ * rounded tab ... I want top, left and center"), and the same day the Owner
+ * asked for "some solid color on highlighted tab as well" and picked the
+ * solid fill (mock B) over an opaque tint — so the active tab is now filled
+ * with `--tg` and the label/years take `--on-accent`. The 1 px border stays
+ * in the same hue as the fill (an invisible seam that keeps the box edges
+ * covered); the 1 px negative bottom margin + `z-index: 2` let the fill mask
+ * the lens row's top hairline so the base sits flat on the paper row. The
+ * top border is offset by a 1 px smaller top padding so the label keeps the
+ * neighbours' baseline. The era hue still identifies the product, so
+ * R2-era honesty and D10 colour roles are unchanged. */
 .tab-group[aria-current="page"] {
   position: relative;
   z-index: 2;
-  color: var(--tg-ink);
-  background: var(--panel);
-  border: 1px solid var(--tg-line);
-  border-bottom-color: var(--panel);
+  color: var(--on-accent);
+  background: var(--tg);
+  border: 1px solid var(--tg);
   padding-top: 6px;
   margin-bottom: -1px;
   box-shadow: none;
 }
 .tab-group[aria-current="page"]:focus-visible {
-  outline-color: var(--tg);
+  /* Ivory ring on the solid hue tab: the hue outline would vanish on the fill. */
+  outline-color: var(--on-accent);
 }
 .tab-nav[data-group="record"],
 .tab-group[data-group="record"],
@@ -5827,8 +5830,9 @@ input[type="range"] {
   color: var(--tg-ink);
 }
 .tab-group[aria-current="page"] .tg-years {
-  /* Hue ink on the paper tab (the tab outline carries the hue). */
-  color: var(--tg-ink);
+  /* Ivory on the solid hue tab, one notch quieter than the name. */
+  color: var(--on-accent);
+  opacity: 0.85;
 }
 .tab-lenses {
   display: flex;
