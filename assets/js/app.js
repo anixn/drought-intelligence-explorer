@@ -880,7 +880,7 @@
     // Contextual export: triggers the active workspace's primary export
     // (reusing the existing, already-instrumented controls).
     $('footExportBtn').addEventListener('click', () => {
-      const map = { overview: 'mapPngBtn', historical: 'tableCsvBtn', events: 'evtCsvBtn', engine: 'elResultCsv' };
+      const map = { overview: 'mapPngBtn', historical: 'tableCsvBtn', events: 'evtCsvBtn', engine: 'elResultCsv', summary: 'sumCsvBtn', crossval: 'cvCsvBtn' };
       const target = map[currentTab];
       if (target && $(target)) { $(target).click(); return; }
       goDoc('doc-g-downloads'); // propagation + docs: export centre

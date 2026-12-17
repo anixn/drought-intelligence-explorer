@@ -9524,11 +9524,9 @@ html[data-experience="general"] .tab-nav {
   background: var(--tg-band, rgba(110, 98, 80, 0.05));
   border-top: 1px solid var(--hairline);
 }
-/* The four Record lenses share the strip (P3); other products keep it hidden
-   until P4/P5 gives them their own primary selectors. */
-body:not([data-tab="overview"]):not([data-tab="historical"]):not([data-tab="events"]):not([data-tab="propagation"]) .context-strip {
-  display: none;
-}
+/* D45: one shell for every tab. The strip is always present (quick actions +
+   More filters & export on every view); product-specific primary selectors
+   join it per tab. */
 #stripPairSlot,
 #stripPeriodSlot {
   display: none;
@@ -9626,11 +9624,8 @@ body[data-tab="propagation"] #stripIndField {
   gap: 4px;
 }
 .strip-quick {
-  display: none;
-  color: var(--ink-soft);
-}
-html[data-experience="general"] .strip-quick {
   display: inline-flex;
+  color: var(--ink-soft);
 }
 .strip-quick:hover {
   color: var(--accent-ink);
@@ -9824,19 +9819,12 @@ html[data-experience="general"] .strip-quick {
   overflow: hidden;
 }
 
-/* ---- D43 · Record lenses carry their controls on the strip, so the left
-   sidebar column is retired on all four Record lenses in both modes; the
-   products that still own a console keep it until P4/P5. ---------------- */
-body[data-tab="overview"] .sidebar,
-body[data-tab="historical"] .sidebar,
-body[data-tab="events"] .sidebar,
-body[data-tab="propagation"] .sidebar {
-  display: none;
-}
-body[data-tab="overview"] .nav-toggle,
-body[data-tab="historical"] .nav-toggle,
-body[data-tab="events"] .nav-toggle,
-body[data-tab="propagation"] .nav-toggle {
+/* ---- D45 · one shell for every tab: the left sidebar column is retired
+   everywhere (markup and JS bindings stay in the DOM); quick actions live in
+   the strip in both modes; the phone topbar has no menu button. ---------- */
+.sidebar,
+.nav-toggle,
+.scrim {
   display: none !important;
 }
 /* A moved sidebar section (or workspace strip) leaves its origin empty. */
@@ -10105,10 +10093,7 @@ body.drawer-open {
   .stage-map #map {
     height: 340px;
   }
-  body[data-tab="overview"] .topbar,
-  body[data-tab="historical"] .topbar,
-  body[data-tab="events"] .topbar,
-  body[data-tab="propagation"] .topbar {
+  .topbar {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "brand nav";
   }
@@ -10177,6 +10162,31 @@ body.drawer-open {
     justify-content: flex-end;
   }
 }
+/* ---- P4 · era-product stage grids (Summary, Atlas, Cross-validation) ----- */
+#viewSummary,
+#viewAtlas,
+#viewCrossval,
+#viewProjections,
+#viewDistrict {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ws-gap);
+}
+#viewSummary .stage-map .proj-map,
+#viewAtlas .stage-map .proj-map,
+#viewCrossval .stage-map .proj-map {
+  height: clamp(320px, calc(100dvh - var(--topbar-h) - 320px), 540px) !important;
+}
+#viewSummary .stage-evidence .panel,
+#viewAtlas .stage-evidence .panel,
+#viewCrossval .stage-evidence .panel {
+  min-width: 0;
+}
+#viewSummary .stage-evidence #sumStateWrap,
+#viewCrossval .stage-evidence #cvMonthlyChart {
+  max-width: 100%;
+}
+
 /* ---- D44 · view-intro hint moves into the product row -------------------- */
 .tab-row {
   display: flex;

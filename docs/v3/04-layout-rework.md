@@ -333,3 +333,17 @@ Owner: *"if indicator are already on the strip what is the purpose of left side 
 - **Events stage (P3 complete):** `evtTimelinePanel` + `evtDetailPanel` on the left (detail opens below the timeline
   when a catalogue row is chosen), `evtDistPanel` + `sensPanel` on the right, `catPanel` (catalogue table) full width
   below. `catPanel` keeps search/year filter/CSV; event definition controls remain in the popover.
+
+## 12. Session 128 — D45 shell consistency + P4 stages
+
+- **No sidebar anywhere:** `.sidebar`, `.nav-toggle` and `.scrim` are hidden on every tab; the context strip is
+  present on every view with **quick actions in both modes** (Docs / Reset / Copy link / Export) and the
+  `More filters & export` popover. Sidebar consoles are retired (Projections Selection panel, Atlas scrubber anchors
+  and the docs navigation remain in their views). Phone topbar is always `brand nav`.
+- **P4 stages built:** Summary (banner + control panel; stage: change map left, trajectory + per-state summary right;
+  caveats below), Atlas (banner; time scrubber panel; stage: reconstruction map left, class shares + reading guide
+  right), Cross-validation (banner + control panel; stage: divergence map left, KPIs + monthly agreement right; district
+  evidence table + caveats below).
+- **Projections and District** receive the same shell (no sidebar, strip, dynamic hint); their stage layouts and
+  strip primary selectors are the next P4 increment.
+- Quick Export routing in `app.js` adds Summary → `sumCsvBtn`, Cross-validation → `cvCsvBtn`.
