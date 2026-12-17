@@ -7,6 +7,10 @@
 > Earth Engine Data Catalog on 2026-12-17. Availability end-dates are the catalog
 > ingestion dates at that moment, not promises. All exports stay with the Owner (R4).
 > Nothing in this file is ingested data yet.
+>
+> **Ratified subset (session 122, 2026-12-17):** the Owner confirmed the
+> 1981→now core layers **C1–C5** — see `docs/v3/03-gridded-stack-config.md` and
+> `config/gee_layers.yaml`. Everything else here is deferred (`M1`–`M7`).
 
 ## 0. Why this direction matters
 

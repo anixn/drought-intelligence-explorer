@@ -1,0 +1,226 @@
+# DIE v3.0 — GEE gridded record: finalized core layer set (C1-C5)
+# Owner ratified 2026-12-17 (session 122). Aligned to the Era B record grid:
+#   724 districts x 1981-01..latest complete Era B month (2026-09 at ratification).
+# Owner executes all GEE exports (R4); this file is the single source of truth for
+# layer ids, assets, bands, aggregation, licences and QA. See
+# docs/v3/03-gridded-stack-config.md for the narrative spec.
+#
+# Spec: docs/v3/03-gridded-stack-config.md
+# Survey: docs/v3/02-gee-gridded-agriculture-survey.md
+
+version: 1
+finalized_on: "2026-12-17"
+status: "ratified core set (C1-C5); extensions M1-M6 deferred"
+
+record:
+  district_grid: "data/districts.csv"
+  districts: 724
+  states_uts: 36
+  start: "1981-01"
+  end: "latest_complete_era_b_month"     # 2026-09 (549 months) as of 2026-11-22
+  join_key: "district_id"
+  baseline_years: [2001, 2020]
+  min_valid_fraction: 0.5
+  gap_policy: "explicit null + qc_flag; never imputed, interpolated or filled (R10)"
+  era_rule: "each product/sensor keeps its own label in `variable`; never silently spliced (R2)"
+  output_root: "data/parquet/gee"
+  catalog_path: "data/parquet/gee/catalog.json"
+  common_columns:
+    monthly: [district_id, state_code, year, month, layer_id, variable, weighting,
+              value_mean, value_median, value_p10, value_p90, anomaly_z,
+              n_pixels, valid_fraction, qc_flag]
+    static: [district_id, state_code, year, layer_id, variable, value,
+             n_pixels, valid_fraction, qc_flag]
+  weighting_values: [all_pixel, cropland, none]
+  qc_flags: [ok, low_coverage, no_data, partial_period, upstream_provisional]
+
+layers:
+
+  # ---------------------------------------------------------------------------
+  - id: C1
+    name: drought_indices
+    role: drought
+    status: existing_era_b
+    export_required: false
+    note: "Already produced by the Era B GEE pipeline; listed to close the 1981->now chain."
+    assets:
+      - id: "UCSB-CHG/CHIRPS/DAILY"
+        bands: [precipitation]
+        scale: 1
+      - id: "ECMWF/ERA5_LAND/MONTHLY_AGGR"
+        bands: [total_precipitation_sum, temperature_2m, potential_evaporation_sum,
+                total_evaporation_sum, volumetric_soil_water_layer_1,
+                volumetric_soil_water_layer_2, volumetric_soil_water_layer_3,
+                volumetric_soil_water_layer_4]
+        scale: 1
+    native_resolution: "0.05 deg (CHIRPS) / 0.1 deg (ERA5-Land)"
+    available:
+      start: "1981-01"
+      end: "present"
+      as_of: "2026-12-17"
+      cadence: monthly
+    available_in_record: "1981-01 -> latest (complete)"
+    variables: [spi_01, spi_03, spi_06, spi_12, spei_01, spei_03, spei_06, spei_12]
+    aggregation: "existing Era B area-weighted district standardisation (unchanged; frozen semantics)"
+    baseline: [1981, 2020]
+    licence: "CHIRPS: public/open; ERA5-Land: Copernicus licence (attribution)"
+    attribution: "UCSB-CHG (Funk et al. 2015); ECMWF ERA5-Land (Muñoz-Sabater et al. 2021)"
+    caveats:
+      - "Do not re-standardise in v3; reuse the frozen Era B indicator files."
+
+  # ---------------------------------------------------------------------------
+  - id: C2
+    name: water_balance
+    role: water
+    status: to_export
+    export_required: true
+    assets:
+      - id: "IDAHO_EPSCOR/TERRACLIMATE"
+        bands:
+          soil: {scale: 0.1, unit: "mm"}
+          def: {scale: 0.1, unit: "mm"}
+          aet: {scale: 0.1, unit: "mm"}
+          pet: {scale: 0.1, unit: "mm"}
+          pdsi: {scale: 0.01, unit: "index"}
+          pr: {scale: 1, unit: "mm"}
+          tmmx: {scale: 0.1, unit: "degC"}
+          tmmn: {scale: 0.1, unit: "degC"}
+        native_resolution: "4638.3 m"
+        cadence: monthly
+        available: {start: "1958-01-01", end: "2024-12-01"}
+    native_resolution: "4638.3 m (~1/24 deg)"
+    available:
+      start: "1958-01"
+      end: "2024-12"
+      as_of: "2026-12-17"
+      cadence: monthly
+    available_in_record: "1981-01 -> 2024-12; gap 2025-01 -> latest until catalogue extends"
+    variables: [soil_mm, def_mm, aet_mm, pet_mm, pdsi, pr_mm, tmmx_c, tmmn_c]
+    weighting: [all_pixel, cropland]
+    anomalies: "anomaly_z for soil_mm, def_mm, aet_mm, pr_mm vs 2001-2020 calendar-month mean/sd"
+    aggregation: "district-month mean, median, p10, p90 over valid pixels; cropland-weighted variant uses C5 mask"
+    baseline: [2001, 2020]
+    licence: "CC0 (public domain)"
+    attribution: "Abatzoglou et al. 2018, TerraClimate, Scientific Data 5:170191"
+    caveats:
+      - "Catalogue note: TerraClimate inherits long-term trends from CRU/JRA parents and should not be used directly for independent trend assessments; report levels and anomalies, not trend claims."
+      - "No splice from another product after 2024-12: post-2024-12 rows are null + no_data until the catalogue extends."
+
+  # ---------------------------------------------------------------------------
+  - id: C3
+    name: vegetation_condition
+    role: farm
+    status: to_export
+    export_required: true
+    assets:
+      - id: "NOAA/CDR/AVHRR/NDVI/V5"
+        bands: [NDVI, QA]
+        scale: 0.0001
+        native_resolution: "5566 m (0.05 deg)"
+        cadence: daily
+        available: {start: "1981-06-24", end: "2013-12-31"}
+        mask: "QA bits: cloud (1), cloud shadow (2), water (3), sunglint (4) must be 0"
+        monthly_method: "monthly mean of valid daily NDVI; require >= 15 valid days (config override allowed only with a decision record)"
+      - id: "MODIS/061/MOD13A3"
+        bands: [NDVI, EVI, SummaryQA]
+        scale: 0.0001
+        native_resolution: "1000 m"
+        cadence: monthly
+        available: {start: "2000-02-01", end: "2026-11-01"}
+        mask: "SummaryQA == 0 (good data)"
+        monthly_method: "native monthly composite"
+    native_resolution: "0.05 deg (AVHRR) / 1 km (MODIS)"
+    available:
+      start: "1981-06-24"
+      end: "present"
+      as_of: "2026-12-17"
+      cadence: monthly
+    available_in_record: "AVHRR 1981-06 -> 2013-12; MODIS 2000-02 -> 2026-11; overlap 2000-02 -> 2013-12"
+    variables: [ndvi_avhrr, ndvi_avhrr_z, ndvi_modis, ndvi_modis_z, evi_modis]
+    weighting: [all_pixel, cropland]
+    anomalies: "anomaly_z = (value - baseline calendar-month mean) / baseline calendar-month sd, baseline 2001-2020"
+    aggregation: "district-month mean, median, p10, p90; sensor kept in the variable name (never merged)"
+    baseline: [2001, 2020]
+    overlap_check: "2000-02..2013-12: report bias, slope and correlation between ndvi_avhrr and ndvi_modis; no pixel blending"
+    licence: "NOAA CDR: public domain, no restrictions; MODIS LP DAAC: no restrictions"
+    attribution: "NOAA CDR Program (AVHRR NDVI v5); NASA LP DAAC MOD13A3 v061"
+    caveats:
+      - "AVHRR record starts 1981-06-24: 1981-01..1981-05 is a shown gap."
+      - "AVHRR geometric/temporal metadata issues listed by the catalogue; orbital drift degraded N-19 late in the record; VIIRS is the provider's primary sensor from 2014 (not in this core set)."
+      - "Late-record AVHRR (2010-2013) is expected to drift relative to MODIS; the overlap report must quantify it before any comparison across the seam."
+
+  # ---------------------------------------------------------------------------
+  - id: C4
+    name: surface_water_extent
+    role: water
+    status: to_export
+    export_required: true
+    assets:
+      - id: "JRC/GSW1_4/MonthlyHistory"
+        bands: [water]
+        encoding: "0 no data, 1 not water, 2 water"
+        native_resolution: "30 m"
+        cadence: monthly
+        available: {start: "1984-03-16", end: "2022-01-01"}
+        note: "454 monthly images, 1984-03 .. 2021-12"
+    available:
+      start: "1984-03-16"
+      end: "2021-12-31"
+      as_of: "2026-12-17"
+      cadence: monthly
+    available_in_record: "1984-03 -> 2021-12; gaps 1981-01..1984-02 and 2022-01->latest"
+    variables: [water_area_km2, water_fraction_district]
+    weighting: [none]
+    aggregation: "district-month sum of water pixels x 0.0009 km2; valid_fraction = pixels with value 1 or 2 / district land pixels"
+    licence: "Copernicus (free use, attribution)"
+    attribution: "Source: EC JRC/Google; Pekel et al. 2016, Nature 540:418-422"
+    caveats:
+      - "Extent proxy only: does not separate reservoir storage, tank, pond and natural water; never equate with groundwater or reservoir storage."
+      - "Ends 2021-12: post-2021 surface water is a shown gap in this core set."
+
+  # ---------------------------------------------------------------------------
+  - id: C5
+    name: cropland_exposure_mask
+    role: exposure
+    status: to_export
+    export_required: true
+    assets:
+      - id: "USGS/GFSAD1000_V1"
+        bands: [landcover]
+        classes: {0: non_cropland, 1: irrigated_major, 2: irrigated_minor, 3: rainfed, 4: rainfed_minor, 5: rainfed_very_minor}
+        native_resolution: "1000 m"
+        available: {start: "2010-01-01", end: "2010-01-01"}
+        note: "Nominal 2010 product built from 2007-2012 data"
+      - id: "ESA/WorldCover/v200"
+        bands: [Map]
+        classes: {40: cropland}
+        native_resolution: "10 m"
+        available: {start: "2021-01-01", end: "2022-01-01"}
+        note: "2021 cross-check for the cropland fraction"
+    available:
+      start: "2010-01-01"
+      end: "2021-12-31"
+      as_of: "2026-12-17"
+      cadence: static (2010 GFSAD; 2021 WorldCover check)
+    available_in_record: "static: 2010 (GFSAD), 2021 (WorldCover cross-check)"
+    variables: [cropland_share, irrigated_share_of_cropland, rainfed_share_of_cropland, cropland_share_2021]
+    weighting: [none]
+    note: "year column = 2010 for GFSAD variables, 2021 for cropland_share_2021"
+    aggregation: "district shares of district area and of cropland area; n_pixels = pixels with data"
+    licence: "USGS public domain; ESA WorldCover CC-BY 4.0"
+    attribution: "USGS GFSAD1000 (Teluguntla et al.); ESA WorldCover 2021 v200"
+    caveats:
+      - "Static snapshot: used as the exposure denominator for C2-C4, not as a time series; label it '2010 cropland mask' on every surface."
+      - "WorldCover 2021 is a cross-check only, not a replacement for GFSAD in the weighting."
+
+# ---------------------------------------------------------------------------
+# Deferred extensions (confirmed in the survey, not part of the 1981->now core).
+# They start after 2000 and would be separate layers, never spliced into C1-C5.
+deferred_extensions:
+  - {id: M1, name: productivity, asset: "MODIS/061/MOD17A3HGF", span: "2001-01 -> 2025-01", cadence: annual}
+  - {id: M2, name: evapotranspiration, asset: "MODIS/061/MOD16A2GF", span: "2000-01 -> 2025-12-27", cadence: 8-day}
+  - {id: M3, name: root_zone_soil_moisture, asset: "NASA/SMAP/SPL4SMGP/008", span: "2015-03-31 -> present", cadence: 3-hourly}
+  - {id: M4, name: land_cover_change, asset: "MODIS/061/MCD12Q1", span: "2001-01 -> 2025-01", cadence: annual}
+  - {id: M5, name: crop_irrigation_snapshot, asset: "ESA/WorldCereal/2021/MODELS/v100", span: "2021", cadence: static}
+  - {id: M6, name: human_exposure_proxies, asset: "WorldPop/GP/100m/R2025A/v1/pop; NOAA/VIIRS/DNB/MONTHLY_V1/VCMSLCFG", span: "2015-2030 / 2014-01 -> 2026-09", cadence: annual/monthly}
+  - {id: M7, name: land_cover_dynamics, asset: "GOOGLE/DYNAMICWORLD/V1", span: "2015-06-27 -> present", cadence: NRT (use seasonal composites)}
