@@ -9434,8 +9434,8 @@ html.hero-pseudo-lock body {
    is untouched (R2/R9/D10). Tokens only — no new colours.
    =========================================================================== */
 :root {
-  --strip-h: 44px; /* context strip minimum height (30 px control + padding) */
-  --drawer-w: 360px; /* desktop right sheet (D40)                             */
+  --strip-h: 42px; /* context strip minimum height (30 px control + padding) */
+  --drawer-w: 380px; /* desktop anchored popover width (D42)                  */
   --ws-gap: 14px; /* workspace / stage stack gap                             */
 }
 
@@ -9496,12 +9496,14 @@ html[data-experience="general"] .topbar .receipt-group .receipt-chip {
     display: none;
   }
 }
-/* Between the phone status row (<=1100 px) and 1700 px the topbar carries the
-   era pill, data-currency chip and (above 1520 px) the receipt chip group.
-   The per-indicator availability chip restates the evidence line inside every
-   view, so it steps aside first and the word mark never truncates. */
+/* Between the phone status row (<=1100 px) and 1700 px the topbar keeps the
+   two honesty chips (era pill + data currency; the receipt group joins above
+   1520 px) and puts the word mark first. The view-date and per-indicator
+   availability chips restate the strip and the evidence line inside every
+   view, so they step aside and the word mark never truncates (D42). */
 @media (max-width: 1700px) {
-  .topbar-status #chipAvail {
+  .topbar-status #chipAvail,
+  .topbar-status #chipDate {
     display: none;
   }
 }
@@ -9518,7 +9520,7 @@ html[data-experience="general"] .tab-nav {
   gap: 6px 12px;
   min-height: var(--strip-h);
   min-width: 0;
-  padding: 6px 14px;
+  padding: 5px 14px;
   background: var(--tg-band, rgba(110, 98, 80, 0.05));
   border-top: 1px solid var(--hairline);
 }
@@ -9530,39 +9532,29 @@ body:not([data-tab="overview"]) .context-strip {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 6px 14px;
+  gap: 6px 8px;
   flex-wrap: wrap;
 }
 .strip-group {
   display: inline-flex;
   align-items: center;
-  gap: 6px 10px;
+  gap: 6px 6px;
   flex-wrap: wrap;
   min-width: 0;
 }
 .strip-group:empty {
   display: none;
 }
-.strip-cap {
-  flex: 0 0 auto;
-  font-size: var(--t-10);
-  font-weight: 700;
-  letter-spacing: var(--track-eyebrow);
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  white-space: nowrap;
-}
-/* The moved fields keep their (accessible) labels in the DOM; the strip shows
-   one group caption instead of repeating long inline labels. */
-#stripGeoSlot .field-label,
-#stripIndField .field-label {
+/* D42 · one quiet row of values: the fields keep their accessible labels in
+   the DOM (and as translated tooltips) without inline labels or captions. */
+.context-strip .field-label {
   display: none;
 }
 .context-strip .field,
 .strip-field {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 0;
   margin: 0;
   min-width: 0;
 }
@@ -9577,12 +9569,14 @@ body:not([data-tab="overview"]) .context-strip {
 }
 .context-strip select {
   width: auto;
-  max-width: 200px;
+  max-width: 170px;
   min-height: var(--ctl-h);
-  padding-top: 4px;
-  padding-bottom: 4px;
+  padding: 4px 22px 4px 8px;
   border-radius: var(--ctl-r, 9px);
-  font-size: var(--t-12);
+  font-size: var(--t-11);
+}
+#stripIndicatorSelect {
+  max-width: 190px;
 }
 .context-strip select:disabled {
   opacity: 0.55;
@@ -9732,38 +9726,19 @@ html[data-experience="general"] .strip-quick {
   gap: var(--ws-gap);
 }
 
-/* ---- Ask-the-record band: four compact question chips (D41) ------------- */
+/* ---- Ask-the-record band: one row of question chips (D41/D42) ----------- */
 #viewOverview .ask-band {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
-}
-#viewOverview .ask-head {
-  display: inline-flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 100%;
-}
-#viewOverview .ask-head p {
-  min-width: 0;
-}
-#viewOverview .ask-head h2 {
-  font-size: var(--t-13);
-  letter-spacing: 0.01em;
-}
-#viewOverview .ask-head p {
-  font-size: var(--t-11);
 }
 #viewOverview .ask-card {
   display: inline-flex;
   flex-direction: row;
   align-items: center;
-  padding: 6px 12px;
+  padding: 4px 11px;
   min-height: var(--ctl-h);
   border-radius: 999px;
   border: 1px solid var(--hairline);
@@ -9774,7 +9749,7 @@ html[data-experience="general"] .strip-quick {
 }
 #viewOverview .ask-card .q {
   font-family: var(--font);
-  font-size: var(--t-12);
+  font-size: var(--t-11);
   font-weight: 600;
   line-height: 1.25;
   color: var(--ink);
@@ -9787,6 +9762,21 @@ html[data-experience="general"] .strip-quick {
 #viewOverview .ask-card .a,
 #viewOverview .ask-card .go {
   display: none;
+}
+#viewOverview .ask-more {
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: var(--t-11);
+  font-weight: 600;
+  color: var(--accent-ink);
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+}
+#viewOverview .ask-more:hover {
+  text-decoration: underline;
 }
 /* General insight flashcard trimmed to two lines (D41) */
 #viewOverview .insight-fact {
@@ -9823,25 +9813,37 @@ body.drawer-open {
   display: none !important;
 }
 .details-drawer {
+  /* D40/D42: an anchored popover card below the strip trigger — progressive
+     disclosure, never a second full-height sidebar. On phones (<=760 px) it
+     becomes the modal bottom sheet (see the media block below). */
   position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  top: calc(var(--topbar-h) + 16px);
+  right: 14px;
   z-index: 1600;
-  width: min(var(--drawer-w), 94vw);
+  width: min(var(--drawer-w), calc(100vw - 24px));
+  max-height: min(72dvh, 640px);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   background: var(--surface);
-  border-left: 1px solid var(--hairline-strong);
-  box-shadow: -18px 0 44px rgba(46, 40, 32, 0.18);
-  animation: drawer-in 0.2s ease;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 12px;
+  box-shadow:
+    0 16px 40px rgba(46, 40, 32, 0.18),
+    0 2px 6px rgba(46, 40, 32, 0.08);
+  animation: pop-in 0.16s ease;
 }
-@keyframes drawer-in {
+@keyframes pop-in {
   from {
-    transform: translateX(18px);
+    transform: translateY(-6px);
   }
   to {
-    transform: translateX(0);
+    transform: translateY(0);
+  }
+}
+@media (min-width: 761px) {
+  .drawer-backdrop {
+    display: none !important;
   }
 }
 @keyframes sheet-in {
@@ -10066,8 +10068,9 @@ body.drawer-open {
     right: 0;
     bottom: 0;
     width: 100%;
+    max-width: none;
     max-height: 80dvh;
-    border-left: 0;
+    border: 0;
     border-top: 1px solid var(--hairline-strong);
     border-radius: 14px 14px 0 0;
     box-shadow: 0 -18px 44px rgba(46, 40, 32, 0.22);
@@ -10085,7 +10088,25 @@ body.drawer-open {
   }
 }
 @media (max-width: 640px) {
-  /* Phone: the primary selectors scroll on their own row, actions below. */
+  /* Phone: the primary selectors scroll on their own row, actions below; the
+     ask chips scroll in one row too instead of stacking five lines. */
+  #viewOverview .ask-band {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+  }
+  #viewOverview .ask-band::-webkit-scrollbar {
+    display: none;
+  }
+  #viewOverview .ask-card,
+  #viewOverview .ask-more {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
   #viewOverview .insight-card {
     flex-wrap: nowrap;
   }

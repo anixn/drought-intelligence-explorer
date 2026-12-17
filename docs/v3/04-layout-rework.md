@@ -2,7 +2,7 @@
 
 **Drought → Water → Farm → Household** · branch `v3-dev` · session 123 · 2026-12-17
 
-> **Status: accepted by the Owner ("go", 2026-12-17) as D37–D41. P1 (shell scaffolding) and P2 (Overview stage) are implemented on `v3-dev` — see §8; P3–P5 await the Owner's review of the Overview.**
+> **Status: accepted by the Owner ("go", 2026-12-17) as D37–D41, amended by D42 (tidy pass, session 125: one-row strip, one-row ask chips, anchored popover instead of a right drawer sheet). P1–P2 are implemented on `v3-dev` — see §8–§9; P3 Record lenses are next.**
 > Brief: `D:\OneDrive\Desktop\Die 3.0.md` (three calm zones, progressive
 > disclosure, map-first stage, task-first navigation). Companion docs:
 > `docs/v3/00-kickoff.md`, `docs/v3/01-data-source-survey.md`,
@@ -282,3 +282,27 @@ Verification (session 124): `consistency_check --check` PASS (1031 facts, 30 sur
 findings, 0 console errors, no horizontal page overflow; indicator proxy ↔ radio sync, reset, extent/state change,
 tab restore, General↔Scientific switch, drawer focus trap (40 Tabs), Esc + focus return exercised. Screenshots:
 `sci-1600e`, `gen-1600e`, `p-sci-360e`, `p-gen-360e`, `hi-1280-drawer`, `p-hi-360` (temp review folder).
+
+## 9. Tidy pass — D42 (session 125, 2026-12-17)
+
+Owner feedback on the first P1–P2 build: too many stacked elements at the start of the page, and the right details
+drawer read as a second sidebar beside the left rail. Applied `Die 3.0.md` (slim single-row top bar, one horizontal
+strip of only the primary selectors, a single *More filters & export* popover, no second column):
+
+- **Strip is one quiet row of values:** `.strip-cap` group captions and inline `.field-label` text are hidden; selects
+  keep their accessible names and gain translated `title` tooltips (set as English keys so `i18n.js` translates and
+  restores them). Selects are 11 px / 170–190 px wide, `--strip-h: 42px`. Result: one row at 1600/1280/768 px
+  (previously 79 px two rows at 1280/1600), scrolling row ≤1024 px, two rows ≤640 px.
+- **Ask band is one row:** four compact question chips (30 px) plus `Or go back to 1901 →`; the heading is `sr-only`
+  and the "Every answer carries its era, window and sample size." guardrail is the band's `title`. One horizontally
+  scrolling row on phones (previously 169 px tall).
+- **Topbar:** `#chipDate` and `#chipAvail` are hidden ≤1700 px (era pill + data currency stay; receipt group above
+  1520 px). The word mark stays full at 1600 px.
+- **Popover instead of a right drawer (amends D40):** on desktop the `More filters & export` panel is an anchored
+  380 px card (max 560 px) below the strip trigger, rounded and shadowed, non-modal (no backdrop/inert/scroll lock;
+  `aria-modal="false"`). It closes on outside click, `Esc`, or when the trigger scrolls out of view; focus returns to
+  the trigger. Phones ≤760 px keep the modal bottom sheet (backdrop, inert, focus trap, 80 dvh).
+- **Sidebar labels:** indicator family headings shortened to Meteorological / Water balance / Land surface
+  (`filters.js` + `hi.json`).
+- Measured at 1600 px: stage top moved 360 → 283 px (Scientific) and → 260 px (General); at 360 px Scientific
+  471 → 334 px. Audits stay at 0 findings; screenshots in the session's `v3-review2` folder.

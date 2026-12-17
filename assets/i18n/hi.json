@@ -65,8 +65,6 @@
     "Post-monsoon (Oct–Dec)": "मानसून बाद (अक्टू.–दिस.)",
     "Pre-monsoon (Mar–May)": "मानसून से पहले (मार्च–मई)",
     "Cold season (Jan–Feb)": "सर्दी (जन.–फ़र.)",
-    "Meteorological — Standardized Precipitation Index": "बारिश (SPI)",
-    "Water balance — SPEI (P − PET)": "पानी का संतुलन (SPEI)",
     "Land surface": "मिट्टी और फ़सल",
     "z-score": "z-score",
     "Era C console": "कालखंड C पैनल",
@@ -789,7 +787,9 @@
     "Gridded multi-source product": "ग्रिड वाला बहु-स्रोत उत्पाद",
     "Era B · gridded multi-source product": "काल B · ग्रिड वाला बहु-स्रोत उत्पाद",
     "{n} districts · {s} states/UTs": "{n} ज़िले · {s} राज्य/केंद्रशासित प्रदेश",
-    "Gaps": "खाली जगह"
+    "Gaps": "खाली जगह",
+    "Meteorological": "मौसम",
+    "Water balance": "पानी का संतुलन"
   },
   "attrs": {
     "Switch to General view": "आसान दृश्य पर जाएँ",

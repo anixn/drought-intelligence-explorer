@@ -174,10 +174,31 @@
   }
 
   /* ----------------------------------------------------------- drawer ------ */
+  /* D40/D42: desktop = anchored popover card under the strip trigger (not a
+   * full-height second sidebar); phones <=760 px = modal bottom sheet with the
+   * backdrop, scroll lock, inert background and focus trap. Both close on Esc
+   * and return focus to the trigger; the popover also closes on outside click
+   * or when its trigger scrolls out of view. */
+  const SHEET_MQ = window.matchMedia("(max-width: 760px)");
+
   function focusables(root) {
     if (!root) return [];
     return Array.prototype.slice.call(root.querySelectorAll(DRAWER_SELECTOR))
       .filter((el) => el.offsetParent !== null && !el.hidden);
+  }
+
+  function placePopover() {
+    const drawer = $("detailsDrawer");
+    const trigger = $("drawerToggle");
+    if (!drawer || !trigger || SHEET_MQ.matches) return;
+    const r = trigger.getBoundingClientRect();
+    const right = Math.max(12, Math.round(window.innerWidth - r.right));
+    const top = Math.max(8, Math.round(r.bottom + 8));
+    drawer.style.top = top + "px";
+    drawer.style.right = right + "px";
+    // A popover card, not a full-height column: cap its height and let the
+    // body scroll inside it.
+    drawer.style.maxHeight = Math.max(220, Math.min(560, Math.round(window.innerHeight - top - 12))) + "px";
   }
 
   function openDrawer() {
@@ -185,17 +206,27 @@
     const back = $("drawerBackdrop");
     const trigger = $("drawerToggle");
     if (!drawer || drawerOpen) return;
+    const sheet = SHEET_MQ.matches;
     lastFocus = trigger || document.activeElement;
     drawer.hidden = false;
-    if (back) back.hidden = false;
-    document.body.classList.add("drawer-open");
-    setBackgroundInert(true);
+    if (sheet) {
+      drawer.style.top = "";
+      drawer.style.right = "";
+      drawer.style.maxHeight = "";
+      if (back) back.hidden = false;
+      document.body.classList.add("drawer-open");
+      setBackgroundInert(true);
+      drawer.setAttribute("aria-modal", "true");
+    } else {
+      drawer.setAttribute("aria-modal", "false");
+      placePopover();
+    }
     if (trigger) trigger.setAttribute("aria-expanded", "true");
     drawerOpen = true;
     const f = focusables(drawer);
     (f[0] || drawer).focus();
     if (DIE.Telemetry && DIE.Telemetry.track) {
-      try { DIE.Telemetry.track("details_drawer", { open: true, tab: currentTab }); } catch (e) {}
+      try { DIE.Telemetry.track("details_drawer", { open: true, tab: currentTab, mode: sheet ? "sheet" : "popover" }); } catch (e) {}
     }
   }
 
@@ -204,6 +235,7 @@
     const drawer = $("detailsDrawer");
     const back = $("drawerBackdrop");
     const trigger = $("drawerToggle");
+    const sheet = SHEET_MQ.matches;
     if (drawer) drawer.hidden = true;
     if (back) back.hidden = true;
     document.body.classList.remove("drawer-open");
@@ -211,7 +243,7 @@
     if (trigger) trigger.setAttribute("aria-expanded", "false");
     drawerOpen = false;
     if (DIE.Telemetry && DIE.Telemetry.track) {
-      try { DIE.Telemetry.track("details_drawer", { open: false, tab: currentTab }); } catch (e) {}
+      try { DIE.Telemetry.track("details_drawer", { open: false, tab: currentTab, mode: sheet ? "sheet" : "popover" }); } catch (e) {}
     }
     const back_to = lastFocus;
     lastFocus = null;
@@ -242,6 +274,31 @@
     if (close) close.addEventListener("click", () => closeDrawer());
     if (back) back.addEventListener("click", () => closeDrawer());
 
+    // Desktop popover: a click anywhere outside dismisses it (the phone sheet
+    // uses the backdrop instead).
+    document.addEventListener("pointerdown", (e) => {
+      if (!drawerOpen || SHEET_MQ.matches) return;
+      const drawer = $("detailsDrawer");
+      const trig = $("drawerToggle");
+      if (drawer && drawer.contains(e.target)) return;
+      if (trig && trig.contains(e.target)) return;
+      closeDrawer(false);
+    });
+
+    const reposition = () => {
+      if (!drawerOpen || SHEET_MQ.matches) return;
+      const trig = $("drawerToggle");
+      if (!trig) return;
+      const r = trig.getBoundingClientRect();
+      if (r.bottom < 4 || r.top > window.innerHeight - 4) {
+        closeDrawer(false);
+        return;
+      }
+      placePopover();
+    };
+    window.addEventListener("resize", reposition);
+    window.addEventListener("scroll", reposition, { passive: true });
+
     document.addEventListener("keydown", (e) => {
       if (!drawerOpen) return;
       if (e.key === "Escape") {
@@ -249,7 +306,9 @@
         closeDrawer();
         return;
       }
-      if (e.key !== "Tab") return;
+      // Modal focus trap applies to the phone bottom sheet only; the desktop
+      // popover is non-modal (Esc / outside click close it).
+      if (e.key !== "Tab" || !SHEET_MQ.matches) return;
       const drawer = $("detailsDrawer");
       const f = focusables(drawer);
       if (!f.length) {
@@ -276,6 +335,8 @@
     // The strip hides the long inline labels for geography, so name the
     // selects directly (translated chrome keys; the sidebar labels remain
     // for the other tabs).
+    // English keys only: i18n.js translates these attributes in Hindi (and
+    // restores them on switching back), so no stale language can stick.
     const geoNames = {
       extentSelect: "Geographic extent",
       stateSelect: "State / UT",
@@ -283,7 +344,17 @@
     };
     Object.keys(geoNames).forEach((id) => {
       const el = $(id);
-      if (el && !el.getAttribute("aria-label")) el.setAttribute("aria-label", t(geoNames[id]));
+      if (!el) return;
+      if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", geoNames[id]);
+      if (!el.getAttribute("title")) el.setAttribute("title", geoNames[id]);
+    });
+    [
+      ["stripIndicatorSelect", "Drought indicator"],
+      ["yearSelect", "Observation year"],
+      ["monthSelect", "Observation month"],
+    ].forEach((pair) => {
+      const el = $(pair[0]);
+      if (el && !el.getAttribute("title")) el.setAttribute("title", pair[1]);
     });
     buildIndicatorProxy();
     syncIndicatorProxy();

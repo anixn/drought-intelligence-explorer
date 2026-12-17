@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-17g" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-17i" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -1220,10 +1220,8 @@
                 role="group"
                 aria-label="Geography"
               >
-                <span class="strip-cap" aria-hidden="true">Geography</span>
               </div>
               <label class="field strip-field" id="stripIndField">
-                <span class="strip-cap" aria-hidden="true">Indicator</span>
                 <span class="field-label">Drought indicator</span>
                 <select
                   id="stripIndicatorSelect"
@@ -1236,11 +1234,6 @@
                 role="group"
                 aria-label="Observation date"
               >
-                <span class="strip-cap" aria-hidden="true"
-                  >Observation date</span
-                >
-                <label class="field strip-field">
-                  <span class="field-label">Year</span>
                   <select id="yearSelect" aria-label="Observation year"></select>
                 </label>
                 <label class="field strip-field">
@@ -1412,16 +1405,14 @@
                workspace that holds the evidence. The cards never re-state a
                number — they point at where the number, its window and its
                sample size live. -->
-          <section class="ask-band" data-x="scientific" aria-labelledby="askHeading">
-            <div class="ask-head">
-              <h2 id="askHeading">Ask the record</h2>
-              <p>
-                Every answer carries its era, window and sample size.
-                <button type="button" class="ask-more" data-ask="atlas">
-                  Or go back to 1901 &rarr;
-                </button>
-              </p>
-            </div>
+          <section
+            class="ask-band"
+            id="askBand"
+            data-x="scientific"
+            aria-labelledby="askHeading"
+            title="Every answer carries its era, window and sample size."
+          >
+            <h2 id="askHeading" class="sr-only">Ask the record</h2>
             <button type="button" class="ask-card" data-ask="latest">
               <span class="q">Where is drought biting right now?</span>
               <span class="a"
@@ -1453,6 +1444,9 @@
                 projections, never forecasts.</span
               >
               <span class="go">Open Future Projections &rarr;</span>
+            </button>
+            <button type="button" class="ask-more" data-ask="atlas">
+              Or go back to 1901 &rarr;
             </button>
           </section>
 
@@ -6418,7 +6412,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-17g";
+        var ASSET_VERSION = "2026-12-17i";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across

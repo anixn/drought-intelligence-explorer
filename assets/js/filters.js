@@ -449,8 +449,8 @@
   }
 
   const FAMILY_LABELS = {
-    spi: 'Meteorological — Standardized Precipitation Index',
-    spei: 'Water balance — SPEI (P − PET)',
+    spi: 'Meteorological',
+    spei: 'Water balance',
     land: 'Land surface'
   };
 
