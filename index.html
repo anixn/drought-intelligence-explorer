@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-18d" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-18g" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -847,21 +847,27 @@
               <span class="tg-name">Atlas</span
               ><span class="tg-years">1901–2025</span>
             </a>
-            <a
-              class="tab-group tab-group-tool"
-              data-x="scientific"
-              href="#engine"
-              data-group="tools"
-              data-tip-title="Engine Lab"
-              data-tip-body="Run SQL directly over the published Parquet store in your browser (DuckDB-WASM): no server, no upload, exact file counts and query timings."
-            >
-              <span class="tg-name">Engine Lab</span
-              ><span class="tg-years">SQL over the record</span>
-            </a>
             </nav>
             <!-- Dynamic intro hint (D44): the active view's vi-hint text and
                  action links move here from its (now hidden) view-intro. -->
             <div class="tab-hint" id="tabHint" aria-live="polite"></div>
+            <!-- D54: utility tools live on their own right-aligned rail, after
+                 a hairline, so they never read as peer eras in the product
+                 strip. The link keeps .tab-group so syncNavGroup() still sets
+                 aria-current; on #engine the lens row stays hidden. -->
+            <nav class="tab-tools" aria-label="Analysis tools">
+              <a
+                class="tab-group tab-group-tool"
+                data-x="scientific"
+                href="#engine"
+                data-group="tools"
+                data-tip-title="Engine Lab"
+                data-tip-body="Run SQL directly over the published Parquet store in your browser (DuckDB-WASM): no server, no upload, exact file counts and query timings."
+              >
+                <span class="tg-name">Engine Lab</span
+                ><span class="tg-years">SQL over the record</span>
+              </a>
+            </nav>
           </div>
           <div class="tab-lenses" id="tabLenses">
             <span class="lens-label" aria-hidden="true">Views</span>
@@ -1321,6 +1327,7 @@
                 title="More filters &amp; export"
               >
                 <span>More filters &amp; export</span>
+                <span class="strip-count" id="drawerCount" hidden></span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M6 9l6 6 6-6" />
                 </svg>
@@ -2307,7 +2314,7 @@
                   aria-label="Search regions"
                 />
                 <button type="button" class="btn btn-ghost" id="tableCsvBtn">
-                  Ranking CSV
+                  Export ranking CSV
                 </button>
               </div>
             </div>
@@ -2570,7 +2577,7 @@
                   <option value="">All years</option>
                 </select>
                 <button type="button" class="btn btn-ghost" id="evtCsvBtn">
-                  Events CSV
+                  Export events CSV
                 </button>
               </div>
             </div>
@@ -2852,7 +2859,7 @@
           </div>
 
           <div class="panel-grid">
-            <section class="panel" id="elStatusPanel" aria-label="Engine status">
+            <section class="panel" id="elStatusPanel" aria-label="Engine status" hidden>
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">Engine status</h2>
@@ -2906,7 +2913,10 @@
           <section class="panel" id="elBuilderPanel" aria-label="Query builder">
             <div class="panel-head">
               <div class="panel-titles">
-                <h2 class="panel-title">Query builder</h2>
+                <div class="note-title-row">
+                  <h2 class="panel-title">Query builder</h2>
+                  <button type="button" class="note-pill" data-note="elStatusPanel" aria-haspopup="dialog" aria-controls="notePop" aria-expanded="false">Engine status</button>
+                </div>
                 <span class="panel-meta">pick a source, window, place and summary — the SQL is written below</span>
               </div>
               <div class="panel-actions">
@@ -3037,7 +3047,7 @@
             </div>
             <div class="el-result-meta" id="elResultMeta" hidden>
               <span id="elResultStats"></span>
-              <button type="button" class="btn btn-ghost" id="elResultCsv">Results CSV</button>
+              <button type="button" class="btn btn-ghost" id="elResultCsv">Export results CSV</button>
             </div>
             <div class="table-scroll el-result-wrap" id="elResultWrap" hidden>
               <table class="comp-table" id="elResultTable">
@@ -3434,7 +3444,7 @@
                 <div class="proj-field">
                   <span class="proj-label">Download</span>
                   <button type="button" class="btn btn-ghost" id="sumCsvBtn">
-                    Export CSV
+                    Export summary CSV
                   </button>
                 </div>
                 <div class="proj-field">
@@ -3454,7 +3464,10 @@
 <section class="panel" id="sumMapPanel" aria-label="Drought change and agreement map">
               <div class="panel-head">
                 <div class="panel-titles">
-                  <h2 class="panel-title">Model agreement &amp; drought change vs the 1981–2014 baseline</h2>
+                  <div class="note-title-row">
+                    <h2 class="panel-title">Model agreement &amp; drought change vs the 1981–2014 baseline</h2>
+                    <button type="button" class="note-pill" data-note="sumCaveatPanel" aria-haspopup="dialog" aria-controls="notePop" aria-expanded="false">How to read this</button>
+                  </div>
                   <span class="panel-meta" id="sumMapMeta">—</span>
                 </div>
               </div>
@@ -3551,14 +3564,14 @@
             </div>
           </div>
 
-<section class="panel" id="sumCaveatPanel" aria-label="Reading guide and caveats">
+<section class="panel" id="sumCaveatPanel" aria-label="Reading guide and caveats" hidden>
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">How to read this surface</h2>
                   <span class="panel-meta">interpretation guardrails</span>
                 </div>
               </div>
-              <ul class="table-help" id="sumCaveats" style="margin: 10px 16px; padding-left: 18px">
+              <ul class="table-help" id="sumCaveats">
                 <li>
                   <b>Projections are simulations, not forecasts</b> (Era C,
                   QDM-bias-corrected CMIP6, 8-model committed subset): no model
@@ -3601,7 +3614,7 @@
                   follow-up (O14/E16).
                 </li>
               </ul>
-              <p class="ev-verify" style="margin: 4px 16px 12px">
+              <p class="ev-verify">
                 How these numbers are made:
                 <a href="#data/k-methodology/method-era-c">Era-C chain</a> ·
                 <a href="#data/k-methodology/method-events">event rule</a> ·
@@ -3689,7 +3702,10 @@
 <section class="panel" id="atlasMapPanel" aria-label="Atlas choropleth">
               <div class="panel-head">
                 <div class="panel-titles">
-                  <h2 class="panel-title">Reconstruction map</h2>
+                  <div class="note-title-row">
+                    <h2 class="panel-title">Reconstruction map</h2>
+                    <button type="button" class="note-pill" data-note="atlasCaveatPanel" aria-haspopup="dialog" aria-controls="notePop" aria-expanded="false">How to read this</button>
+                  </div>
                   <span class="panel-meta" id="atlasMapMeta">—</span>
                 </div>
               </div>
@@ -3717,14 +3733,14 @@
               <p class="table-help" id="atlasShareNote"></p>
             </section>
 
-<section class="panel" id="atlasCaveatPanel" data-span="half" aria-label="Reading guide">
+<section class="panel" id="atlasCaveatPanel" data-span="half" aria-label="Reading guide" hidden>
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">How to read this surface</h2>
                   <span class="panel-meta">interpretation guardrails</span>
                 </div>
               </div>
-              <ul class="table-help" id="atlasCaveats" style="margin: 10px 16px; padding-left: 18px">
+              <ul class="table-help" id="atlasCaveats">
                 <li>
                   <b>Era A is a reconstruction</b> built from the Drought Atlas
                   of India (SPEI at 1/4/12-month scales) — attribution and
@@ -3812,7 +3828,7 @@
                 <div class="proj-field">
                   <span class="proj-label">Download</span>
                   <button type="button" class="btn btn-ghost" id="cvCsvBtn">
-                    Export CSV
+                    Export comparison CSV
                   </button>
                 </div>
                 <div class="proj-field">
@@ -3828,7 +3844,10 @@
 <section class="panel" id="cvMapPanel" aria-label="Agreement and divergence map">
               <div class="panel-head">
                 <div class="panel-titles">
-                  <h2 class="panel-title">Where the two records diverge</h2>
+                  <div class="note-title-row">
+                    <h2 class="panel-title">Where the two records diverge</h2>
+                    <button type="button" class="note-pill" data-note="cvCaveatPanel" aria-haspopup="dialog" aria-controls="notePop" aria-expanded="false">How to read this</button>
+                  </div>
                   <span class="panel-meta" id="cvMapMeta">&mdash;</span>
                 </div>
               </div>
@@ -3899,14 +3918,14 @@
               <p class="table-help" id="cvTableNote"></p>
             </section>
 
-<section class="panel" id="cvCaveatPanel" aria-label="Reading guide and caveats">
+<section class="panel" id="cvCaveatPanel" aria-label="Reading guide and caveats" hidden>
               <div class="panel-head">
                 <div class="panel-titles">
                   <h2 class="panel-title">How to read this surface</h2>
                   <span class="panel-meta">interpretation guardrails</span>
                 </div>
               </div>
-              <ul class="table-help" id="cvCaveats" style="margin: 10px 16px; padding-left: 18px">
+              <ul class="table-help" id="cvCaveats">
                 <li>
                   <b>Disagreement is expected and is the content.</b> The two
                   records use different precipitation and PET chains and are
@@ -4367,7 +4386,7 @@
             <div class="guide-body">
               <div class="guide-actions">
                 <button type="button" class="btn btn-ghost" data-dl="userguide">
-                  Download guide (Markdown)
+                  Download user guide (Markdown)
                 </button>
               </div>
               <p class="about-lead">
@@ -4860,7 +4879,7 @@
               </div>
               <div class="panel-actions">
                 <button type="button" class="btn btn-ghost" id="methDocBtn">
-                  Download full methodology (Markdown)
+                  Download methodology (Markdown)
                 </button>
               </div>
             </summary>
@@ -5737,7 +5756,7 @@
               </p>
               <div class="guide-actions">
                 <button type="button" class="btn btn-ghost" data-dl="sqlguide">
-                  Download the SQL guide (Markdown)
+                  Download SQL guide (Markdown)
                 </button>
                 <a class="btn btn-ghost" href="data/parquet/catalog.json">catalog.json</a>
               </div>
@@ -6252,6 +6271,14 @@ LIMIT 15;</pre>
         <h2 class="drawer-title" id="drawerTitle">More filters &amp; export</h2>
         <button
           type="button"
+          class="drawer-reset"
+          id="drawerResetBtn"
+          title="Reset all filters to their defaults"
+        >
+          Reset
+        </button>
+        <button
+          type="button"
           class="icon-btn drawer-close"
           id="drawerClose"
           aria-label="Close details"
@@ -6349,7 +6376,7 @@ LIMIT 15;</pre>
               id="mapPngBtn"
               title="Export the current map view as PNG"
             >
-              Export PNG
+              Export map PNG
             </button>
             <a class="drawer-link" href="#data" data-doc="doc-g-downloads"
               >Downloads &amp; citation &rarr;</a
@@ -6366,6 +6393,31 @@ LIMIT 15;</pre>
         </section>
       </div>
     </aside>
+
+    <!-- ============ EPISTEMIC NOTE POPOVER (D54) ============
+         Reading guides / caveats (Summary, Atlas, Cross-validation) and the
+         Engine status stay on the canvas as compact amber pills beside their
+         panel title. The pill opens the ORIGINAL panel here (same node, same
+         ids, same text), so writers like #sumSeamVal and #elInitBtn keep
+         working; Esc, the close button or an outside click returns it, hidden,
+         to its origin. -->
+    <div class="note-pop" id="notePop" role="dialog" aria-modal="false" hidden>
+      <div class="note-pop-bar">
+        <span class="note-pop-dot" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="icon-btn note-pop-close"
+          id="notePopClose"
+          aria-label="Close"
+          title="Close"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="note-pop-body" id="notePopBody"></div>
+    </div>
 
     <!-- toast stack -->
     <div
@@ -6492,7 +6544,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-18d";
+        var ASSET_VERSION = "2026-12-18g";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across

@@ -380,3 +380,14 @@ as a bottom sheet (backdrop, Esc/close, focus return — `DIE.Layout.wireFooter`
 - Mobile hero: title 19 px, compact legend, gist-only inline note, full read-me + provenance in an info-button panel (icon beside full-screen control).
 - Topbar language: segmented EN | हिंदी pill, active option in accent; EN allowlisted.
 - P6 regression pass: 11 routes clean at 1280, General + 360/1600 hero checks; remaining P6 = full EN/HI × mode × width screenshot matrix and final release checklist.
+
+## 18. Session 138 — D54 design-philosophy pass (steps 1–5)
+
+Owner's five-step pass applied without removing content or changing data/SQL.
+
+1. **Breakpoints:** all 760px phone media blocks and layout.js matchMedia checks move to **820 px** (25 CSS blocks + coarse-pointer/topnav short-label queries + 4 JS checks), so the drawer/tablet state changes at one predictable width.
+2. **Analysis vs utilities:** ERA_TABS = {projections, summary, atlas, crossval} and TOOL_TABS = {engine} join the product bar; Engine Lab moves into the right-aligned .tab-tools rail (hairline separator, hidden in General), separated from analytical tabs.
+3. **Epistemic visibility:** How to read this / Engine status amber .note-pill buttons in each panel title row open the shared #notePop dialog (popover on desktop, bottom sheet ≤820 px, focus return); caveat/status panels are hidden until opened, never deleted and no longer buried in View options. .panel-grid.is-stripped hiding is removed.
+4. **Drawer:** #drawerCount badge on More filters & export reflects active non-default filters (geography once; Extent/State/District counted as one), #drawerResetBtn resets every drawer filter; watchBreakpoint listens to both the media-query change and 
+esize; drawer fields use one label-above-input layout on the compact control scale.
+5. **Export verbs:** Export … for data/product actions, Download … (Markdown) for documentation, Copy citation; footer keeps short stable Export with workspace tooltip. Hindi keys updated for every renamed string; cache token 2026-12-18g.

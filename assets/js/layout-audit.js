@@ -129,7 +129,9 @@
     const lenses = $('tabLenses');
     if (!bar || !groups) return { findings, ok: true, detail: 'no tab bar' };
 
-    const active = groups.querySelector('.tab-group[aria-current="page"]');
+    // D54: the active destination can sit in the product strip or on the
+    // separated tool rail; its lens row (if any) must still agree with it.
+    const active = bar.querySelector('.tab-group[aria-current="page"]');
     const group = active ? active.dataset.group : null;
 
     // N1 — the visible lens row belongs to the active product.

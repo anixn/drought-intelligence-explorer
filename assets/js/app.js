@@ -573,10 +573,10 @@
     // five-across rail stays even at the 10.5 px floor; the workspace name
     // moves into the tooltip and accessible name.
     const titles = {
-      overview: 'Map PNG', historical: 'Ranking CSV',
-      events: 'Events CSV', propagation: 'Downloads', engine: 'Results CSV',
-      projections: 'Downloads', summary: 'Summary CSV',
-      crossval: 'Comparison CSV', district: 'District CSV', data: 'Downloads'
+      overview: 'map PNG', historical: 'ranking CSV',
+      events: 'events CSV', propagation: 'downloads', engine: 'results CSV',
+      projections: 'downloads', summary: 'summary CSV',
+      crossval: 'comparison CSV', district: 'district CSV', data: 'downloads'
     };
     const exportName = titles[tabId] || 'Export';
     const lbl = $('footExportLabel');
@@ -3599,23 +3599,23 @@
       '<div class="dl-card"><div class="dl-title">Region extract — long format</div>' +
       '<div class="dl-desc">All districts of the current region, full monthly record, with classification and equal-area district statistics. Includes a reproducibility metadata header (indicator, geography, periods, export date, methodology).</div>' +
       '<div class="dl-meta" data-meta="region">—</div>' +
-      '<div class="dl-actions"><button class="btn btn-solid" data-dl="region">Download CSV</button></div></div>' +
+      '<div class="dl-actions"><button class="btn btn-solid" data-dl="region">Export region CSV</button></div></div>' +
 
       '<div class="dl-card"><div class="dl-title">Selected indicator dataset</div>' +
       '<div class="dl-desc">The distributed wide-format matrix (districts × months) for the current indicator, exactly as loaded.</div>' +
       '<div class="dl-meta">CSV · ~0.9 MB</div>' +
-      '<div class="dl-actions"><button class="btn" data-dl="indicator">Download file</button></div></div>' +
+      '<div class="dl-actions"><button class="btn" data-dl="indicator">Export indicator CSV</button></div></div>' +
 
       '<div class="dl-group-title">Statistical summaries (CSV · analysis period)</div>' +
       '<div class="dl-card"><div class="dl-title">District drought statistics</div>' +
       '<div class="dl-desc">Per-district statistics over the selected analysis period: mean, extremes, drought months and frequency, event count (complete and censored), durations, cumulative severity, worst event, completeness. Metadata header included.</div>' +
       '<div class="dl-meta" data-meta="summary">—</div>' +
-      '<div class="dl-actions"><button class="btn" data-dl="summary">Download CSV</button></div></div>' +
+      '<div class="dl-actions"><button class="btn" data-dl="summary">Export statistics CSV</button></div></div>' +
 
       '<div class="dl-card"><div class="dl-title">Drought event catalogue</div>' +
       '<div class="dl-desc">Every identified event (runs analysis, default methodology) in the current region and period: district, onset, termination, duration, maximum intensity, cumulative severity, censoring flag, recovery months. Metadata header included.</div>' +
       '<div class="dl-meta" data-meta="events">—</div>' +
-      '<div class="dl-actions"><button class="btn" data-dl="events">Download CSV</button></div></div>' +
+      '<div class="dl-actions"><button class="btn" data-dl="events">Export events CSV</button></div></div>' +
 
       '<div class="dl-card"><div class="dl-title">Precomputed summaries (shipped)</div>' +
       '<div class="dl-desc">Reproducibility cross-checks shipped with the build: drought events (SPI-6, runs analysis) and state statistics.</div>' +
@@ -3628,7 +3628,7 @@
       '<div class="dl-group-title">Analysis metadata</div>' +
       '<div class="dl-card"><div class="dl-title">Reproducibility metadata (JSON)</div>' +
       '<div class="dl-desc">Complete record of the current analysis state: indicator, geography, observation and analysis periods, reference period, methodology settings, dataset provenance, export timestamp.</div>' +
-      '<div class="dl-actions"><button class="btn" data-dl="metaJson">Download JSON</button></div></div>' +
+      '<div class="dl-actions"><button class="btn" data-dl="metaJson">Export metadata JSON</button></div></div>' +
 
       '<div class="dl-group-title">Spatial exports</div>' +
       '<div class="dl-card"><div class="dl-title">District boundaries (GeoJSON)</div>' +
@@ -3644,19 +3644,19 @@
       '<div class="dl-group-title">Documentation</div>' +
       '<div class="dl-card"><div class="dl-title">User guide (Markdown)</div>' +
       '<div class="dl-desc">Quick start, a map of the five workspaces, a plain-language explanation of every table and chart, uncertainty caveats and keyboard navigation — the same content as the in-app guide.</div>' +
-      '<div class="dl-actions"><button class="btn" data-dl="userguide">Download docs/user-guide.md</button></div></div>' +
+      '<div class="dl-actions"><button class="btn" data-dl="userguide">Download user guide (Markdown)</button></div></div>' +
       '<div class="dl-card"><div class="dl-title">Methodology &amp; data sources (Markdown)</div>' +
       '<div class="dl-desc">Full indicator definitions, classification thresholds, standardization, aggregation, event identification, missing-data policy and limitations; data-source register.</div>' +
-      '<div class="dl-actions"><button class="btn" data-dl="methodology">Download docs/methodology.md</button>' +
-      '<button class="btn" data-dl="datasources">Download docs/data-sources.md</button></div></div>' +
+      '<div class="dl-actions"><button class="btn" data-dl="methodology">Download methodology (Markdown)</button>' +
+      '<button class="btn" data-dl="datasources">Download data sources (Markdown)</button></div></div>' +
       '<div class="dl-card"><div class="dl-title">SQL guide (Markdown)</div>' +
       '<div class="dl-desc">The Parquet store field reference: file layout, identifier vocabularies, missing-data rules and copy-paste queries for Engine Lab, Python or R - the same content as Documentation P.</div>' +
-      '<div class="dl-actions"><button class="btn" data-dl="sqlguide">Download docs/sql-guide.md</button></div></div>' +
+      '<div class="dl-actions"><button class="btn" data-dl="sqlguide">Download SQL guide (Markdown)</button></div></div>' +
 
       '<div class="dl-group-title">Citation</div>' +
       '<div class="cite-box">' + citationText() + '\n' + datasetCitation() + '</div>' +
       '<div class="dl-actions"><button class="btn" data-dl="cite">Copy citation</button>' +
-      '<button class="btn" data-dl="sharecard">Share card (PNG)</button></div>';
+      '<button class="btn" data-dl="sharecard">Export share card (PNG)</button></div>';
 
     container.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-dl]');

@@ -39,6 +39,10 @@
   let stripped = [];       // sidebar sections emptied by a move
   let drawerOpen = false;
   let lastFocus = null;
+  // D54: shared epistemic note popover — one open at a time.
+  let noteOpen = false;
+  let noteTrigger = null;
+  let noteSource = null;   // { node, parent, next } of the panel while shown
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
@@ -184,7 +188,7 @@
   }
 
   /* ----------------------------------------------------------- footer ------ */
-  /* Phones (<=760 px): the app footer shrinks to one info icon that opens the
+  /* Phones/tablets (<=820 px): the app footer shrinks to one info icon that opens the
    * compact footer panel as a bottom sheet (backdrop, Esc, focus return). */
   function wireFooter() {
     const foot = $("appFooter");
@@ -192,7 +196,7 @@
     const close = $("footerClose");
     const back = $("footerBackdrop");
     if (!foot || !btn) return;
-    const mq = window.matchMedia("(max-width: 760px)");
+    const mq = window.matchMedia("(max-width: 820px)");
     const setOpen = (open) => {
       if (open && !mq.matches) return;
       foot.classList.toggle("is-open", open);
@@ -226,7 +230,7 @@
     const close = $("heroReadClose");
     const back = $("heroReadBackdrop");
     if (!btn || !panel) return;
-    const mq = window.matchMedia("(max-width: 760px)");
+    const mq = window.matchMedia("(max-width: 820px)");
     const setOpen = (open) => {
       panel.hidden = !open;
       btn.setAttribute("aria-expanded", String(open));
@@ -258,11 +262,11 @@
 
   /* ----------------------------------------------------------- drawer ------ */
   /* D40/D42: desktop = anchored popover card under the strip trigger (not a
-   * full-height second sidebar); phones <=760 px = modal bottom sheet with the
+   * full-height second sidebar); phones/tablets <=820 px = modal bottom sheet with the
    * backdrop, scroll lock, inert background and focus trap. Both close on Esc
    * and return focus to the trigger; the popover also closes on outside click
    * or when its trigger scrolls out of view. */
-  const SHEET_MQ = window.matchMedia("(max-width: 760px)");
+  const SHEET_MQ = window.matchMedia("(max-width: 820px)");
 
   function focusables(root) {
     if (!root) return [];
@@ -306,6 +310,7 @@
     }
     if (trigger) trigger.setAttribute("aria-expanded", "true");
     drawerOpen = true;
+    updateDrawerCount();
     const f = focusables(drawer);
     (f[0] || drawer).focus();
     if (DIE.Telemetry && DIE.Telemetry.track) {
@@ -344,10 +349,119 @@
     });
   }
 
+  /* ------------------------------------------- drawer filter count (D54) --- */
+  /* Counts the non-default analysis choices currently held inside the drawer
+   * (what the trigger opens). Display toggles/exports are presentation, not
+   * filters; the indicator is preserved by reset and not counted. On phones
+   * the primary strip lives in the sheet, so its choices count too. */
+  function yearBounds() {
+    const ds = DIE.datasets && DIE.datasets.get && DIE.datasets.get(DIE.state.indicator);
+    const p = (DIE.meta && DIE.meta.period) || {};
+    const yMin = ds && ds.availableFrom ? +String(ds.availableFrom).slice(0, 4) : +String(p.start || "1981").slice(0, 4);
+    const yMax = ds && ds.availableTo ? +String(ds.availableTo).slice(0, 4) : +String(p.end || "2025").slice(0, 4);
+    return { yMin: yMin, yMax: yMax };
+  }
+
+  function drawerFilterCount() {
+    const drawer = $("detailsDrawer");
+    const st = DIE.state;
+    if (!drawer || !st) return 0;
+    const inside = (el) => !!(el && drawer.contains(el));
+    let n = 0;
+    // Geography (inside the sheet on phones): one choice even when a district
+    // selection fills extent + state + district together.
+    const ext = $("extentSelect"), stateSel = $("stateSelect"), distSel = $("districtSelect");
+    if ((ext && inside(ext) && ext.value !== "india") ||
+        (stateSel && inside(stateSel) && st.stateId) ||
+        (distSel && inside(distSel) && st.districtId)) n++;
+    // Shared analysis period (Overview popover; phones all tabs)
+    const from = $("fromYearSelect"), to = $("toYearSelect"), season = $("seasonSelect");
+    if (inside(from) || inside(to) || inside(season)) {
+      const b = yearBounds();
+      if (inside(from) && +st.period.from !== b.yMin) n++;
+      if (inside(to) && +st.period.to !== b.yMax) n++;
+      if (inside(season) && st.period.season !== "all") n++;
+    }
+    // Observation month = one choice when it differs from the reading default
+    const yearSel = $("yearSelect"), monthSel = $("monthSelect");
+    if (inside(yearSel) || inside(monthSel)) {
+      const ds = DIE.datasets && DIE.datasets.get && DIE.datasets.get(st.indicator);
+      if (ds && DIE.Filters && DIE.Filters.defaultDateIdx &&
+          st.dateIdx !== DIE.Filters.defaultDateIdx(ds)) n++;
+    }
+    // Event definition
+    const minDur = $("evtMinDur"), thr = $("evtThreshold");
+    if (inside(minDur) && minDur.value !== "3") n++;
+    if (inside(thr) && thr.value !== "default") n++;
+    // Projections: scenario radio group (counts once) + custom window years
+    const projSc = document.querySelector('input[name="projScenario"]:checked');
+    if (projSc && inside(projSc) && projSc.value !== "ssp245") n++;
+    const pFrom = $("projFromYear"), pTo = $("projToYear");
+    const pWrap = pFrom && pFrom.closest("#projCustomYears");
+    if (inside(pFrom) && inside(pTo) && pWrap && !pWrap.hidden) {
+      if (+pFrom.value !== 2026 || +pTo.value !== 2040) n++;
+    }
+    // Summary: scenario radio group
+    const sumSc = document.querySelector('input[name="sumScenario"]:checked');
+    if (sumSc && inside(sumSc) && sumSc.value !== "ssp245") n++;
+    return n;
+  }
+
+  function updateDrawerCount() {
+    const btn = $("drawerToggle");
+    if (!btn) return;
+    const cnt = drawerFilterCount();
+    const badge = $("drawerCount");
+    if (badge) {
+      badge.hidden = cnt === 0;
+      badge.textContent = cnt ? String(cnt) : "";
+    }
+    btn.classList.toggle("has-count", cnt > 0);
+    const base = t("More filters & export");
+    const label = cnt ? t("{label} · {n} active filters", { label: base, n: cnt }) : base;
+    if (btn.getAttribute("aria-label") !== label) btn.setAttribute("aria-label", label);
+    if (btn.getAttribute("title") !== label) btn.setAttribute("title", label);
+  }
+
+  /** One-click Reset inside the popover: the canonical shared reset plus the
+   *  tab-local filter controls the popover holds (event definition, projection
+   *  scenario + custom years, summary scenario), through their own handlers. */
+  function resetDrawerFilters() {
+    const drawer = $("detailsDrawer");
+    if (!drawer) return;
+    const inside = (el) => !!(el && drawer.contains(el));
+    const minDur = $("evtMinDur"), thr = $("evtThreshold");
+    if (inside(minDur) || inside(thr)) {
+      if (minDur) minDur.value = "3";
+      if (thr) thr.value = "default";
+      if (minDur) minDur.dispatchEvent(new Event("change", { bubbles: true }));
+      else if (thr) thr.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    const projSc = document.querySelector('input[name="projScenario"][value="ssp245"]');
+    if (projSc && inside(projSc) && !projSc.checked) {
+      projSc.checked = true;
+      projSc.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    const pFrom = $("projFromYear"), pTo = $("projToYear");
+    if (inside(pFrom) && inside(pTo) && (pFrom.value !== "2026" || pTo.value !== "2040")) {
+      pFrom.value = "2026";
+      pTo.value = "2040";
+      pFrom.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    const sumSc = document.querySelector('input[name="sumScenario"][value="ssp245"]');
+    if (sumSc && inside(sumSc) && !sumSc.checked) {
+      sumSc.checked = true;
+      sumSc.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (DIE.Filters && DIE.Filters.reset) DIE.Filters.reset();
+    updateDrawerCount();
+  }
+
   function wireDrawer() {
     const trigger = $("drawerToggle");
     const close = $("drawerClose");
     const back = $("drawerBackdrop");
+    const reset = $("drawerResetBtn");
     if (trigger) {
       trigger.addEventListener("click", () => {
         if (drawerOpen) closeDrawer();
@@ -356,6 +470,12 @@
     }
     if (close) close.addEventListener("click", () => closeDrawer());
     if (back) back.addEventListener("click", () => closeDrawer());
+    if (reset) reset.addEventListener("click", resetDrawerFilters);
+    const drawer = $("detailsDrawer");
+    if (drawer) {
+      drawer.addEventListener("change", updateDrawerCount);
+      drawer.addEventListener("input", updateDrawerCount);
+    }
 
     // Desktop popover: a click anywhere outside dismisses it (the phone sheet
     // uses the backdrop instead).
@@ -411,6 +531,126 @@
     });
   }
 
+  /* ------------------------------------------------- epistemic note popover --- */
+  /* D54: pills beside a panel title open the original caveat/reading panel
+   * (or Engine status) in one shared popover. The node is moved, never
+   * cloned, so its ids, listeners and async writers keep working; closing
+   * returns it hidden to its origin. Esc, outside click and the close button
+   * dismiss; focus returns to the pill. */
+  function placeNote() {
+    const pop = $("notePop");
+    if (!pop || !noteOpen) return;
+    if (SHEET_MQ.matches) {
+      pop.style.left = "";
+      pop.style.right = "";
+      pop.style.top = "";
+      pop.style.maxHeight = "";
+      return;
+    }
+    const trig = noteTrigger;
+    if (!trig) return;
+    const r = trig.getBoundingClientRect();
+    const w = Math.min(430, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(r.left, window.innerWidth - 12 - w));
+    const popH = Math.min(pop.scrollHeight || 300, 560);
+    let top = r.bottom + 8;
+    if (top + Math.min(popH, 260) > window.innerHeight - 12 &&
+        r.top - 8 - Math.min(popH, 400) >= 8) {
+      top = r.top - 8 - Math.min(popH, 400);
+    }
+    top = Math.max(8, top);
+    pop.style.left = Math.round(left) + "px";
+    pop.style.right = "auto";
+    pop.style.top = Math.round(top) + "px";
+    pop.style.maxHeight = Math.max(180, Math.min(560, window.innerHeight - top - 12)) + "px";
+  }
+
+  function openNote(panelId, trigger) {
+    const pop = $("notePop");
+    const body = $("notePopBody");
+    const panel = $(panelId);
+    if (!pop || !body || !panel) return;
+    if (noteOpen) closeNote(false);
+    noteSource = { node: panel, parent: panel.parentNode, next: panel.nextSibling };
+    noteTrigger = trigger || null;
+    body.appendChild(panel);
+    panel.hidden = false;
+    pop.hidden = false;
+    noteOpen = true;
+    if (noteTrigger) noteTrigger.setAttribute("aria-expanded", "true");
+    const heading = panel.querySelector(".panel-title");
+    if (heading) {
+      const hid = heading.id || (panel.id + "Heading");
+      heading.id = hid;
+      pop.setAttribute("aria-labelledby", hid);
+    }
+    placeNote();
+    const close = $("notePopClose");
+    if (close) close.focus();
+    if (DIE.Telemetry && DIE.Telemetry.track) {
+      try { DIE.Telemetry.track("note_popover", { panel: panelId, tab: currentTab, open: true }); } catch (e) {}
+    }
+  }
+
+  function closeNote(refocus) {
+    if (!noteOpen) return;
+    const pop = $("notePop");
+    const src = noteSource;
+    const trig = noteTrigger;
+    if (src && src.node) {
+      try {
+        src.node.hidden = true;
+        if (src.next && src.next.parentNode === src.parent) src.parent.insertBefore(src.node, src.next);
+        else if (src.parent) src.parent.appendChild(src.node);
+      } catch (e) { /* ignore */ }
+    }
+    if (pop) pop.hidden = true;
+    noteOpen = false;
+    noteSource = null;
+    noteTrigger = null;
+    if (trig) trig.setAttribute("aria-expanded", "false");
+    if (refocus !== false && trig && trig.focus && trig.offsetParent !== null) trig.focus();
+    if (DIE.Telemetry && DIE.Telemetry.track) {
+      try { DIE.Telemetry.track("note_popover", { tab: currentTab, open: false }); } catch (e) {}
+    }
+  }
+
+  function wireNotes() {
+    document.querySelectorAll("[data-note]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const panelId = btn.getAttribute("data-note");
+        if (!panelId) return;
+        if (noteOpen && noteTrigger === btn) closeNote();
+        else openNote(panelId, btn);
+      });
+    });
+    const close = $("notePopClose");
+    if (close) close.addEventListener("click", () => closeNote());
+    document.addEventListener("keydown", (e) => {
+      if (!noteOpen || e.key !== "Escape") return;
+      e.preventDefault();
+      closeNote();
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (!noteOpen) return;
+      const pop = $("notePop");
+      if (pop && pop.contains(e.target)) return;
+      if (e.target && e.target.closest && e.target.closest("[data-note]")) return;
+      closeNote(false);
+    });
+    const reposition = () => {
+      if (!noteOpen) return;
+      if (SHEET_MQ.matches) { placeNote(); return; }
+      const trig = noteTrigger;
+      if (!trig) return;
+      const r = trig.getBoundingClientRect();
+      if (r.bottom < 4 || r.top > window.innerHeight - 4) { closeNote(false); return; }
+      placeNote();
+    };
+    window.addEventListener("resize", reposition);
+    window.addEventListener("scroll", reposition, { passive: true });
+  }
+
   /* ------------------------------------------------------------- public ---- */
   function init() {
     if (inited) return;
@@ -460,39 +700,58 @@
     wireStageTabs();
     wireFooter();
     wireHeroRead();
+    let lastMobile = MOBILE_MQ.matches;
     const onMobileChange = () => {
+      lastMobile = MOBILE_MQ.matches;
       closeDrawer(false);
       sync(currentTab);
     };
-    if (MOBILE_MQ.addEventListener) MOBILE_MQ.addEventListener("change", onMobileChange);
-    else if (MOBILE_MQ.addListener) MOBILE_MQ.addListener(onMobileChange);
+    // The media-query change event is the primary trigger; the resize
+    // listener is the safety net for engines/emulation that only update
+    // matches on the next frame (never leave a half-adapted tablet state).
+    const watchBreakpoint = () => {
+      if (MOBILE_MQ.matches === lastMobile) return;
+      onMobileChange();
+    };
+    if (MOBILE_MQ.addEventListener) MOBILE_MQ.addEventListener("change", watchBreakpoint);
+    else if (MOBILE_MQ.addListener) MOBILE_MQ.addListener(watchBreakpoint);
+    window.addEventListener("resize", watchBreakpoint);
     buildIndicatorProxy();
     syncIndicatorProxy();
     wireDrawer();
+    wireNotes();
     renderReceipt();
 
     if (DIE.bus && DIE.bus.on) {
       DIE.bus.on("state", (payload) => {
         syncIndicatorProxy();
+        updateDrawerCount();
         const changed = (payload && payload.changed) || [];
         if (changed.indexOf("indicator") !== -1) renderReceipt();
       });
       DIE.bus.on("dataset:loaded", () => {
         syncIndicatorProxy();
+        updateDrawerCount();
         renderReceipt();
       });
     }
     document.addEventListener("die:lang", () => {
       renderReceipt();
+      updateDrawerCount();
     });
+    updateDrawerCount();
   }
 
   /* Per-view shell moves (P3): the four Record lenses share geography + the
    indicator select (or the propagation pair) + the analysis period on the
    strip; secondary Event-definition controls move into the popover. */
   const RECORD_TABS = { overview: 1, historical: 1, events: 1, propagation: 1, district: 1 };
-  const ERA_TABS = { projections: 1, summary: 1, atlas: 1, crossval: 1, engine: 1 };
-  const MOBILE_MQ = window.matchMedia("(max-width: 760px)");
+  // D54: data/analysis products only. Utility tools (Engine Lab) are a
+  // separate group so the product bar never presents them as peer eras.
+  const ERA_TABS = { projections: 1, summary: 1, atlas: 1, crossval: 1 };
+  const TOOL_TABS = { engine: 1 };
+  const SHELL_TABS = Object.assign({}, RECORD_TABS, ERA_TABS, TOOL_TABS);
+  const MOBILE_MQ = window.matchMedia("(max-width: 820px)");
 
   function moveGeoToStrip() {
     const geoSlot = $("stripGeoSlot");
@@ -568,11 +827,12 @@
     if (!inited) return;
     const changed = tabId && tabId !== currentTab;
     currentTab = tabId || currentTab;
+    closeNote(false);
     restoreAll();
     updateTabHint(currentTab);
     toggleDrawerSections(tabId);
 
-    if (RECORD_TABS[tabId] || ERA_TABS[tabId]) {
+    if (SHELL_TABS[tabId]) {
       if (RECORD_TABS[tabId]) moveGeoToStrip();
       const nodes = RECORD_TABS[tabId] && tabId !== "district" ? periodNodes() : [];
       if (tabId === "overview") {
@@ -604,12 +864,12 @@
       if (tabId === "district") {
         // District keeps geography + indicator + year/month on the strip.
       }
-      if (ERA_TABS[tabId]) {
+      if (ERA_TABS[tabId] || TOOL_TABS[tabId]) {
         // D48 · era products: primary selects on the strip, secondary
         // controls (scenario, custom years) in the popover's View options.
         const viewSlot = $("stripViewSlot");
         const ids = {
-          projections: ["projVariable", "projStatistic", "projWindow", "projGeography"],
+          projections: ["projGeography", "projVariable", "projWindow", "projStatistic"],
           summary: ["sumVariable", "sumWindow", "sumMetric"],
           atlas: ["atlasVariable", "atlasMonth"],
           crossval: ["cvVariable", "cvMetric"],
@@ -639,21 +899,16 @@
         } else if (tabId === "summary") {
           const sc = document.querySelector("#sumControlPanel .proj-scenario");
           if (sc) opts.push(sc);
-          if ($("sumCaveatPanel")) opts.push($("sumCaveatPanel"));
           markStripped([$("sumControlPanel")]);
         } else if (tabId === "atlas") {
           const share = document.querySelector("#atlasControlPanel [data-share]");
           const shareField = share && share.closest(".proj-field");
           if (shareField) opts.push(shareField);
-          if ($("atlasCaveatPanel")) opts.push($("atlasCaveatPanel"));
         } else if (tabId === "crossval") {
-          if ($("cvCaveatPanel")) opts.push($("cvCaveatPanel"));
           markStripped([$("cvControlPanel")]);
         } else if (tabId === "engine") {
-          if ($("elStatusPanel")) opts.push($("elStatusPanel"));
-          if ($("elCatalogPanel")) opts.push($("elCatalogPanel"));
-          const st = $("elStatusPanel");
-          markStripped([st && st.closest(".panel-grid")]);
+          // D54: Engine status lives in the note popover and the Catalog
+          // stays inline; View options only carries view/display choices.
         }
         if (optSlot && opts.length) {
           moveNodes(opts, optSlot);
@@ -676,7 +931,7 @@
       }
     }
 
-    /* Mobile (<=760 px): one-row ribbon. Primary filters + quick actions move
+    /* Mobile/tablet (<=820 px): one-row ribbon. Primary filters + quick actions move
        into the More filters & export sheet so the strip is never two rows. */
     const qRow = $("drawerQuickRow");
     if (qRow) qRow.hidden = true;
@@ -704,8 +959,9 @@
     }
 
     if (changed && drawerOpen) closeDrawer(false);
-    if (!RECORD_TABS[tabId] && !ERA_TABS[tabId]) closeDrawer(false);
+    if (!SHELL_TABS[tabId]) closeDrawer(false);
     syncIndicatorProxy();
+    updateDrawerCount();
   }
 
   /* D44 · the active view's intro hint + action links live in the product row
