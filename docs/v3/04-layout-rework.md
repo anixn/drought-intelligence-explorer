@@ -455,6 +455,9 @@ valid months (50%)" / "15% of months in the analysis period…")* should be unde
 - **Indicators:** `.dp-strip` is a fixed 2-column tile grid (5×2) inside the stage; skeleton states unchanged; strip note is plain language.
 - **Responsive:** brief stacks below 820 px, status tile becomes a horizontal strip on phones; era cards stack at ≤1100 px; `layout.js`
   re-centres the active lens tab after a breakpoint-resize (navAudit N5 fixed for desktop→phone resize on District profile).
+- **Readability polish (Owner):** `.dp-line` body copy raised to 15 px (lead 19 px; 18 px on phones), bold key terms in the lead take
+  the surface accent-ink, the status tile gets a 3 px edge in the data class colour, and all plain-language sentences drop em dashes
+  (colons, commas, full stops). Cache `2026-12-18q`.
 - **Hindi footer label:** `syncSidebar` now writes `DIE.I18n.t('Export')` directly (no flash of English while the observer pass is pending).
 - **Verification:** 25-check focused browser pass (near-normal Sep 2026 SPI-6, extreme Jul 2002 SPI-3, VCI Feb 2002, Hindi, 360 px stack,
   navigation/panel audits, zero console errors) green; full 88-cell matrix clean; static gates PASS.

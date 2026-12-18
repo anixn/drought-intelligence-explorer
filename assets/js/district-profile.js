@@ -140,7 +140,7 @@
       (viaEngine ? " · 10 indicators" : " · loaded indicators only");
     note.textContent = viaEngine
       ? "Each tile is the same index used on the maps for this month. Click one to switch the dashboard to it. Missing values are left blank, never filled in."
-      : "The SQL engine is unavailable in this session, so only indicators already loaded can be shown — nothing is invented.";
+      : "The SQL engine is unavailable in this session, so only indicators already loaded can be shown; nothing is invented.";
   }
 
   /* ---- headline answer -------------------------------------------------- */
@@ -171,19 +171,19 @@
 
     // One plain-language sentence explaining what the class means.
     let meaning =
-      "Conditions are close to what is usual for this time of year — neither unusually dry nor unusually wet.";
+      "Conditions are close to what is usual for this time of year: neither unusually dry nor unusually wet.";
     if (/extreme/.test(lower)) {
-      meaning = "This is an extreme month for the district — conditions are far outside what is usual for this time of year.";
+      meaning = "This is an extreme month for the district. Conditions are far outside what is usual for this time of year.";
     } else if (/severe/.test(lower)) {
-      meaning = "This is a severe month for the district — conditions are well outside what is usual for this time of year.";
+      meaning = "This is a severe month for the district. Conditions are well outside what is usual for this time of year.";
     } else if (/moderate/.test(lower)) {
-      meaning = "Conditions are moderately below normal — clearly outside what is usual for this time of year.";
+      meaning = "Conditions are moderately below normal: clearly outside what is usual for this time of year.";
     } else if (/mild/.test(lower)) {
-      meaning = "Conditions are slightly below normal — a little below what is usual for this time of year.";
+      meaning = "Conditions are slightly below normal: a little below what is usual for this time of year.";
     } else if (/near normal|normal vegetation/.test(lower)) {
-      meaning = "Conditions are close to what is usual for this time of year — neither unusually dry nor unusually wet.";
+      meaning = "Conditions are close to what is usual for this time of year: neither unusually dry nor unusually wet.";
     } else if (/favourable/.test(lower)) {
-      meaning = "Conditions are favourable — better than usual for this time of year.";
+      meaning = "Conditions are favourable: better than usual for this time of year.";
     } else if (/wet|moist/.test(lower)) {
       meaning = "Conditions are wetter than usual for this time of year.";
     }
@@ -193,8 +193,8 @@
     const isVci = /vci|vegetation/i.test(idText);
     const isSma = /sma|soil moisture/i.test(idText);
     const rankHalf = isVci
-      ? "About half of the months on record had weaker vegetation than this one, and about half stronger — a typical month for the district."
-      : "About half of the months on record were drier than this one, and about half wetter — a typical month for the district.";
+      ? "About half of the months on record had weaker vegetation than this one, and about half stronger, a typical month for the district."
+      : "About half of the months on record were drier than this one, and about half wetter, a typical month for the district.";
     const rankLow = isVci
       ? "Vegetation conditions this month are poorer than in about {pct}% of months on record."
       : (isSma ? "Soil moisture this month is lower than in about {pct}% of months on record."
@@ -225,24 +225,24 @@
       const bands = isVci ? {
         subject: "vegetation stress", line: "fell into vegetation stress",
         none: "Over the period analysed, no month fell into vegetation stress.",
-        rare: "Over the period analysed, vegetation stress was rare here — about 1 month in {n} fell into vegetation stress.",
-        occasional: "Over the period analysed, vegetation stress was not unusual here — about 1 month in {n} fell into vegetation stress.",
-        common: "Over the period analysed, vegetation stress was common here — about 1 month in {n} fell into vegetation stress.",
-        regular: "Over the period analysed, vegetation stress was regular here — about 1 month in {n} fell into vegetation stress.",
+        rare: "Over the period analysed, vegetation stress was rare here: about 1 month in {n} fell into vegetation stress.",
+        occasional: "Over the period analysed, vegetation stress was not unusual here: about 1 month in {n} fell into vegetation stress.",
+        common: "Over the period analysed, vegetation stress was common here: about 1 month in {n} fell into vegetation stress.",
+        regular: "Over the period analysed, vegetation stress was regular here: about 1 month in {n} fell into vegetation stress.",
       } : (isSma ? {
         subject: "dry soil conditions", line: "fell below the soil-moisture threshold",
         none: "Over the period analysed, no month fell below the soil-moisture threshold.",
-        rare: "Over the period analysed, dry soil conditions were rare here — about 1 month in {n} fell below the soil-moisture threshold.",
-        occasional: "Over the period analysed, dry soil conditions were not unusual here — about 1 month in {n} fell below the soil-moisture threshold.",
-        common: "Over the period analysed, dry soil conditions were common here — about 1 month in {n} fell below the soil-moisture threshold.",
-        regular: "Over the period analysed, dry soil conditions were a regular feature here — about 1 month in {n} fell below the soil-moisture threshold.",
+        rare: "Over the period analysed, dry soil conditions were rare here: about 1 month in {n} fell below the soil-moisture threshold.",
+        occasional: "Over the period analysed, dry soil conditions were not unusual here: about 1 month in {n} fell below the soil-moisture threshold.",
+        common: "Over the period analysed, dry soil conditions were common here: about 1 month in {n} fell below the soil-moisture threshold.",
+        regular: "Over the period analysed, dry soil conditions were a regular feature here: about 1 month in {n} fell below the soil-moisture threshold.",
       } : {
         subject: "drought-level dryness", line: "reached the drought threshold",
         none: "Over the period analysed, no month reached the drought threshold.",
-        rare: "Over the period analysed, drought-level dryness was rare here — about 1 month in {n} reached the drought threshold.",
-        occasional: "Over the period analysed, drought-level dryness was not unusual here — about 1 month in {n} reached the drought threshold.",
-        common: "Over the period analysed, drought-level dryness was common here — about 1 month in {n} reached the drought threshold.",
-        regular: "Over the period analysed, drought-level dryness was a regular feature here — about 1 month in {n} reached the drought threshold.",
+        rare: "Over the period analysed, drought-level dryness was rare here: about 1 month in {n} reached the drought threshold.",
+        occasional: "Over the period analysed, drought-level dryness was not unusual here: about 1 month in {n} reached the drought threshold.",
+        common: "Over the period analysed, drought-level dryness was common here: about 1 month in {n} reached the drought threshold.",
+        regular: "Over the period analysed, drought-level dryness was a regular feature here: about 1 month in {n} reached the drought threshold.",
       });
       if (dp <= 0) {
         freqKey = bands.none;
@@ -259,7 +259,7 @@
     const lines = [];
     if (!finite) {
       lines.push('<span class="dp-line dp-lead">' + t(
-        'In <b>{date}</b>, <b>{district}</b> has no recorded value for {indicator} — missing values are never filled in.',
+        'In <b>{date}</b>, <b>{district}</b> has no recorded value for {indicator}. Missing values are never filled in.',
         { date: esc(dateLabel(ym)), district: esc(d.name), indicator: esc(ind.label) }) + '</span>');
     } else {
       lines.push('<span class="dp-line dp-lead">' + t(
@@ -274,6 +274,7 @@
     // Friendly status tile (class colour comes from the data classification).
     const statusEl = $("dpStatus");
     if (statusEl) {
+      statusEl.style.borderLeftColor = finite && c ? c.color : "";
       statusEl.innerHTML = finite
         ? '<span class="dp-status-k">' + esc(t("This month")) + "</span>" +
           '<span class="dp-status-pill" style="background:' + esc(c.color) + ";color:" +
@@ -498,7 +499,7 @@
         "</b>, bias = <b>" + signed(row.bias, 2) + " z</b>, RMSD " + num(row.rmsd, 2) +
         " z, seam SD <b>±" + num(row.sd_diff, 2) + " z</b> (SPEI-12).";
     } else {
-      aEl.innerHTML = "No Atlas grid cells for this district (documented ocean mask) — " +
+      aEl.innerHTML = "No Atlas grid cells for this district (documented ocean mask); " +
         "Era A context is absent, never imputed (R10).";
     }
   }
@@ -543,7 +544,7 @@
       ") for the month selected above; trend and events cover the analysis period (" +
       period.from + "–" + period.to +
       (period.season === "all" ? "" : ", " + (SEASON_LABEL[period.season] || period.season)) +
-      "). Era A (Atlas) and Era C (projections) are context only — never spliced into this record (R2).";
+      "). Era A (Atlas) and Era C (projections) are context only, never spliced into this record (R2).";
 
     renderHeadline(d, ds, stats);
     renderEvents(d, ds, stats);
