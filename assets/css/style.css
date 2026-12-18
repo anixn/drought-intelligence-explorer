@@ -8701,15 +8701,16 @@ body[data-lang="hi"] .vi-detail p {
   --exp-soft: rgba(143, 81, 39, 0.12);
   --exp-line: rgba(143, 81, 39, 0.35);
   /* Header chrome stays derived from --exp rather than adding a second literal
-     hue: the wash is the clay mixed into the paper, the edge a 45 % clay
-     hairline. Owner 2026-12-14: "add more subtle colour on header of general,
-     current colour is too aggressive" - the full clay slab becomes a quiet
-     warm band. Fallbacks are existing palette tokens, so a browser without
-     color-mix still gets a warm (if plainer) header. */
+     hue: the wash is the clay mixed into the paper, the edge a clay hairline.
+     Owner 2026-12-14: "add more subtle colour on header of general, current
+     colour is too aggressive"; Owner 2026-12-18: "still a little strong" —
+     reduced to a 6 % tint + 24 % edge so the header reads as warm paper with
+     a faint clay cast. Fallbacks are existing palette tokens, so a browser
+     without color-mix still gets a warm (if plainer) header. */
   --exp-wash: var(--surface-2);
-  --exp-wash: color-mix(in srgb, var(--exp) 12%, var(--panel));
+  --exp-wash: color-mix(in srgb, var(--exp) 6%, var(--panel));
   --exp-edge: var(--hairline-strong);
-  --exp-edge: color-mix(in srgb, var(--exp) 45%, var(--hairline));
+  --exp-edge: color-mix(in srgb, var(--exp) 24%, var(--hairline));
 }
 /* body-level override so it wins over body[data-tab] (D22) while in General */
 html[data-experience="general"] body {
@@ -8894,8 +8895,12 @@ html[data-experience="general"] .tab-group[aria-current="page"]:focus-visible {
   }
 }
 @media (max-width: 820px) {
+  /* General keeps the same two-column phone header as Scientific
+     (brand | utilities): the former 38 px first column squeezed the General
+     word mark out of its cell, leaving only the droplet icon visible. */
   html[data-experience="general"] .topbar {
-    grid-template-columns: 38px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand nav";
   }
 }
 /* ===========================================================================
@@ -10167,15 +10172,57 @@ body.drawer-open {
     flex: 0 0 auto;
     white-space: nowrap;
   }
+  /* Phones: the "Did you know" card becomes a two-row card. The kicker and
+     the next button share the top row, the fact gets the full width below
+     instead of being squeezed between them on one cramped line. */
   #viewOverview .insight-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "kicker next" "fact fact";
+    align-items: center;
     flex-wrap: nowrap;
+    gap: 6px 10px;
+    padding: 10px 10px 11px 13px;
+    margin-bottom: 12px;
+    border-radius: 12px;
   }
   #viewOverview .insight-kicker {
+    grid-area: kicker;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     width: auto;
+    font-size: var(--t-10);
+    line-height: 1.2;
+  }
+  #viewOverview .insight-kicker::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.8;
+  }
+  #viewOverview .insight-next {
+    grid-area: next;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border: 1px solid var(--accent-line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--accent-ink);
   }
   #viewOverview .insight-fact {
-    flex: 1 1 auto;
+    grid-area: fact;
+    flex: 0 0 auto;
     min-width: 0;
+    font-size: var(--t-13);
+    line-height: 1.55;
+    color: var(--ink);
   }
   .context-strip {
     flex-wrap: wrap;

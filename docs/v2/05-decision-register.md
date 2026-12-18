@@ -91,6 +91,12 @@
 
 | **D58** | **v3 UI shell merged into live master under current version 2.x; agriculture/socio-economic data collection workbook delivered (Owner 2026-12-18)** | All v3-dev UI/shell/Engine Lab/District profile progress is merged into `master` (fast-forward) without a version bump or release tag; metadata stays `2.1.0`, data unchanged. Owner is collecting the data needed for the combined agriculture + socio-economic tab using the single-file workbook `D:/OneDrive/Desktop/DIE_v3_Agriculture_SocioEconomic_Data_Template.xlsx` (README, 724-district crosswalk, DES APY, ICRISAT tables, MGNREGA, VIIRS, cross-sections, GEE C2–C5 schemas, data inventory, column dictionary); v3.0 substantive build (`#impact`, crosswalk/ingest, GEE runs, District & Farm Brief) resumes after the data arrives next week. |
 
+| **D59** | **General view mobile polish (Owner 2026-12-18)** | (1) Keep the General word mark visible below 820 px: the phone header uses
+the same two-column grid as Scientific (`brand | utilities`); the earlier 38 px first column squeezed the name to the icon only. (2) The General
+header wash is softened from 12 % to 6 % clay over paper (edge 45 % → 24 %), retaining the mode identity without a strong tan band. (3) On phones
+≤640 px the "Did you know" card becomes a two-row grid: accent-dot kicker + 34 px round next button on the first row, the fact full width below at
+13 px with 1.55 line height. |
+
 **Amendment cross-references (Owner memo docs/v2/06, 2026-11-15):** E14 extends the D1/D4 projections module with event analytics (Tier-1 confirmation = OD9); E16 is a sensitivity study *under* C3, never a replacement; O13 is a sensitivity run *under* D (IMD primary unchanged); E18/O14/O15 are analytical layers under safeguard rules (association ≠ causation; definitions registered before shipping). Task amendments: M2.1 `genealogy:` field (family-collapsed agreement display), M2.11 tail checks (Q–Q + p90/p95 by region/season), M2.9 sub-pixel transparency list (≤ 2 grid cells flagged + CSV), M4.3 FDR view mandatory. Backlog promotions: O02, O03 → Tier 1; F08 superseded by E18; O07 → O15. Process amendments: CI gate, per-era Zenodo deposits (software DOI stays one deposit), README freshness badge, `scripts/reproduce_figures.py`.
 
 ## 2. Method choices (C1–C7) — with v1.0-continuity resolutions
