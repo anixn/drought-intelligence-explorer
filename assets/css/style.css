@@ -8696,10 +8696,10 @@ body[data-lang="hi"] .vi-detail p {
    separately, and never touches data colour (R2/R9/D10).
    =========================================================================== */
 :root {
-  --exp: #8f5127;                        /* General: warm clay "field" chrome (Owner 2026-12-13: "some earthy warm color") */
-  --exp-ink: #6f3d1c;
-  --exp-soft: rgba(143, 81, 39, 0.12);
-  --exp-line: rgba(143, 81, 39, 0.35);
+  --exp: #8a5a3c;                        /* General: muted earthy clay "field" chrome (Owner 2026-12-13 "some earthy warm color"; 2026-12-18 tab-group refined) */
+  --exp-ink: #693f24;
+  --exp-soft: rgba(138, 90, 60, 0.12);
+  --exp-line: rgba(138, 90, 60, 0.35);
   /* Header chrome stays derived from --exp rather than adding a second literal
      hue: the wash is the clay mixed into the paper, the edge a clay hairline.
      Owner 2026-12-14: "add more subtle colour on header of general, current
@@ -8769,8 +8769,8 @@ html[data-experience="general"] .tab-group {
   --tg-ink: var(--exp-ink);
   --tg-soft: var(--exp-soft);
   --tg-line: var(--exp-line);
-  --tg-hair: rgba(143, 81, 39, 0.24);
-  --tg-band: rgba(143, 81, 39, 0.075);
+  --tg-hair: rgba(138, 90, 60, 0.24);
+  --tg-band: rgba(138, 90, 60, 0.075);
 }
 /* The lens row inherits the single General chrome hue, not the era palette:
  * in General there is one product and one clay identity (D27). */
@@ -8779,7 +8779,7 @@ html[data-experience="general"] .tab-lenses {
   --tg-ink: var(--exp-ink);
   --tg-soft: var(--exp-soft);
   --tg-line: var(--exp-line);
-  --tg-hair: rgba(143, 81, 39, 0.24);
+  --tg-hair: rgba(138, 90, 60, 0.24);
 }
 
 /* One line in General: the single Record product and its lenses share the
@@ -10172,28 +10172,25 @@ body.drawer-open {
     flex: 0 0 auto;
     white-space: nowrap;
   }
-  /* Phones: the "Did you know" card becomes a two-row card. The kicker and
-     the next button share the top row, the fact gets the full width below
-     instead of being squeezed between them on one cramped line. */
+  /* Phones: the "Did you know" card is a compact stacked note. Kicker sits
+     above the fact with tight leading, and the round next button floats at
+     the right so it never adds a separate row or squeezes the sentence. */
   #viewOverview .insight-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "kicker next" "fact fact";
-    align-items: center;
+    position: relative;
+    display: block;
     flex-wrap: nowrap;
-    gap: 6px 10px;
-    padding: 10px 10px 11px 13px;
-    margin-bottom: 12px;
+    padding: 8px 46px 8px 12px;
+    margin-bottom: 10px;
     border-radius: 12px;
   }
   #viewOverview .insight-kicker {
-    grid-area: kicker;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 6px;
     width: auto;
+    margin: 0 0 2px;
     font-size: var(--t-10);
-    line-height: 1.2;
+    line-height: 1.15;
   }
   #viewOverview .insight-kicker::before {
     content: "";
@@ -10205,7 +10202,10 @@ body.drawer-open {
     opacity: 0.8;
   }
   #viewOverview .insight-next {
-    grid-area: next;
+    position: absolute;
+    top: 50%;
+    right: 9px;
+    transform: translateY(-50%);
     width: 34px;
     height: 34px;
     min-width: 34px;
@@ -10217,11 +10217,11 @@ body.drawer-open {
     color: var(--accent-ink);
   }
   #viewOverview .insight-fact {
-    grid-area: fact;
+    display: block;
     flex: 0 0 auto;
     min-width: 0;
     font-size: var(--t-13);
-    line-height: 1.55;
+    line-height: 1.3;
     color: var(--ink);
   }
   .context-strip {
