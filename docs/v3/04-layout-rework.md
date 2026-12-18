@@ -461,3 +461,11 @@ valid months (50%)" / "15% of months in the analysis period…")* should be unde
 - **Hindi footer label:** `syncSidebar` now writes `DIE.I18n.t('Export')` directly (no flash of English while the observer pass is pending).
 - **Verification:** 25-check focused browser pass (near-normal Sep 2026 SPI-6, extreme Jul 2002 SPI-3, VCI Feb 2002, Hindi, 360 px stack,
   navigation/panel audits, zero console errors) green; full 88-cell matrix clean; static gates PASS.
+
+## 22. Session 142 — D58: merge UI progress to live master; data collection workbook
+
+Owner: progress till now stays under current live version (no v3.0 bump), merge into live master and finish; collect agriculture + socio-economic
+data next week. Fast-forward merged `v3-dev` into `master`; metadata version remains 2.1.0. Created one-file collection workbook
+`D:/OneDrive/Desktop/DIE_v3_Agriculture_SocioEconomic_Data_Template.xlsx` with 15 sheets (README; 724-district crosswalk; DES APY; ICRISAT
+crops/inputs/wages-prices/households-infra/environment; MGNREGA; VIIRS; cross-sections; GEE C2–C5 monthly + static schemas; data inventory;
+column dictionary). v3 impact build (`#impact`, crosswalk/ingest, GEE runs) paused until data return.
