@@ -16,7 +16,7 @@
 |                Data unchanged: snapshot v2026.09.                        |
 | PHASE:         P6 audit matrix green; release checklist + Owner merge     |
 |                decision pending. v3.0 substantive build (data/log/impact) |
-|                not started. Owner-side v2.1 items unchanged.              |
+|                not started. Hindi wording sign-off given 2026-12-18 (Owner).|
 | ROADMAP:       M0-M10 complete (v2.0.0, 2026-11-22); M11 released in      |
 |                v2.1.0; v3.0: data surveys (119-122), layout rework        |
 |                P1-P6 (124-141).                                           |
@@ -25,7 +25,8 @@
 |                full-width events + era context)                            |
 | BLOCKERS:      P6 matrix + Owner merge decision for v3-dev; v3 data build |
 |                (ICRISAT crosswalk/ingest, DES APY, GEE C1-C5 Owner runs); |
-|                Owner-side v2.1 items unchanged; no technical blockers.    |
+|                Owner-side: Hindi wording signed off 2026-12-18; other       |
+|                v2.1 items pending; no technical blockers.                 |
 | BRANCH:        master = v2.1.0 (live); v3-dev = working branch           |
 ```
 
@@ -1030,6 +1031,11 @@ All committed decisions and conflict resolutions are recorded in `docs/v2/05-dec
   explanatory label until then (R3).
 
 ## 9. Next recommended task
+
+> **Updated 2026-12-18 (Owner sign-off): Hindi wording (β) accepted — "quite good now".** M11.3 Hindi wording sign-off is closed. Owner-side
+> items still open: GitHub release v2.1.0 tag/DOI, boundary-licence decision, monthly era-B refresh (75 d lag, amber), Scientific Data
+> submission review. **Next decision:** P6 shell close-out + v3 impact strategy (D32–D36: DES APY vs ICRISAT backbone, household layer scope,
+> GEE C1–C5 Owner export, `#impact` tab).
 
 > **Updated 2026-12-18 (session 141): D57 — District profile reorganised + human brief.**
 > **Done:** brief panel (plain-language sentences, status tile, exact figures line, provenance receipt); two-column stage trend | all ten
