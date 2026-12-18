@@ -421,3 +421,22 @@ remaining gaps:
 - **Verification:** focused 33-check pill/drawer pass + 158-check strip-rhythm pass green; 88-cell matrix
   (360/768/1280/1600 × EN+HI × 11 routes) 0 navAudit / panelAudit / overflow / console failures (one footer-label
   sampling race in the harness on hi 1600 propagation; direct recheck of all 11 HI routes translated); static gates PASS.
+
+## 20. Session 140 — D56: Engine Lab redesign
+
+Owner: *"lets redesign engine lab, add a bar graph horizonal that talks about the data availability. Make the it look better, it can be more
+compated 2 column layout, some visulization more prebuild query etc."*
+- **Top pair:** Data availability panel (subject of the request) renders one row per catalog variable with three thin lanes on a shared
+  1901–2100 axis (Era A olive / Era B green / Era C terracotta; spans computed from catalog paths + metadata availability, file counts from
+  catalog leaves; overlaps stacked, never merged) + era legend totals + `Catalog` table (all 11 variables, compact font, full height).
+- **Two-column workbench:** left = compact Query builder (same fields/ids, two-up layout) above a visible **Prebuilt queries** list
+  (11 grouped queries, each loads SQL into the editor and syncs the pattern select: existing 6 + SMA anomaly, SMA missing-value audit,
+  lowest-15 SPI-3, Atlas 2002 SPEI-12 anchor, Era C 2040 median anchor). Right = SQL editor (compact action row, pattern select width 205 px,
+  collapsible) + automatic result preview (signed horizontal bars, first 12 rows, label + numeric heuristic, BigInt counts handled) + full
+  table + CSV. Single column ≤1100 px / ≤820 px.
+- **Preserved:** every old control id/handler, `#elStatusPanel` / Engine status pill, catalog, SQL guide, export header and missing-value
+  rules (R10). No synthetic points. Hindi keys added for new labels/group titles; cache `2026-12-18m`.
+- **i18n robustness:** i18n.js schedule now retries (keeps pendingNodes) when a DOM mutation lands during an applying pass, so the footer Export label no longer intermittently stays English after a Hindi tab switch. Cache token `2026-12-18m`.
+- **Verification:** focused browser pass: chart 11 rows/3-era legend, two-column layout at 1280 & stacked 768/360, 11 presets all executed
+  against the published Parquet store (table rows + 9/11 result previews; single-row coverage audit correctly has no bars), zero console
+  errors on fresh loads, navAudit/panelAudit clean; full 88-cell matrix × EN/HI × 4 widths clean; static gates PASS.

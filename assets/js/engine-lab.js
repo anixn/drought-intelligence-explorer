@@ -18,6 +18,9 @@
 
   const DIE = (window.DIE = window.DIE || {});
   const $ = (id) => document.getElementById(id);
+  const t = (key, vars) =>
+    DIE.I18n && DIE.I18n.t ? DIE.I18n.t(key, vars)
+      : (vars ? key.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m)) : key);
 
   const EngineLab = { ready: false };
 
@@ -99,6 +102,171 @@
     return String(label || "").replace(/^(SPEI|SPI)-0(\d+)$/i, "$1-$2");
   }
 
+  /* ---------------------------------------------------- data availability -- */
+  /* Horizontal coverage chart derived at runtime from catalog.json + the
+   * metadata availability of each indicator (no hard-coded spans). Every
+   * published era becomes one lane per variable; file counts are the actual
+   * catalog leaf counts. Missing/pending eras simply have no lane (R2/R3). */
+  const AVAIL_ERAS = [
+    { id: "atlas", name: "Era A", tag: "A" },
+    { id: "observed", name: "Era B", tag: "B" },
+    { id: "projections", name: "Era C", tag: "C" },
+  ];
+
+  function yearOfPath(p) {
+    const m = /year=(\d{4})/.exec(String(p).replace(/\\/g, "/"));
+    return m ? Number(m[1]) : null;
+  }
+
+  function collectPaths(node, out) {
+    out = out || [];
+    if (Array.isArray(node)) {
+      node.forEach((x) => {
+        if (typeof x === "string") out.push(x);
+        else collectPaths(x, out);
+      });
+    } else if (node && typeof node === "object") {
+      Object.keys(node).forEach((k) => collectPaths(node[k], out));
+    }
+    return out;
+  }
+
+  function spanOfPaths(paths) {
+    let lo = null, hi = null;
+    paths.forEach((p) => {
+      const y = yearOfPath(p);
+      if (y === null) return;
+      if (lo === null || y < lo) lo = y;
+      if (hi === null || y > hi) hi = y;
+    });
+    return { lo: lo, hi: hi };
+  }
+
+  function observedSpan(v) {
+    const indId = String(v.id || "").replace(/_0(\d)$/, "_$1");
+    const ind = ((DIE.meta && DIE.meta.indicators) || []).find((i) => i.id === indId);
+    if (ind && ind.available_from) {
+      const end = ind.available_to || ((DIE.meta && DIE.meta.period) || {}).end || ind.available_from;
+      return { lo: Number(String(ind.available_from).slice(0, 4)), hi: Number(String(end).slice(0, 4)) };
+    }
+    if (Array.isArray(v.observed_years) && v.observed_years.length === 2) {
+      return { lo: Number(v.observed_years[0]), hi: Number(v.observed_years[1]) };
+    }
+    const p = (DIE.meta && DIE.meta.period) || {};
+    return { lo: Number(String(p.start || "1981").slice(0, 4)), hi: Number(String(p.end || "2026").slice(0, 4)) };
+  }
+
+  function availabilityModel(cat) {
+    const eras = (cat && cat.eras) || {};
+    const rows = ((cat && cat.variables) || []).map((v) => {
+      const files = (v && v.files) || {};
+      const segs = [];
+      const obs = collectPaths(files.observed);
+      if (obs.length) {
+        const sp = observedSpan(v);
+        segs.push({ era: "observed", lo: sp.lo, hi: sp.hi, files: obs.length });
+      }
+      const atl = collectPaths(files.atlas);
+      if (atl.length) {
+        const sp = spanOfPaths(atl);
+        const ey = eras.atlas && eras.atlas.years;
+        segs.push({
+          era: "atlas",
+          lo: sp.lo !== null ? sp.lo : (ey ? ey[0] : null),
+          hi: sp.hi !== null ? sp.hi : (ey ? ey[1] : null),
+          files: atl.length,
+        });
+      }
+      const prj = collectPaths(files.projections);
+      if (prj.length) {
+        const sp = spanOfPaths(prj);
+        const ey = eras.projections && eras.projections.years;
+        segs.push({
+          era: "projections",
+          lo: sp.lo !== null ? sp.lo : (ey ? ey[0] : null),
+          hi: sp.hi !== null ? sp.hi : (ey ? ey[1] : null),
+          files: prj.length,
+        });
+      }
+      return { id: v.id, label: displayLabel(v.label), segs: segs, files: filesOf(v) };
+    });
+    let lo = null, hi = null;
+    rows.forEach((r) => r.segs.forEach((s) => {
+      if (s.lo !== null && (lo === null || s.lo < lo)) lo = s.lo;
+      if (s.hi !== null && (hi === null || s.hi > hi)) hi = s.hi;
+    }));
+    if (lo === null || hi === null || hi <= lo) { lo = 1901; hi = 2100; }
+    return { rows: rows, lo: lo, hi: hi };
+  }
+
+  function renderAvailability(cat) {
+    const host = $("elAvailChart");
+    const legend = $("elAvailLegend");
+    const meta = $("elAvailMeta");
+    if (!host) return;
+    const model = availabilityModel(cat);
+    const span = Math.max(1, model.hi - model.lo);
+    const pct = (y) => Math.max(0, Math.min(100, ((y - model.lo) / span) * 100));
+    const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const ticks = [model.lo, 1950, 1981, 2015, 2050, model.hi]
+      .filter((y, i, a) => y >= model.lo && y <= model.hi && a.indexOf(y) === i);
+    let html =
+      '<div class="el-avail-axis" aria-hidden="true">' +
+        '<span class="el-avail-axis-name">' + esc(t("Variable")) + "</span>" +
+        '<span class="el-avail-axis-track">' +
+          ticks.map((y) => '<i style="left:' + pct(y).toFixed(2) + '%">' + y + "</i>").join("") +
+        "</span>" +
+        '<span class="el-avail-axis-count">' + esc(t("Files")) + "</span>" +
+      "</div>";
+    model.rows.forEach((r) => {
+      const lanes = AVAIL_ERAS.map((e) => {
+        const sg = r.segs.find((s) => s.era === e.id);
+        if (!sg || sg.lo === null || sg.hi === null) return "";
+        const left = pct(sg.lo);
+        const right = Math.min(100, pct(sg.hi + 1));
+        const width = Math.max(0.8, right - left);
+        const desc = r.label + " \u00b7 " + t(e.name) + " (" + sg.lo + "\u2013" + sg.hi + ") \u00b7 " +
+          fmtInt(sg.files) + " Parquet file" + (sg.files === 1 ? "" : "s");
+        return '<span class="el-avail-lane" data-era="' + e.id + '" style="left:' +
+          left.toFixed(2) + "%;width:" + width.toFixed(2) + '%" title="' + esc(desc) + '"></span>';
+      }).join("");
+      const aria = r.label + ": " + r.segs.map((s) => {
+        const e = AVAIL_ERAS.find((x) => x.id === s.era);
+        return (e ? t(e.name) : s.era) + " " + s.lo + " to " + s.hi + ", " + s.files + " files";
+      }).join("; ");
+      const idLine = norm(r.id) === norm(r.label)
+        ? "" : '<span class="mono el-avail-id">' + esc(r.id) + "</span>";
+      html +=
+        '<div class="el-avail-row">' +
+          '<div class="el-avail-name" title="' + esc(r.id) + '"><b>' + esc(r.label) + "</b>" + idLine + "</div>" +
+          '<div class="el-avail-track" role="img" aria-label="' + esc(aria) + '">' + lanes + "</div>" +
+          '<div class="el-avail-files mono" title="' + esc(fmtInt(r.files) + " Parquet files") + '">' +
+            fmtInt(r.files) + "</div>" +
+        "</div>";
+    });
+    host.innerHTML = html;
+    if (legend) {
+      legend.innerHTML = AVAIL_ERAS.map((e) => {
+        const segs = [];
+        model.rows.forEach((r) => {
+          const sg = r.segs.find((s) => s.era === e.id);
+          if (sg) segs.push(sg);
+        });
+        if (!segs.length) return "";
+        const lo = Math.min.apply(null, segs.map((s) => s.lo));
+        const hi = Math.max.apply(null, segs.map((s) => s.hi));
+        const nFiles = segs.reduce((a, s) => a + s.files, 0);
+        return '<span class="el-avail-key" data-era="' + e.id + '"><i aria-hidden="true"></i>' +
+          "<span><b>" + esc(t(e.name)) + "</b> " + lo + "\u2013" + hi + " \u00b7 " + segs.length +
+          " variable" + (segs.length === 1 ? "" : "s") + " \u00b7 " + fmtInt(nFiles) + " files</span></span>";
+      }).join("");
+    }
+    if (meta) {
+      meta.textContent = model.lo + "\u2013" + model.hi + " \u00b7 " +
+        ((cat && cat.variables) || []).length + " variables \u00b7 " + fileCount(cat) + " Parquet files";
+    }
+  }
+
   function renderCatalog(cat) {
     const tb = $("elCatalogTable").querySelector("tbody");
     const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -119,83 +287,227 @@
       "data/parquet/catalog.json · " + (cat.variables || []).length +
       " variables · " + fileCount(cat) + " Parquet files";
     $("elEraNote").textContent = eraNote(cat);
+    renderAvailability(cat);
     catalogLoaded = true;
   }
 
   /* ------------------------------------------------------------- presets -- */
+  /* Prebuilt pattern queries built from the live catalog (no hard-coded
+   *  file paths: the catalog is the single source of truth, P7). Grouped for
+   *  the visible prebuilt-query list; the select in the SQL panel mirrors the
+   *  same presets. Every query reads only published columns/partitions. */
+  let activePreset = -1;
 
-  /** Build the preloaded pattern queries from the live catalog (no hardcoded
-   *  file paths: the catalog is the single source of truth, P7). */
+  function renderPresetList() {
+    const host = $("elPresetList");
+    if (!host) return;
+    const order = [];
+    const groups = {};
+    presets.forEach((p, i) => {
+      if (!groups[p.group]) { groups[p.group] = []; order.push(p.group); }
+      groups[p.group].push({ p: p, i: i });
+    });
+    host.innerHTML = order.map((g) =>
+      '<div class="el-preset-group"><div class="el-preset-group-title mono">' + esc(t(g)) + "</div>" +
+      groups[g].map((item) =>
+        '<button type="button" class="el-preset-item" data-preset="' + item.i +
+        '" title="' + esc(t("Load this query into the SQL editor")) + '" aria-label="' +
+          esc(t("Load query: {label}", { label: item.p.label })) + '">' +
+          '<span class="el-preset-name">' + esc(item.p.label) + "</span>" +
+          '<span class="el-preset-era" data-era="' + esc(item.p.era) + '">' + esc(t(item.p.eraTag)) + "</span>" +
+        "</button>"
+      ).join("") + "</div>"
+    ).join("");
+  }
+
+  function markPreset(index) {
+    activePreset = index;
+    const host = $("elPresetList");
+    if (host) {
+      Array.prototype.forEach.call(host.querySelectorAll(".el-preset-item"), (btn) => {
+        const on = Number(btn.dataset.preset) === index;
+        btn.classList.toggle("is-active", on);
+        if (on) btn.setAttribute("aria-current", "true");
+        else btn.removeAttribute("aria-current");
+      });
+    }
+    const sel = $("elPreset");
+    if (sel) sel.value = index >= 0 ? String(index) : "";
+  }
+
+  function loadPreset(index) {
+    const p = presets[index];
+    const sqlEl = $("elSql");
+    if (!p || !sqlEl) return;
+    sqlEl.value = p.sql;
+    hideError();
+    if (!editorOpen()) setEditorOpen(true, true);
+    markPreset(index);
+    if (DIE.Telemetry) {
+      try { DIE.Telemetry.track("engine_preset_load", { preset: p.label }); } catch (e) {}
+    }
+  }
+
   function buildPresets(cat) {
     const abs = (rel) => DIE.Engine.absPath(rel);
-    const file = (varId, era) => {
-      const v = (cat.variables || []).find((x) => x.id === varId);
-      if (!v || !v.files || !v.files[era || "observed"] || !v.files[era || "observed"].length) return null;
-      return abs(v.files[era || "observed"][0]);
+    const varOf = (id) => (cat.variables || []).find((x) => x.id === id) || null;
+    const clean = (p) => String(p).replace(/\\/g, "/");
+    const file = (id, era) => {
+      const v = varOf(id);
+      const f = v && v.files && v.files[era || "observed"];
+      return Array.isArray(f) && f.length ? abs(f[0]) : null;
     };
-    const spi3 = file("spi_03"), spi12 = file("spi_12"), vci = file("vci");
+    const atlasYear = (id, year) => {
+      const v = varOf(id);
+      const list = (v && v.files && v.files.atlas) || [];
+      const p = list.find((x) => clean(x).indexOf("/year=" + year + "/") >= 0);
+      return p ? abs(p) : null;
+    };
+    const projYear = (id, scenario, stat, year) => {
+      const v = varOf(id);
+      const list = ((((v && v.files && v.files.projections) || {})[scenario] || {})[stat]) || [];
+      const p = list.find((x) => clean(x).indexOf("/year=" + year + "/") >= 0);
+      return p ? abs(p) : null;
+    };
+    const parquet = (url) => "read_parquet(['" + url.replace(/'/g, "''") + "'])";
+    const spi3 = file("spi_03");
+    const spi12 = file("spi_12");
+    const vci = file("vci");
+    const sma = file("sma");
+    const atlasSpei12 = atlasYear("spei_12", 2002);
+    const proj2040 = projYear("spi_03", "ssp245", "median", 2040);
+
     presets = [];
     if (spi3) {
       presets.push({
+        group: "District & series", era: "observed", eraTag: "Era B",
         label: "District time-slice \u2014 SPI-3 (Ahmedabad)",
         sql:
           "SELECT year, month, value\n" +
-          "FROM read_parquet(['" + spi3 + "'])\n" +
+          "FROM " + parquet(spi3) + "\n" +
           "WHERE district_id = 'gujarat-ahmedabad'\n" +
           "ORDER BY year, month;"
       });
       presets.push({
-        label: "One month, all districts \u2014 SPI-3 (2002-07)",
-        sql:
-          "SELECT district_id, value\n" +
-          "FROM read_parquet(['" + spi3 + "'])\n" +
-          "WHERE year = 2002 AND month = 7\n" +
-          "ORDER BY value NULLS LAST;"
-      });
-      presets.push({
+        group: "District & series", era: "observed", eraTag: "Era B",
         label: "Annual mean + sample size \u2014 SPI-3 (Ahmedabad)",
         sql:
-          "SELECT year, round(avg(value), 4) AS mean, count(*) AS n\n" +
-          "FROM read_parquet(['" + spi3 + "'])\n" +
+          "SELECT year, round(avg(value), 4) AS mean, count(value) AS n\n" +
+          "FROM " + parquet(spi3) + "\n" +
           "WHERE district_id = 'gujarat-ahmedabad'\n" +
           "GROUP BY year ORDER BY year;"
       });
     }
+    if (sma) {
+      presets.push({
+        group: "District & series", era: "observed", eraTag: "Era B",
+        label: "Soil moisture anomaly \u2014 SMA (Ahmedabad, annual mean)",
+        sql:
+          "SELECT year, round(avg(value), 4) AS sma_mean, count(value) AS n\n" +
+          "FROM " + parquet(sma) + "\n" +
+          "WHERE district_id = 'gujarat-ahmedabad'\n" +
+          "GROUP BY year ORDER BY year;"
+      });
+    }
+    if (spi3) {
+      presets.push({
+        group: "Ranking & counts", era: "observed", eraTag: "Era B",
+        label: "One month, all districts \u2014 SPI-3 (2002-07)",
+        sql:
+          "SELECT district_id, round(value, 4) AS spi_3\n" +
+          "FROM " + parquet(spi3) + "\n" +
+          "WHERE year = 2002 AND month = 7 AND value IS NOT NULL\n" +
+          "ORDER BY value ASC;"
+      });
+      presets.push({
+        group: "Ranking & counts", era: "observed", eraTag: "Era B",
+        label: "Lowest districts \u2014 SPI-3, July 2002 (15)",
+        sql:
+          "SELECT district_id, round(value, 4) AS spi_3\n" +
+          "FROM " + parquet(spi3) + "\n" +
+          "WHERE year = 2002 AND month = 7 AND value IS NOT NULL\n" +
+          "ORDER BY value ASC\n" +
+          "LIMIT 15;"
+      });
+    }
     if (spi12) {
       presets.push({
+        group: "Ranking & counts", era: "observed", eraTag: "Era B",
         label: "Drought months per district \u2014 SPI-12 (2000\u20132019), top 25",
         sql:
           "SELECT district_id,\n" +
           "       count(*) FILTER (WHERE value < -1.0) AS drought_months\n" +
-          "FROM read_parquet(['" + spi12 + "'])\n" +
+          "FROM " + parquet(spi12) + "\n" +
           "WHERE year BETWEEN 2000 AND 2019\n" +
           "GROUP BY district_id\n" +
-          "ORDER BY drought_months DESC LIMIT 25;"
-      });
-    }
-    if (vci) {
-      presets.push({
-        label: "Coverage audit \u2014 VCI (row count, year range)",
-        sql:
-          "SELECT count(*) AS rows, min(year) AS min_year, max(year) AS max_year,\n" +
-          "       count(*) FILTER (WHERE value IS NULL) AS null_values\n" +
-          "FROM read_parquet(['" + vci + "']);"
+          "ORDER BY drought_months DESC\n" +
+          "LIMIT 25;"
       });
     }
     if (cat.national) {
       presets.push({
+        group: "Ranking & counts", era: "observed", eraTag: "Era B",
         label: "National series \u2014 SPI-3 (area-weighted pre-aggregate)",
         sql:
           "SELECT year, month, round(value, 4) AS national, n_districts\n" +
-          "FROM read_parquet(['" + abs(cat.national) + "'])\n" +
+          "FROM " + parquet(abs(cat.national)) + "\n" +
           "WHERE variable = 'spi_03'\n" +
           "ORDER BY year, month;"
       });
     }
+    if (sma) {
+      presets.push({
+        group: "Coverage & era A", era: "observed", eraTag: "Era B",
+        label: "Missing-value audit \u2014 SMA (per year)",
+        sql:
+          "SELECT year, count(*) AS rows, count(value) AS valid,\n" +
+          "       count(*) - count(value) AS missing\n" +
+          "FROM " + parquet(sma) + "\n" +
+          "GROUP BY year ORDER BY year;"
+      });
+    }
+    if (vci) {
+      presets.push({
+        group: "Coverage & era A", era: "observed", eraTag: "Era B",
+        label: "Coverage audit \u2014 VCI (row count, year range)",
+        sql:
+          "SELECT count(*) AS rows, min(year) AS min_year, max(year) AS max_year,\n" +
+          "       count(*) FILTER (WHERE value IS NULL) AS null_values\n" +
+          "FROM " + parquet(vci) + ";"
+      });
+    }
+    if (atlasSpei12) {
+      presets.push({
+        group: "Coverage & era A", era: "atlas", eraTag: "Era A",
+        label: "Atlas anchor \u2014 SPEI-12, July 2002 (lowest 15)",
+        sql:
+          "SELECT district_id, round(value, 4) AS atlas_spei_12\n" +
+          "FROM " + parquet(atlasSpei12) + "\n" +
+          "WHERE year = 2002 AND month = 7 AND value IS NOT NULL\n" +
+          "ORDER BY value ASC\n" +
+          "LIMIT 15;"
+      });
+    }
+    if (proj2040) {
+      presets.push({
+        group: "Era C projection", era: "projections", eraTag: "Era C",
+        label: "Projection anchor \u2014 SPI-3, SSP2-4.5 median, July 2040 (lowest 15)",
+        sql:
+          "SELECT district_id, round(value, 4) AS median_spi_3\n" +
+          "FROM " + parquet(proj2040) + "\n" +
+          "WHERE year = 2040 AND month = 7 AND value IS NOT NULL\n" +
+          "ORDER BY value ASC\n" +
+          "LIMIT 15;"
+      });
+    }
     const sel = $("elPreset");
-    sel.innerHTML =
-      "<option value=\"\">Preloaded pattern query\u2026</option>" +
-      presets.map((p, i) => "<option value=\"" + i + "\">" + esc(p.label) + "</option>").join("");
+    if (sel) {
+      sel.innerHTML =
+        "<option value=\"\">Preloaded pattern query\u2026</option>" +
+        presets.map((p, i) => "<option value=\"" + i + "\">" + esc(p.label) + "</option>").join("");
+    }
+    renderPresetList();
+    markPreset(-1);
     builderInit(cat);
   }
 
@@ -645,6 +957,7 @@
       lastResult = null;
       $("elResultWrap").hidden = true;
       $("elResultMeta").hidden = true;
+      $("elResultChart").hidden = true;
       showError(err && err.name === "DIEEngineError"
         ? "[" + err.kind + "] " + err.message
         : (err && err.message) || String(err));
@@ -675,6 +988,73 @@
         : "");
     $("elResultMeta").hidden = false;
     $("elResultWrap").hidden = false;
+    renderResultChart(r);
+  }
+
+  /** Result preview: when a query returns a label column + numeric column(s),
+   *  draw the first rows as a compact horizontal bar chart (signed bars share
+   *  a zero centre). Purely derived from the returned rows — nothing is
+   *  smoothed, imputed or fabricated; the table below keeps every value. */
+  function renderResultChart(r) {
+    const box = $("elResultChart");
+    const host = $("elRBars");
+    const titleEl = $("elResultChartTitle");
+    const metaEl = $("elResultChartMeta");
+    if (!box || !host) return;
+    const rows = r.rows || [];
+    const cols = r.cols || [];
+    const numVal = (v) => typeof v === "bigint" ? Number(v) : (typeof v === "number" ? v : NaN);
+    if (rows.length < 2 || cols.length < 2) { box.hidden = true; host.innerHTML = ""; return; }
+    const isNumericCol = (c) => rows.every((row) => {
+        const v = row[c];
+        return v === null || v === undefined || typeof v === "number" || typeof v === "bigint";
+      }) && rows.some((row) => Number.isFinite(numVal(row[c])));
+    const labelCol = cols.find((c) => !isNumericCol(c)) || cols[0];
+    const numeric = cols.filter((c) => c !== labelCol && isNumericCol(c));
+    if (!numeric.length) { box.hidden = true; host.innerHTML = ""; return; }
+    const scored = numeric.map((c) => {
+      const vals = rows.map((row) => numVal(row[c])).filter((v) => Number.isFinite(v));
+      const distinct = new Set(vals).size;
+      let score = 0;
+      if (/(mean|median|avg|anomaly|value|share|drought_months|spi|spei|sma|vci)/i.test(c)) score += 3;
+      if (/^(year|month)$/i.test(c)) score -= 5;
+      if (/^(n|n_districts|valid)$/i.test(c)) score -= 1;
+      if (distinct > 1) score += 1;
+      return { c: c, score: score, distinct: distinct, vals: vals };
+    });
+    scored.sort((a, b) => b.score - a.score || b.distinct - a.distinct);
+    const pick = scored.find((x) => x.vals.length >= 2 && x.distinct >= 1);
+    if (!pick) { box.hidden = true; host.innerHTML = ""; return; }
+    const valueCol = pick.c;
+    const pts = rows.slice(0, 12).map((row) => ({
+      label: fmtVal(row[labelCol]) || "\u2014",
+      raw: numVal(row[valueCol]),
+    })).filter((pt) => Number.isFinite(pt.raw));
+    if (pts.length < 2) { box.hidden = true; host.innerHTML = ""; return; }
+    const maxAbs = Math.max.apply(null, pts.map((pt) => Math.abs(pt.raw))) || 1;
+    const signed = pts.some((pt) => pt.raw < 0);
+    const fmtChart = (v) => {
+      if (Math.abs(v) >= 1000) return fmtInt(Math.round(v));
+      return String(Math.round(v * 1000) / 1000);
+    };
+    host.innerHTML = pts.map((pt) => {
+      const w = (Math.abs(pt.raw) / maxAbs) * (signed ? 50 : 100);
+      const style = signed
+        ? (pt.raw < 0 ? "right:50%;width:" : "left:50%;width:") + Math.max(0.5, w).toFixed(2) + "%"
+        : "left:0;width:" + Math.max(0.5, w).toFixed(2) + "%";
+      return '<div class="el-rbar-row">' +
+        '<span class="el-rbar-label" title="' + esc(pt.label) + '">' + esc(pt.label) + "</span>" +
+        '<span class="el-rbar-track' + (signed ? " is-signed" : "") + '">' +
+          '<i class="' + (pt.raw < 0 ? "neg" : "pos") + '" style="' + style + '"></i></span>' +
+        '<span class="el-rbar-val mono">' + esc(fmtChart(pt.raw)) + "</span></div>";
+    }).join("");
+    if (titleEl) titleEl.textContent = valueCol + " by " + labelCol;
+    if (metaEl) {
+      metaEl.textContent = "first " + fmtInt(pts.length) + " of " + fmtInt(rows.length) +
+        " row" + (rows.length === 1 ? "" : "s") + " \u00b7 values as returned" +
+        (signed ? " \u00b7 signed bars share a zero centre" : "");
+    }
+    box.hidden = false;
   }
 
   function showError(msg) {
@@ -782,13 +1162,22 @@
 
     $("elPreset").addEventListener("change", (e) => {
       if (e.target.value === "") return;   // placeholder: leave the editor as-is
-      const p = presets[Number(e.target.value)];
-      if (p) {
-        $("elSql").value = p.sql;
-        hideError();
-        // a pattern query is meant to be read and edited: unfold it
-        if (!editorOpen()) setEditorOpen(true, true);
-      }
+      loadPreset(Number(e.target.value));
+    });
+    const presetList = $("elPresetList");
+    if (presetList) {
+      presetList.addEventListener("click", (e) => {
+        const btn = e.target.closest && e.target.closest(".el-preset-item");
+        if (!btn) return;
+        loadPreset(Number(btn.dataset.preset));
+      });
+    }
+    document.addEventListener("die:lang", () => {
+      if (!builderCatalog) return;
+      renderAvailability(builderCatalog);
+      renderPresetList();
+      markPreset(activePreset);
+      renderResultChart(lastResult || { rows: [], cols: [] });
     });
     $("elSqlToggle").addEventListener("click", () => setEditorOpen(!editorOpen(), true));
     try {

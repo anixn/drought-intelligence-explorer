@@ -211,7 +211,9 @@
     if (scheduled) return;
     scheduled = window.setTimeout(function () {
       scheduled = 0;
-      if (applying) return;
+      // A mutation that lands while a translation pass is running must be
+      // retried, never dropped: keep pendingNodes and reschedule next tick.
+      if (applying) { schedule(); return; }
       const dict = textDict();
       const attrs = attrDict();
       if (!dict && !attrs) return;

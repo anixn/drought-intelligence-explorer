@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-18j" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-18m" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -2875,11 +2875,14 @@
           </section>
         </div>
 
-        <!-- ============ VIEW 5: ENGINE LAB (v2.0, M1.7) ============
+        <!-- ============ VIEW 5: ENGINE LAB (v2.0, M1.7; redesigned session 140)
              Live proof that every number on the site is queryable: SQL over
-             the Parquet store via DuckDB-WASM, with byte/time readouts and
-             the catalog browser. Engine initialises lazily — first open of
-             this tab is the first time DuckDB is downloaded (docs/v2/04 §4.1). -->
+             the Parquet store via DuckDB-WASM, with a data-availability chart,
+             catalog browser, query builder, prebuilt queries, byte/time
+             readouts and an automatic result preview. Engine initialises lazily
+             — first open of this tab is the first time DuckDB is downloaded
+             (docs/v2/04 §4.1). Every id and handler from the earlier layout is
+             preserved; the redesign only reorganises the panels. -->
         <div id="viewEngine" role="tabpanel" aria-labelledby="tabEngine" hidden>
           <div class="view-intro is-compact" id="introEngine" aria-label="Workspace introduction">
             <span class="vi-step">5</span>
@@ -2894,205 +2897,245 @@
             </div>
           </div>
 
-          <div class="panel-grid">
-            <section class="panel" id="elStatusPanel" aria-label="Engine status" hidden>
-              <div class="panel-head">
-                <div class="panel-titles">
-                  <h2 class="panel-title">Engine status</h2>
-                  <span class="panel-meta" id="elStatusMeta">not initialised</span>
+          <div class="el-shell">
+            <div class="el-top-grid">
+              <section class="panel" id="elAvailPanel" aria-label="Data availability">
+                <div class="panel-head">
+                  <div class="panel-titles">
+                    <h2 class="panel-title">Data availability</h2>
+                    <span class="panel-meta" id="elAvailMeta">loading catalog…</span>
+                  </div>
                 </div>
-                <div class="panel-actions">
-                  <button type="button" class="btn btn-ghost" id="elInitBtn">
-                    Initialise engine
-                  </button>
-                </div>
-              </div>
-              <p class="table-help">
-                The engine is <b>lazy</b>: DuckDB-WASM is fetched from a CDN only
-                when you initialise it (or run your first query). The analytical
-                views read the published CSV and Parquet files directly; this lab
-                is the SQL view of the same published numbers.
-              </p>
-              <dl class="el-status" id="elStatusList">
-                <div><dt>Engine</dt><dd id="elStatusEngine">not initialised</dd></div>
-                <div><dt>Settings</dt><dd id="elStatusSettings">—</dd></div>
-                <div><dt>Bytes fetched</dt><dd id="elStatusBytes">0</dd></div>
-                <div><dt>HTTP requests</dt><dd id="elStatusRequests">0</dd></div>
-                <div><dt>Last query</dt><dd id="elStatusLast">—</dd></div>
-              </dl>
-            </section>
+                <div class="el-avail-chart" id="elAvailChart" aria-live="polite"></div>
+                <div class="el-avail-legend" id="elAvailLegend"></div>
+                <p class="table-help el-avail-note">
+                  Each band is a published era’s year span for that variable (Era A top, Era B middle, Era C
+                  bottom); the right column counts Parquet files. Overlapping eras stay separate — never spliced.
+                </p>
+              </section>
 
-            <section class="panel" id="elCatalogPanel" aria-label="Catalog browser">
-              <div class="panel-head">
-                <div class="panel-titles">
-                  <h2 class="panel-title">Catalog</h2>
-                  <span class="panel-meta" id="elCatalogMeta">data/parquet/catalog.json</span>
+              <section class="panel" id="elCatalogPanel" aria-label="Catalog browser">
+                <div class="panel-head">
+                  <div class="panel-titles">
+                    <h2 class="panel-title">Catalog</h2>
+                    <span class="panel-meta" id="elCatalogMeta">data/parquet/catalog.json</span>
+                  </div>
                 </div>
+                <div class="table-scroll el-catalog-wrap" id="elCatalogWrap">
+                  <table class="comp-table" id="elCatalogTable">
+                    <thead>
+                      <tr>
+                        <th scope="col">Variable</th>
+                        <th scope="col">Eras</th>
+                        <th scope="col" class="num">Years</th>
+                        <th scope="col" class="num">Files</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <p class="table-help" id="elEraNote"></p>
+              </section>
+
+              <section class="panel" id="elStatusPanel" aria-label="Engine status" hidden>
+                <div class="panel-head">
+                  <div class="panel-titles">
+                    <h2 class="panel-title">Engine status</h2>
+                    <span class="panel-meta" id="elStatusMeta">not initialised</span>
+                  </div>
+                  <div class="panel-actions">
+                    <button type="button" class="btn btn-ghost" id="elInitBtn">
+                      Initialise engine
+                    </button>
+                  </div>
+                </div>
+                <p class="table-help">
+                  The engine is <b>lazy</b>: DuckDB-WASM is fetched from a CDN only
+                  when you initialise it (or run your first query). The analytical
+                  views read the published CSV and Parquet files directly; this lab
+                  is the SQL view of the same published numbers.
+                </p>
+                <dl class="el-status" id="elStatusList">
+                  <div><dt>Engine</dt><dd id="elStatusEngine">not initialised</dd></div>
+                  <div><dt>Settings</dt><dd id="elStatusSettings">—</dd></div>
+                  <div><dt>Bytes fetched</dt><dd id="elStatusBytes">0</dd></div>
+                  <div><dt>HTTP requests</dt><dd id="elStatusRequests">0</dd></div>
+                  <div><dt>Last query</dt><dd id="elStatusLast">—</dd></div>
+                </dl>
+              </section>
+            </div>
+
+            <div class="el-workbench">
+              <div class="el-side">
+                <section class="panel" id="elBuilderPanel" aria-label="Query builder">
+                  <div class="panel-head">
+                    <div class="panel-titles">
+                      <div class="note-title-row">
+                        <h2 class="panel-title">Query builder</h2>
+                        <button type="button" class="note-pill" data-note="elStatusPanel" aria-haspopup="dialog" aria-controls="notePop" aria-expanded="false">Engine status</button>
+                      </div>
+                      <span class="panel-meta">components write the SQL below</span>
+                    </div>
+                    <div class="panel-actions">
+                      <button type="button" class="btn btn-solid" id="elBuildRunBtn">Build &amp; run</button>
+                    </div>
+                  </div>
+                  <div class="proj-controls el-builder" id="elBuilderControls">
+                    <div class="proj-field">
+                      <label class="proj-label" for="elBuilderEra">Source</label>
+                      <select id="elBuilderEra" class="panel-ctl" aria-label="Data source"></select>
+                    </div>
+                    <div class="proj-field">
+                      <label class="proj-label" for="elBuilderVariable">Indicator</label>
+                      <select id="elBuilderVariable" class="panel-ctl" aria-label="Indicator"></select>
+                    </div>
+                    <div class="proj-field" id="elBuilderScenarioField">
+                      <label class="proj-label" for="elBuilderScenario">Scenario</label>
+                      <select id="elBuilderScenario" class="panel-ctl" aria-label="Projection scenario">
+                        <option value="ssp245" selected>SSP2-4.5</option>
+                        <option value="ssp585">SSP5-8.5</option>
+                      </select>
+                    </div>
+                    <div class="proj-field" id="elBuilderStatField">
+                      <label class="proj-label" for="elBuilderStat">Statistic</label>
+                      <select id="elBuilderStat" class="panel-ctl" aria-label="Ensemble statistic">
+                        <option value="median" selected>Ensemble median</option>
+                        <option value="p25">25th percentile</option>
+                        <option value="p75">75th percentile</option>
+                        <option value="agreement_moderate">Agreement (moderate)</option>
+                        <option value="agreement_severe">Agreement (severe)</option>
+                      </select>
+                    </div>
+                    <div class="proj-field">
+                      <label class="proj-label" for="elBuilderState">State / UT</label>
+                      <select id="elBuilderState" class="panel-ctl" aria-label="State or union territory"></select>
+                    </div>
+                    <div class="proj-field">
+                      <label class="proj-label" for="elBuilderDistrict">District</label>
+                      <select id="elBuilderDistrict" class="panel-ctl" aria-label="District"></select>
+                    </div>
+                    <div class="proj-field">
+                      <label class="proj-label" for="elBuilderGroup">Group by</label>
+                      <select id="elBuilderGroup" class="panel-ctl" aria-label="Group by">
+                        <option value="year" selected>Year</option>
+                        <option value="month">Month</option>
+                        <option value="district">District</option>
+                        <option value="state">State / UT</option>
+                        <option value="none">No grouping (one number)</option>
+                      </select>
+                    </div>
+                    <div class="proj-field">
+                      <label class="proj-label" for="elBuilderFn">Function</label>
+                      <select id="elBuilderFn" class="panel-ctl" aria-label="Aggregate function">
+                        <option value="avg" selected>Average</option>
+                        <option value="min">Minimum</option>
+                        <option value="max">Maximum</option>
+                        <option value="sum">Sum</option>
+                        <option value="count">Count</option>
+                      </select>
+                    </div>
+                    <div class="proj-field">
+                      <label class="proj-label" for="elBuilderRows">Rows</label>
+                      <select id="elBuilderRows" class="panel-ctl" aria-label="Row limit">
+                        <option value="100">100</option>
+                        <option value="1000" selected>1,000</option>
+                        <option value="0">All (no LIMIT)</option>
+                      </select>
+                    </div>
+                    <div class="proj-field el-builder-window">
+                      <span class="proj-label">
+                        Year window
+                        <span class="proj-year-readout" id="elBuilderYears"><b class="b-from">1981</b><i>–</i><b class="b-to">2026</b></span>
+                      </span>
+                      <div class="el-range">
+                        <div class="el-range-track" aria-hidden="true"></div>
+                        <div class="el-range-fill" id="elBuilderFill" aria-hidden="true"></div>
+                        <input type="range" id="elBuilderFrom" min="1981" max="2026" step="1" value="1981" aria-label="Start year (from)" />
+                        <input type="range" id="elBuilderTo" min="1981" max="2026" step="1" value="2026" aria-label="End year (to)" />
+                      </div>
+                    </div>
+                  </div>
+                  <p class="table-help" id="elBuilderNote">
+                    Building the query…
+                  </p>
+                </section>
+
+                <section class="panel" id="elPresetPanel" aria-label="Prebuilt queries">
+                  <div class="panel-head">
+                    <div class="panel-titles">
+                      <h2 class="panel-title">Prebuilt queries</h2>
+                      <span class="panel-meta">click to load into the editor — edit before running</span>
+                    </div>
+                  </div>
+                  <div class="el-preset-list" id="elPresetList" role="group" aria-label="Prebuilt SQL queries"></div>
+                </section>
               </div>
-              <div class="table-scroll" id="elCatalogWrap">
-                <table class="comp-table" id="elCatalogTable">
-                  <thead>
-                    <tr>
-                      <th scope="col">Variable</th>
-                      <th scope="col">Eras</th>
-                      <th scope="col" class="num">Years</th>
-                      <th scope="col">Files</th>
-                    </tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
+
+              <div class="el-work">
+                <section class="panel" id="elQueryPanel" aria-label="SQL query">
+                  <div class="panel-head">
+                    <div class="panel-titles">
+                      <h2 class="panel-title">SQL</h2>
+                      <span class="panel-meta">read-only · Parquet + DuckDB-WASM</span>
+                    </div>
+                    <div class="panel-actions">
+                      <button
+                        type="button"
+                        class="btn btn-ghost"
+                        id="elSqlToggle"
+                        aria-expanded="true"
+                        aria-controls="elSqlBody"
+                        title="Collapse the query editor to give the results more room"
+                      >
+                        Hide editor
+                      </button>
+                      <button type="button" class="btn btn-ghost" data-doc="doc-p-sql" title="Field names, file layout and query recipes">
+                        SQL guide
+                      </button>
+                      <label class="el-preset-label" for="elPreset">Pattern query</label>
+                      <select id="elPreset" class="panel-ctl" aria-label="Pattern query"></select>
+                      <button type="button" class="btn btn-solid" id="elRunBtn">Run query</button>
+                    </div>
+                  </div>
+                  <div class="el-sql-body" id="elSqlBody">
+                    <textarea
+                      id="elSql"
+                      class="el-sql"
+                      spellcheck="false"
+                      rows="7"
+                      aria-label="SQL query editor"
+                      placeholder="SELECT year, month, value FROM read_parquet(['data/parquet/observed/variable=spi_03/part-0.parquet']) WHERE district_id = 'gujarat-ahmedabad' ORDER BY year, month;"
+                    ></textarea>
+                    <p class="table-help" id="elSqlHelp">
+                      Paths must be absolute URLs — build them from
+                      <code>catalog.json</code> (the prebuilt queries show the pattern;
+                      Documentation P, §6 has the one-liner). Results stream from Parquet
+                      column chunks, and a repeated query costs <b>0 bytes</b>
+                      (in-memory cache).
+                    </p>
+                  </div>
+                  <div class="el-result-meta" id="elResultMeta" hidden>
+                    <span id="elResultStats"></span>
+                    <button type="button" class="btn btn-ghost" id="elResultCsv">Export results CSV</button>
+                  </div>
+                  <div class="el-result-chart" id="elResultChart" hidden>
+                    <div class="el-result-chart-head">
+                      <span class="el-result-chart-title" id="elResultChartTitle"></span>
+                      <span class="el-result-chart-meta" id="elResultChartMeta"></span>
+                    </div>
+                    <div class="el-rbars" id="elRBars"></div>
+                  </div>
+                  <div class="table-scroll el-result-wrap" id="elResultWrap" hidden>
+                    <table class="comp-table" id="elResultTable">
+                      <thead></thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                  <p class="el-error" id="elError" hidden></p>
+                </section>
               </div>
-              <p class="table-help" id="elEraNote"></p>
-            </section>
+            </div>
           </div>
-
-          <section class="panel" id="elBuilderPanel" aria-label="Query builder">
-            <div class="panel-head">
-              <div class="panel-titles">
-                <div class="note-title-row">
-                  <h2 class="panel-title">Query builder</h2>
-                  <button type="button" class="note-pill" data-note="elStatusPanel" aria-haspopup="dialog" aria-controls="notePop" aria-expanded="false">Engine status</button>
-                </div>
-                <span class="panel-meta">pick a source, window, place and summary — the SQL is written below</span>
-              </div>
-              <div class="panel-actions">
-                <button type="button" class="btn btn-solid" id="elBuildRunBtn">Build &amp; run</button>
-              </div>
-            </div>
-            <div class="proj-controls el-builder" id="elBuilderControls">
-              <div class="proj-field">
-                <label class="proj-label" for="elBuilderEra">Source</label>
-                <select id="elBuilderEra" class="panel-ctl" aria-label="Data source"></select>
-              </div>
-              <div class="proj-field">
-                <label class="proj-label" for="elBuilderVariable">Indicator</label>
-                <select id="elBuilderVariable" class="panel-ctl" aria-label="Indicator"></select>
-              </div>
-              <div class="proj-field" id="elBuilderScenarioField">
-                <label class="proj-label" for="elBuilderScenario">Scenario</label>
-                <select id="elBuilderScenario" class="panel-ctl" aria-label="Projection scenario">
-                  <option value="ssp245" selected>SSP2-4.5</option>
-                  <option value="ssp585">SSP5-8.5</option>
-                </select>
-              </div>
-              <div class="proj-field" id="elBuilderStatField">
-                <label class="proj-label" for="elBuilderStat">Statistic</label>
-                <select id="elBuilderStat" class="panel-ctl" aria-label="Ensemble statistic">
-                  <option value="median" selected>Ensemble median</option>
-                  <option value="p25">25th percentile</option>
-                  <option value="p75">75th percentile</option>
-                  <option value="agreement_moderate">Agreement (moderate)</option>
-                  <option value="agreement_severe">Agreement (severe)</option>
-                </select>
-              </div>
-              <div class="proj-field">
-                <label class="proj-label" for="elBuilderState">State / UT</label>
-                <select id="elBuilderState" class="panel-ctl" aria-label="State or union territory"></select>
-              </div>
-              <div class="proj-field">
-                <label class="proj-label" for="elBuilderDistrict">District</label>
-                <select id="elBuilderDistrict" class="panel-ctl" aria-label="District"></select>
-              </div>
-              <div class="proj-field">
-                <label class="proj-label" for="elBuilderGroup">Group by</label>
-                <select id="elBuilderGroup" class="panel-ctl" aria-label="Group by">
-                  <option value="year" selected>Year</option>
-                  <option value="month">Month</option>
-                  <option value="district">District</option>
-                  <option value="state">State / UT</option>
-                  <option value="none">No grouping (one number)</option>
-                </select>
-              </div>
-              <div class="proj-field">
-                <label class="proj-label" for="elBuilderFn">Function</label>
-                <select id="elBuilderFn" class="panel-ctl" aria-label="Aggregate function">
-                  <option value="avg" selected>Average</option>
-                  <option value="min">Minimum</option>
-                  <option value="max">Maximum</option>
-                  <option value="sum">Sum</option>
-                  <option value="count">Count</option>
-                </select>
-              </div>
-              <div class="proj-field">
-                <label class="proj-label" for="elBuilderRows">Rows</label>
-                <select id="elBuilderRows" class="panel-ctl" aria-label="Row limit">
-                  <option value="100">100</option>
-                  <option value="1000" selected>1,000</option>
-                  <option value="0">All (no LIMIT)</option>
-                </select>
-              </div>
-              <div class="proj-field el-builder-window">
-                <span class="proj-label">
-                  Year window
-                  <span class="proj-year-readout" id="elBuilderYears"><b class="b-from">1981</b><i>–</i><b class="b-to">2026</b></span>
-                </span>
-                <div class="el-range">
-                  <div class="el-range-track" aria-hidden="true"></div>
-                  <div class="el-range-fill" id="elBuilderFill" aria-hidden="true"></div>
-                  <input type="range" id="elBuilderFrom" min="1981" max="2026" step="1" value="1981" aria-label="Start year (from)" />
-                  <input type="range" id="elBuilderTo" min="1981" max="2026" step="1" value="2026" aria-label="End year (to)" />
-                </div>
-              </div>
-            </div>
-            <p class="table-help" id="elBuilderNote">
-              Building the query…
-            </p>
-          </section>
-
-          <section class="panel" id="elQueryPanel" aria-label="SQL query">
-            <div class="panel-head">
-              <div class="panel-titles">
-                <h2 class="panel-title">SQL</h2>
-                <span class="panel-meta">read-only · Parquet + DuckDB-WASM</span>
-              </div>
-              <div class="panel-actions">
-                <button
-                  type="button"
-                  class="btn btn-ghost"
-                  id="elSqlToggle"
-                  aria-expanded="true"
-                  aria-controls="elSqlBody"
-                  title="Collapse the query editor to give the results more room"
-                >
-                  Hide editor
-                </button>
-                <button type="button" class="btn btn-ghost" data-doc="doc-p-sql" title="Field names, file layout and query recipes">
-                  SQL guide
-                </button>
-                <label class="el-preset-label" for="elPreset">Pattern query</label>
-                <select id="elPreset" class="panel-ctl" aria-label="Pattern query"></select>
-                <button type="button" class="btn btn-solid" id="elRunBtn">Run query</button>
-              </div>
-            </div>
-            <div class="el-sql-body" id="elSqlBody">
-              <textarea
-                id="elSql"
-                class="el-sql"
-                spellcheck="false"
-                rows="7"
-                aria-label="SQL query editor"
-                placeholder="SELECT year, month, value FROM read_parquet(['data/parquet/observed/variable=spi_03/part-0.parquet']) WHERE district_id = 'gujarat-ahmedabad' ORDER BY year, month LIMIT 50;"
-              ></textarea>
-              <p class="table-help" id="elSqlHelp">
-                Paths must be absolute URLs — build them from
-                <code>catalog.json</code> (the presets above show the pattern;
-                Documentation P, §6 has the one-liner). Results stream from Parquet
-                column chunks, and a repeated query costs <b>0 bytes</b>
-                (in-memory cache).
-              </p>
-            </div>
-            <div class="el-result-meta" id="elResultMeta" hidden>
-              <span id="elResultStats"></span>
-              <button type="button" class="btn btn-ghost" id="elResultCsv">Export results CSV</button>
-            </div>
-            <div class="table-scroll el-result-wrap" id="elResultWrap" hidden>
-              <table class="comp-table" id="elResultTable">
-                <thead></thead>
-                <tbody></tbody>
-              </table>
-            </div>
-            <p class="el-error" id="elError" hidden></p>
-          </section>
         </div>
 
         <!-- ============ VIEW 6: FUTURE PROJECTIONS (v2.0, M5.2) ============
@@ -6594,7 +6637,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-18j";
+        var ASSET_VERSION = "2026-12-18m";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across
