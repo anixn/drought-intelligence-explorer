@@ -77,7 +77,10 @@
     data: 'docs',
     engine: 'tools'
   };
-  const GROUP_WITH_LENSES = { record: true, projections: true };
+  // D55: every destination keeps the same two-row title bar (product group +
+  // its lens row). Single-lens products (Atlas, Engine Lab, Documentation)
+  // show their one lens instead of collapsing the row and shifting the page.
+  const GROUP_WITH_LENSES = { record: true, projections: true, atlas: true, tools: true, docs: true };
   let currentTab = 'overview';
   // Tabs are marked dirty on state changes while hidden and re-render only
   // when entered. This avoids updating 5 workspaces on every slider tick.
@@ -505,8 +508,9 @@
   }
 
   /** Product-first navigation state: mark the owning era/product destination
-   *  and reveal only that product's lenses. The Documentation and Engine Lab
-   *  groups own a single surface, so their lens strip stays out of the way. */
+   *  and reveal only that product's lenses. Every group shows a lens row (D55)
+   *  — single-lens products display their one lens so the title bar height
+   *  never changes when switching products. */
   function syncNavGroup(tabId) {
     const group = TAB_GROUP[tabId] || 'record';
     document.querySelectorAll('.tab-group').forEach((a) => {
@@ -1091,7 +1095,7 @@
       try {
         const text = await DIE.loader.fetchText('docs/methodology.md');
         A().toText('methodology.md', text, 'text/markdown;charset=utf-8');
-      } catch (err) { toast('Download failed', String(err.message || err), 'error'); }
+      } catch (err) { toast('Export failed', String(err.message || err), 'error'); }
     });
     if ($('validateAllBtn')) {
       $('validateAllBtn').addEventListener('click', () => {
@@ -1107,7 +1111,7 @@
         const text = await DIE.loader.fetchText('docs/sql-guide.md');
         A().toText('sql-guide.md', text, 'text/markdown;charset=utf-8');
         toast('SQL guide saved', 'docs/sql-guide.md');
-      } catch (err) { toast('Download failed', String(err.message || err), 'error'); }
+      } catch (err) { toast('Export failed', String(err.message || err), 'error'); }
     });
 
     // User-guide download buttons live outside #downloadsTab (guide panel).
@@ -1118,7 +1122,7 @@
         const text = await DIE.loader.fetchText('docs/user-guide.md');
         A().toText('user-guide.md', text, 'text/markdown;charset=utf-8');
         toast('User guide saved', 'docs/user-guide.md');
-      } catch (err) { toast('Download failed', String(err.message || err), 'error'); }
+      } catch (err) { toast('Export failed', String(err.message || err), 'error'); }
     });
 
     // comparison table controls (Historical tab)

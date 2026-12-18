@@ -388,6 +388,36 @@ Owner's five-step pass applied without removing content or changing data/SQL.
 1. **Breakpoints:** all 760px phone media blocks and layout.js matchMedia checks move to **820 px** (25 CSS blocks + coarse-pointer/topnav short-label queries + 4 JS checks), so the drawer/tablet state changes at one predictable width.
 2. **Analysis vs utilities:** ERA_TABS = {projections, summary, atlas, crossval} and TOOL_TABS = {engine} join the product bar; Engine Lab moves into the right-aligned .tab-tools rail (hairline separator, hidden in General), separated from analytical tabs.
 3. **Epistemic visibility:** How to read this / Engine status amber .note-pill buttons in each panel title row open the shared #notePop dialog (popover on desktop, bottom sheet ≤820 px, focus return); caveat/status panels are hidden until opened, never deleted and no longer buried in View options. .panel-grid.is-stripped hiding is removed.
-4. **Drawer:** #drawerCount badge on More filters & export reflects active non-default filters (geography once; Extent/State/District counted as one), #drawerResetBtn resets every drawer filter; watchBreakpoint listens to both the media-query change and 
-esize; drawer fields use one label-above-input layout on the compact control scale.
+4. **Drawer:** #drawerCount badge on More filters & export reflects active non-default filters (geography once; Extent/State/District counted as one), #drawerResetBtn resets every drawer filter; watchBreakpoint listens to both the media-query change and resize; drawer fields use one label-above-input layout on the compact control scale.
 5. **Export verbs:** Export … for data/product actions, Download … (Markdown) for documentation, Copy citation; footer keeps short stable Export with workspace tooltip. Hindi keys updated for every renamed string; cache token 2026-12-18g.
+
+## 19. Session 139 — D55: D54 follow-through and visual polish
+
+Owner: "check all the met and make this better" (same five constants). Audited all five and closed the
+remaining gaps:
+- **Epistemic visibility (step 3):** Projections' *Store status*, *Selection check* and *Maintenance & known
+  limits* panels now sit behind an inline amber **Data status & limits** pill beside the Map title. The pill opens
+  all three original panels together in the shared note popover (#projMetaPanel, same ids and writers); View
+  options keeps only scenario + custom years.
+- **Active count + reset (step 4):** the drawer badge now also counts non-default Overview display choices
+  (colour mode, basemap, layer switches, trend line) and Reset restores them (plus the unchanged canonical
+  filter reset); removing the last redundant .hero-read-panel[hidden] !important override.
+- **Verbs + separation (steps 2, 5):** Download failed toasts → Export failed; hidden selection-panel
+  Download captions → Export; a quiet hairline separates topbar interface controls from Tour/Docs; Engine
+  Lab keeps its right-aligned tool rail; Hindi keys added for the new strings; cache token 2026-12-18i.
+- **Context-strip rhythm (Owner follow-up, same session):** every strip select now has the same height/padding
+  and 8 px intra-group gap; a vertical hairline separates different groups (geography | indicator | time/window |
+  statistic), including between Projections / Drought to 2100 / Atlas / Cross-validation fields. Era-product
+  fields shrink to their select (the inherited 170 px min-width left 50–75 px holes); Propagation inline
+  Lead/Response labels move to tooltips/aria so geography | pair | period sit on one row at 1280 px. The drawer
+  removes vertical rules and stacks full-width.
+- **Title-bar grouping mechanics (Owner follow-up, same session):** every destination keeps the same
+  two-row title bar (product group + lens row). Atlas, Engine Lab and Documentation now show their single
+  lens row (existing hidden lens lists + new #tabData for Documentation) so the chrome height is constant
+  (106 px at 1280) and content no longer jumps 29 px between tabs. Product tabs reserve a 1 px transparent
+  border, so the active solid fill no longer changes tab widths or shifts the bar; Engine Lab shares the same
+  tab padding; product groups no longer shrink under the hint (the hint ellipsizes); navAudit allows the docs
+  reference group. Cache token 2026-12-18j.
+- **Verification:** focused 33-check pill/drawer pass + 158-check strip-rhythm pass green; 88-cell matrix
+  (360/768/1280/1600 × EN+HI × 11 routes) 0 navAudit / panelAudit / overflow / console failures (one footer-label
+  sampling race in the harness on hi 1600 propagation; direct recheck of all 11 HI routes translated); static gates PASS.

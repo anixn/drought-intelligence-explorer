@@ -132,7 +132,12 @@
     // D54: the active destination can sit in the product strip or on the
     // separated tool rail; its lens row (if any) must still agree with it.
     const active = bar.querySelector('.tab-group[aria-current="page"]');
-    const group = active ? active.dataset.group : null;
+    // D55: Documentation is a reference utility (no product chip is marked
+    // current), but it now keeps the same lens row; its group is the expected
+    // one there so N1 still checks the row/group agreement.
+    let group = active ? active.dataset.group : null;
+    if (!group && lenses && !lenses.hidden && lenses.dataset.group === 'docs' &&
+        document.body.dataset.tab === 'data') group = 'docs';
 
     // N1 — the visible lens row belongs to the active product.
     if (lenses && !lenses.hidden) {

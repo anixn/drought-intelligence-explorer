@@ -796,7 +796,10 @@
     "Download methodology (Markdown)": "मेथडोलॉजी (Markdown) डाउनलोड करें",
     "Download data sources (Markdown)": "डेटा स्रोत (Markdown) डाउनलोड करें",
     "Download SQL guide (Markdown)": "SQL गाइड (Markdown) डाउनलोड करें",
-    "Copy citation": "हवाला कॉपी करें"
+    "Copy citation": "हवाला कॉपी करें",
+    "Data status & limits": "डेटा की स्थिति व सीमाएँ",
+    "Export complete": "सेव पूरा हुआ",
+    "Share card saved": "शेयर कार्ड सेव हुआ"
   },
   "attrs": {
     "Switch to General view": "आसान दृश्य पर जाएँ",

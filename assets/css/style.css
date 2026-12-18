@@ -5706,6 +5706,9 @@ input[type="range"] {
   gap: 7px;
   flex: 0 0 auto;
   padding: 7px 12px 8px;
+  /* The 1 px border is reserved on every tab so the active solid fill never
+     changes a tab's width (and the rest of the bar never shifts sideways). */
+  border: 1px solid transparent;
   border-radius: 10px 10px 0 0;
   color: var(--ink-soft);
   font-size: 12.5px;
@@ -5751,7 +5754,7 @@ input[type="range"] {
   z-index: 2;
   color: var(--on-accent);
   background: var(--tg);
-  border: 1px solid var(--tg);
+  border-color: var(--tg);
   padding-top: 6px;
   margin-bottom: -1px;
   box-shadow: none;
@@ -5814,11 +5817,8 @@ input[type="range"] {
 .tab-row .tab-tools {
   min-width: 0;
 }
-/* Engine Lab is a tool, not an era: a hairline sets it apart from the data
-   products without demoting it out of the bar (D54; earlier M7.4). */
-.tab-group-tool {
-  padding-left: 10px;
-}
+/* Engine Lab is a tool, not an era: the rail's hairline sets it apart from the
+   data products while sharing the exact tab metrics (D54/D55; earlier M7.4). */
 html[data-experience="general"] .tab-tools {
   display: none;
 }
@@ -7276,6 +7276,22 @@ body {
 .topnav a.top-util[aria-current="page"] {
   background: var(--accent-soft);
   color: var(--accent-ink);
+}
+/* D54: a quiet hairline separates the interface controls (experience, language)
+   from the reference utilities (How to use, Documentation), so analysis chrome
+   and utility links do not read as one undifferentiated row. */
+.topnav #tourLink::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px 0 0;
+  background: var(--hairline);
+}
+@media (max-width: 700px) {
+  .topnav #tourLink::before {
+    display: none;
+  }
 }
 .topnav .tu-ic {
   flex: 0 0 auto;
@@ -8800,8 +8816,9 @@ html[data-experience="general"] .tab-group[aria-current="page"] {
   background: var(--tg);
   box-shadow: inset 0 -2px 0 var(--tg-ink);
   /* General has no second row for a paper tab to open into: the solid clay
-   * chip keeps its plain shape (the Scientific outline is reset here). */
-  border: 0;
+   * chip keeps its plain shape (the reserved 1 px border stays transparent so
+   * the tab width never changes on activation). */
+  border-color: transparent;
   margin-bottom: 0;
   padding-top: 7px;
 }
@@ -9525,10 +9542,10 @@ html[data-experience="general"] .tab-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 12px;
+  gap: 6px 8px;
   min-height: var(--strip-h);
   min-width: 0;
-  padding: 5px 14px;
+  padding: 5px 12px;
   background: var(--tg-band, rgba(110, 98, 80, 0.05));
   border-top: 1px solid var(--hairline);
 }
@@ -9555,20 +9572,20 @@ body[data-tab="propagation"] #stripIndField {
 }
 .context-strip .field-row {
   display: inline-flex;
-  gap: 6px;
+  gap: 8px;
 }
 .strip-primary {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 6px 8px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .strip-group {
   display: inline-flex;
   align-items: center;
-  gap: 6px 6px;
+  gap: 8px;
   flex-wrap: wrap;
   min-width: 0;
 }
@@ -9577,7 +9594,8 @@ body[data-tab="propagation"] #stripIndField {
 }
 /* D42 · one quiet row of values: the fields keep their accessible labels in
    the DOM (and as translated tooltips) without inline labels or captions. */
-.context-strip .field-label {
+.context-strip .field-label,
+.context-strip .map-ctl > span {
   display: none;
 }
 .context-strip .field,
@@ -9599,9 +9617,9 @@ body[data-tab="propagation"] #stripIndField {
 }
 .context-strip select {
   width: auto;
-  max-width: 150px;
+  max-width: 140px;
   min-height: var(--ctl-h);
-  padding: 4px 22px 4px 8px;
+  padding: 4px 24px 4px 9px;
   border-radius: var(--ctl-r, 9px);
   font-size: var(--t-11);
 }
@@ -9629,7 +9647,7 @@ body[data-tab="propagation"] #stripIndField {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 .strip-quick {
   display: inline-flex;
@@ -9644,7 +9662,7 @@ body[data-tab="propagation"] #stripIndField {
   align-items: center;
   gap: 6px;
   min-height: var(--ctl-h);
-  padding: 4px 10px;
+  padding: 4px 8px;
   font-size: var(--t-11);
   font-weight: 600;
   white-space: nowrap;
@@ -10203,7 +10221,9 @@ body.drawer-open {
   padding-right: 14px;
 }
 .tab-row .tab-groups {
-  flex: 0 1 auto;
+  /* Product tabs never shrink (their labels must stay whole); the flexible
+     hint beside them gives way and ellipsizes instead. */
+  flex: 0 0 auto;
   min-width: 0;
 }
 .tab-hint {
@@ -10377,17 +10397,20 @@ body[data-tab="crossval"] #stripIndField {
 #stripViewSlot .proj-field > label {
   display: none;
 }
+#stripViewSlot .proj-field {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
 #stripViewSlot select {
   width: auto;
   min-width: 122px;
   max-width: 250px;
   min-height: var(--ctl-h);
-  padding: 4px 24px 4px 8px;
+  padding: 4px 24px 4px 9px;
   border-radius: var(--ctl-r, 9px);
   font-size: var(--t-11);
-}
-#stripViewSlot .proj-field {
-  max-width: 100%;
 }
 /* panels moved into the popover read as quiet sections, not stacked cards */
 .details-drawer .drawer-slot .panel {
@@ -10807,10 +10830,8 @@ body[data-tab="district"] #stripTimeSlot {
   border-radius: 12px;
   box-shadow: 0 16px 40px rgba(46, 40, 32, 0.18), 0 2px 6px rgba(46, 40, 32, 0.08);
 }
-.hero-read-panel[hidden],
-.hero-read-backdrop[hidden] {
-  display: none !important;
-}
+/* .hero-read-panel / .hero-read-backdrop rely on the global [hidden] rule
+   (style.css top) — no component-level !important override is needed. */
 .hero-read-head {
   display: flex;
   align-items: center;
@@ -11223,6 +11244,20 @@ body[data-tab="data"] #stripIndField {
 .note-pop-body .el-status {
   padding-top: 2px;
 }
+/* D54 · Projections inline data-status group: store status, selection check
+   and known limits stack as one quiet reading panel inside the popover. */
+.note-pop-body .proj-meta-body > .panel + .panel {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--hairline);
+}
+.note-pop-body .proj-meta-body > .panel > .panel-head {
+  padding: 10px 0 4px;
+}
+.note-pop-body .proj-meta-body .proj-roadmap {
+  padding-left: 0;
+  font-size: var(--t-11);
+}
 @media (max-width: 820px) {
   .note-pop {
     left: 10px;
@@ -11409,4 +11444,37 @@ body[data-tab="data"] #stripIndField {
     min-width: 18px;
     height: 18px;
   }
+}
+
+/* ===========================================================================
+   Session 139 — D55: one context-strip rhythm across every tab.
+   All dropdowns share the same control height, padding and 8 px intra-group
+   gap; a vertical hairline separates different control groups (geography |
+   indicator | time/window | view option), and era-product fields shrink to
+   their select instead of stretching (which had left 50–75 px holes on
+   Projections / Drought to 2100). The drawer stays a stacked form with no
+   vertical rules.
+   =========================================================================== */
+.strip-primary > * + * {
+  margin-left: 0;
+  padding-left: 8px;
+  border-left: 1px solid var(--hairline-strong);
+}
+/* Era products keep every group inside #stripViewSlot: no leading rule on the
+   slot; the fields inside carry the separators. */
+#stripViewSlot {
+  border-left: 0;
+  margin-left: 0;
+  padding-left: 0;
+}
+#stripViewSlot .proj-field + .proj-field {
+  margin-left: 0;
+  padding-left: 8px;
+  border-left: 1px solid var(--hairline-strong);
+}
+.details-drawer .strip-primary > * + *,
+.details-drawer #stripViewSlot .proj-field + .proj-field {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
 }

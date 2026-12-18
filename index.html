@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-18g" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-18j" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -1190,6 +1190,42 @@
                   <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
                 </svg>
                 Engine Lab
+              </button>
+            </div>
+            <div
+              class="tabs"
+              role="tablist"
+              aria-label="Documentation views"
+              data-group-panel="docs"
+              hidden
+            >
+              <button
+                type="button"
+                role="tab"
+                id="tabData"
+                data-lens="data"
+                aria-selected="false"
+                aria-controls="viewData"
+                tabindex="-1"
+                data-tip-title="Documentation &amp; resources"
+                data-tip-body="Data sources, methodology, validation and limitations, downloads, licences and version history — the reference centre behind every number."
+              >
+                <svg
+                  class="tab-ic"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+                Documentation
               </button>
             </div>
           </div>
@@ -3084,34 +3120,6 @@
           <div class="proj-banner" id="projBanner" role="note"></div>
 
           <div class="panel-grid">
-            <section class="panel" id="projStatusPanel" data-span="half" data-x="scientific" aria-label="Projection store status">
-              <div class="panel-head">
-                <div class="panel-titles">
-                  <h2 class="panel-title">Store status</h2>
-                  <span class="panel-meta" id="projStatusMeta">loading catalog…</span>
-                </div>
-                <div class="panel-actions">
-                  <button type="button" class="btn btn-ghost" id="projReloadBtn" hidden>
-                    Retry
-                  </button>
-                </div>
-              </div>
-              <dl class="el-status" id="projStatusList">
-                <div><dt>Status</dt><dd id="projStatusEra">—</dd></div>
-                <div><dt>Scenarios</dt><dd id="projStatusScenarios">—</dd></div>
-                <div><dt>Years published</dt><dd id="projStatusYears">—</dd></div>
-                <div><dt>Ensemble</dt><dd id="projStatusEnsemble">—</dd></div>
-                <div><dt>PET</dt><dd id="projStatusPet">—</dd></div>
-              </dl>
-              <p class="table-help" id="projSeamNote">
-                Era B (Gridded Multi-Source Product): 1981-01 → present ·
-                Projections (era
-                C): from 2015 · <b>The two are never spliced</b> — the
-                2015–present overlap holds free-running model realisations, not
-                observations.
-              </p>
-            </section>
-
             <section class="panel" id="projControlPanel" data-span="half" aria-label="Selection controls">
               <div class="panel-head">
                 <div class="panel-titles">
@@ -3204,7 +3212,44 @@
             </section>
           </div>
 
-          <section class="panel" id="projCheckPanel" data-x="scientific" aria-label="Selection check">
+          <!-- D54: data status, selection check and known limits live on the
+               canvas as an amber pill beside the Projections map title; the
+               pill opens this group in the shared note popover. -->
+          <section class="panel" id="projMetaPanel" aria-label="Data status &amp; limits" hidden>
+            <div class="panel-head">
+              <div class="panel-titles">
+                <h2 class="panel-title">Data status &amp; limits</h2>
+              </div>
+            </div>
+            <div class="proj-meta-body">
+<section class="panel" id="projStatusPanel" data-span="half" data-x="scientific" aria-label="Projection store status">
+              <div class="panel-head">
+                <div class="panel-titles">
+                  <h2 class="panel-title">Store status</h2>
+                  <span class="panel-meta" id="projStatusMeta">loading catalog…</span>
+                </div>
+                <div class="panel-actions">
+                  <button type="button" class="btn btn-ghost" id="projReloadBtn" hidden>
+                    Retry
+                  </button>
+                </div>
+              </div>
+              <dl class="el-status" id="projStatusList">
+                <div><dt>Status</dt><dd id="projStatusEra">—</dd></div>
+                <div><dt>Scenarios</dt><dd id="projStatusScenarios">—</dd></div>
+                <div><dt>Years published</dt><dd id="projStatusYears">—</dd></div>
+                <div><dt>Ensemble</dt><dd id="projStatusEnsemble">—</dd></div>
+                <div><dt>PET</dt><dd id="projStatusPet">—</dd></div>
+              </dl>
+              <p class="table-help" id="projSeamNote">
+                Era B (Gridded Multi-Source Product): 1981-01 → present ·
+                Projections (era
+                C): from 2015 · <b>The two are never spliced</b> — the
+                2015–present overlap holds free-running model realisations, not
+                observations.
+              </p>
+            </section>
+<section class="panel" id="projCheckPanel" data-x="scientific" aria-label="Selection check">
             <div class="panel-head">
               <div class="panel-titles">
                 <h2 class="panel-title">Selection check</h2>
@@ -3228,13 +3273,37 @@
             </div>
             <p class="table-help" id="projCheckNote"></p>
           </section>
+<section class="panel" id="projRoadmapPanel" data-x="scientific" aria-label="Maintenance and known limits">
+            <div class="panel-head">
+              <div class="panel-titles">
+                <h2 class="panel-title">Maintenance &amp; known limits</h2>
+                <span class="panel-meta">What moves next &mdash; and what is already complete</span>
+              </div>
+            </div>
+            <ul class="proj-roadmap">
+              <li><span class="proj-ms">MONTHLY</span> the record is extended by the Owner's Earth Engine export; the current lag is reported in <em>N &middot; Data status</em> against the 45-day target</li>
+              <li><span class="proj-ms">HOSTING</span> GitHub Pages serves today; a Cloudflare R2 mirror is the planned path at tehsil scale, with no release date committed</li>
+              <li><span class="proj-ms">MANUSCRIPT</span> the preprint is regenerated after each re-blessed release, so its figures and tables always cite the published snapshot</li>
+              <li><span class="proj-ms">ATLAS</span> six island districts have no Atlas cells (718 of 724 covered); the gap is reported, never filled</li>
+              <li><span class="proj-ms">OPTIONAL</span> standardisation-baseline sensitivity (fixed 1981&ndash;2020 vs rolling) stays a methodology note, not a UI default</li>
+            </ul>
+            <p class="table-help">
+              Everything shown on this surface comes from the published
+              catalogue &mdash; no synthetic placeholders (R3).
+            </p>
+          </section>
+            </div>
+          </section>
 
           <div class="stage-grid" id="projectionsStage">
             <div class="stage-map">
 <section class="panel" id="projMapPanel" aria-label="Ensemble choropleth">
               <div class="panel-head">
                 <div class="panel-titles">
-                  <h2 class="panel-title">Map</h2>
+                  <div class="note-title-row">
+                    <h2 class="panel-title">Map</h2>
+                    <button type="button" class="note-pill" data-note="projMetaPanel" aria-haspopup="dialog" aria-controls="notePop" aria-expanded="false">Data status &amp; limits</button>
+                  </div>
                   <span class="panel-meta" id="projMapMeta">—</span>
                 </div>
                 <div class="panel-actions">
@@ -3352,25 +3421,6 @@
             <p class="table-help" id="projEventsNote"></p>
           </section>
 
-<section class="panel" id="projRoadmapPanel" data-x="scientific" aria-label="Maintenance and known limits">
-            <div class="panel-head">
-              <div class="panel-titles">
-                <h2 class="panel-title">Maintenance &amp; known limits</h2>
-                <span class="panel-meta">What moves next &mdash; and what is already complete</span>
-              </div>
-            </div>
-            <ul class="proj-roadmap">
-              <li><span class="proj-ms">MONTHLY</span> the record is extended by the Owner's Earth Engine export; the current lag is reported in <em>N &middot; Data status</em> against the 45-day target</li>
-              <li><span class="proj-ms">HOSTING</span> GitHub Pages serves today; a Cloudflare R2 mirror is the planned path at tehsil scale, with no release date committed</li>
-              <li><span class="proj-ms">MANUSCRIPT</span> the preprint is regenerated after each re-blessed release, so its figures and tables always cite the published snapshot</li>
-              <li><span class="proj-ms">ATLAS</span> six island districts have no Atlas cells (718 of 724 covered); the gap is reported, never filled</li>
-              <li><span class="proj-ms">OPTIONAL</span> standardisation-baseline sensitivity (fixed 1981&ndash;2020 vs rolling) stays a methodology note, not a UI default</li>
-            </ul>
-            <p class="table-help">
-              Everything shown on this surface comes from the published
-              catalogue &mdash; no synthetic placeholders (R3).
-            </p>
-          </section>
         </div>
 
         <!-- ============ VIEW 8: SUMMARY — DROUGHT CHANGE NOW → 2100 (E19/M9) ============ -->
@@ -3442,7 +3492,7 @@
                   </select>
                 </div>
                 <div class="proj-field">
-                  <span class="proj-label">Download</span>
+                  <span class="proj-label">Export</span>
                   <button type="button" class="btn btn-ghost" id="sumCsvBtn">
                     Export summary CSV
                   </button>
@@ -3826,7 +3876,7 @@
                   </select>
                 </div>
                 <div class="proj-field">
-                  <span class="proj-label">Download</span>
+                  <span class="proj-label">Export</span>
                   <button type="button" class="btn btn-ghost" id="cvCsvBtn">
                     Export comparison CSV
                   </button>
@@ -6395,9 +6445,9 @@ LIMIT 15;</pre>
     </aside>
 
     <!-- ============ EPISTEMIC NOTE POPOVER (D54) ============
-         Reading guides / caveats (Summary, Atlas, Cross-validation) and the
-         Engine status stay on the canvas as compact amber pills beside their
-         panel title. The pill opens the ORIGINAL panel here (same node, same
+         Reading guides / caveats (Summary, Atlas, Cross-validation), Projection
+         data status and the Engine status stay on the canvas as compact amber
+         pills beside their panel title. The pill opens the ORIGINAL panel here (same node, same
          ids, same text), so writers like #sumSeamVal and #elInitBtn keep
          working; Esc, the close button or an outside click returns it, hidden,
          to its origin. -->
@@ -6544,7 +6594,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-18g";
+        var ASSET_VERSION = "2026-12-18j";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across

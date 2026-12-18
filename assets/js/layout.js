@@ -404,6 +404,21 @@
     // Summary: scenario radio group
     const sumSc = document.querySelector('input[name="sumScenario"]:checked');
     if (sumSc && inside(sumSc) && sumSc.value !== "ssp245") n++;
+    // Display choices inside the open Overview drawer count as non-default
+    // options too (renderControls/Reset restore them from DEFAULTS()).
+    const dispSec = $("drawerSecDisplay");
+    if (dispSec && !dispSec.hidden) {
+      const cm = $("colourMode"), bm = $("basemapSelect");
+      if (inside(cm) && cm.value !== "classes") n++;
+      if (inside(bm) && bm.value !== "plain") n++;
+      [["tgDistricts", true], ["tgStates", true], ["tgOutline", true], ["tgLabels", false]]
+        .forEach((pair) => {
+          const el = $(pair[0]);
+          if (el && inside(el) && el.checked !== pair[1]) n++;
+        });
+      const trend = $("tsTrendChk");
+      if (trend && inside(trend) && trend.checked) n++;
+    }
     return n;
   }
 
@@ -453,6 +468,13 @@
       sumSc.checked = true;
       sumSc.dispatchEvent(new Event("change", { bubbles: true }));
     }
+    const trend = $("tsTrendChk");
+    if (inside(trend) && trend.checked) {
+      trend.checked = false;
+      trend.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    // The canonical shared reset also restores map display defaults (colour
+    // mode, basemap, layer switches) and re-renders every control value.
     if (DIE.Filters && DIE.Filters.reset) DIE.Filters.reset();
     updateDrawerCount();
   }
@@ -888,11 +910,9 @@
           const cy = document.getElementById("projCustomYears");
           if (sc) opts.push(sc);
           if (cy) opts.push(cy);
-          // secondary/technical panels live in the popover on Projections
-          ["projStatusPanel", "projCheckPanel", "projRoadmapPanel"].forEach((id) => {
-            const p = $(id);
-            if (p) opts.push(p);
-          });
+          // Store status, selection check and known limits stay on the canvas
+          // as the inline amber pill group (#projMetaPanel, D54 step 3); View
+          // options holds only the secondary analysis choices (scenario, years).
           const ctrl = $("projControlPanel");
           const wrap = ctrl && ctrl.closest(".panel-grid");
           markStripped([ctrl, wrap]);
