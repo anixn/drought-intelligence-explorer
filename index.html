@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-18m" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-18p" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -4051,7 +4051,10 @@
 
         </div>
 
-        <!-- ============ VIEW 10: DISTRICT PROFILE (#/district/<id>, M10.6) ==== -->
+        <!-- ============ VIEW 10: DISTRICT PROFILE (#/district/<id>, M10.6; reorganised session 141)
+             One district: a human-readable brief (what this month means in plain words),
+             the long-term trend beside all ten indicators for the selected month,
+             the full-width drought-event catalogue, and labelled Era A/B/C context. -->
         <div id="viewDistrict" role="tabpanel" aria-labelledby="tabDistrict" hidden>
           <div class="view-intro is-compact" aria-label="Workspace introduction">
             <span class="vi-step">10</span>
@@ -4069,87 +4072,91 @@
 
           <div class="proj-banner" id="dpBanner" role="note"></div>
 
-          <div class="dp-toolbar">
-            <a class="btn btn-ghost" href="#overview">&larr; Back to the record</a>
-            <button type="button" class="btn btn-ghost" id="dpShareBtn">Copy link</button>
-          </div>
-
-          <section class="panel panel-span-all" id="dpHeadlinePanel" aria-label="District headline">
-              <div class="panel-head">
-                <div class="panel-titles">
-                  <h2 class="panel-title" id="dpTitle">District profile</h2>
-                  <span class="panel-meta" id="dpSub">&mdash;</span>
-                </div>
+          <section class="panel" id="dpHeadlinePanel" aria-label="District headline">
+            <div class="panel-head">
+              <div class="panel-titles">
+                <h2 class="panel-title" id="dpTitle">District profile</h2>
+                <span class="panel-meta" id="dpSub">&mdash;</span>
               </div>
-              <p class="dp-headline" id="dpHeadline">Loading the district record&hellip;</p>
-              <p class="table-help" id="dpReceipts"></p>
-            </section>
-
-            <section class="panel panel-span-all" id="dpStripPanel" data-x="scientific" aria-label="All indicators this month">
-              <div class="panel-head">
-                <div class="panel-titles">
-                  <h2 class="panel-title">All indicators this month</h2>
-                  <span class="panel-meta" id="dpStripMeta">&mdash;</span>
-                </div>
-              </div>
-              <div class="dp-strip" id="dpStrip" role="group" aria-label="Indicators for the selected month"></div>
-              <p class="table-help" id="dpStripNote"></p>
-            </section>
-
-            <div class="stage-grid" id="districtStage">
-              <div class="stage-map">
-<section class="panel panel-span-all" id="dpTrendPanel" aria-label="Long-term trend">
-              <div class="panel-head">
-                <div class="panel-titles">
-                  <h2 class="panel-title">Long-term trend</h2>
-                  <span class="panel-meta" id="dpTrendMeta">&mdash;</span>
-                </div>
-              </div>
-              <div class="chart-box" id="dpTrendChart" style="height: 300px" role="img" aria-label="Annual series with Sen trend for this district"></div>
-              <div class="dp-stats" id="dpTrendStats"></div>
-              <p class="chart-foot" id="dpTrendFoot"></p>
-            </section>
-              </div>
-              <div class="stage-evidence">
-<section class="panel" id="dpEventPanel" data-x="scientific" aria-label="Drought events for this district">
-              <div class="panel-head">
-                <div class="panel-titles">
-                  <h2 class="panel-title">Drought events</h2>
-                  <span class="panel-meta" id="dpEventMeta">&mdash;</span>
-                </div>
-              </div>
-              <div class="table-scroll">
-                <table class="comp-table" id="dpEventTable">
-                  <thead>
-                    <tr>
-                      <th>Start</th>
-                      <th>End</th>
-                      <th class="num">Duration (mo)</th>
-                      <th class="num">Peak (z)</th>
-                      <th class="num">Severity</th>
-                      <th class="num">Recovery (mo)</th>
-                      <th>Edge</th>
-                    </tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
-              </div>
-              <p class="table-help" id="dpEventNote"></p>
-            </section>
-
-                <section class="panel" id="dpEraPanel" data-x="scientific" aria-label="Era context">
-              <div class="panel-head">
-                <div class="panel-titles">
-                  <h2 class="panel-title">Era context</h2>
-                  <span class="panel-meta">labelled, never spliced</span>
-                </div>
-              </div>
-              <div class="dp-era" id="dpEra"></div>
-              <p class="table-help" id="dpEraNote"></p>
-            </section>
+              <div class="panel-actions dp-head-actions">
+                <a class="btn btn-ghost" href="#overview">&larr; Back to the record</a>
+                <button type="button" class="btn btn-ghost" id="dpShareBtn">Copy link</button>
               </div>
             </div>
+            <div class="dp-brief">
+              <div class="dp-brief-main">
+                <p class="dp-headline" id="dpHeadline">Loading the district record&hellip;</p>
+                <p class="dp-numbers" id="dpNumbers"></p>
+              </div>
+              <div class="dp-status-card" id="dpStatus" aria-live="polite"></div>
+            </div>
+            <p class="table-help dp-receipts" id="dpReceipts"></p>
+          </section>
 
+          <div class="stage-grid" id="districtStage">
+            <div class="stage-map">
+              <section class="panel" id="dpTrendPanel" aria-label="Long-term trend">
+                <div class="panel-head">
+                  <div class="panel-titles">
+                    <h2 class="panel-title">Long-term trend</h2>
+                    <span class="panel-meta" id="dpTrendMeta">&mdash;</span>
+                  </div>
+                </div>
+                <div class="chart-box" id="dpTrendChart" style="height: 260px" role="img" aria-label="Annual series with Sen trend for this district"></div>
+                <div class="dp-stats" id="dpTrendStats"></div>
+                <p class="chart-foot" id="dpTrendFoot"></p>
+              </section>
+            </div>
+            <div class="stage-evidence">
+              <section class="panel" id="dpStripPanel" data-x="scientific" aria-label="All indicators this month">
+                <div class="panel-head">
+                  <div class="panel-titles">
+                    <h2 class="panel-title">All indicators this month</h2>
+                    <span class="panel-meta" id="dpStripMeta">&mdash;</span>
+                  </div>
+                </div>
+                <div class="dp-strip" id="dpStrip" role="group" aria-label="Indicators for the selected month"></div>
+                <p class="table-help" id="dpStripNote"></p>
+              </section>
+            </div>
+          </div>
+
+          <section class="panel" id="dpEventPanel" data-x="scientific" aria-label="Drought events for this district">
+            <div class="panel-head">
+              <div class="panel-titles">
+                <h2 class="panel-title">Drought events</h2>
+                <span class="panel-meta" id="dpEventMeta">&mdash;</span>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="comp-table" id="dpEventTable">
+                <thead>
+                  <tr>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th class="num">Duration (mo)</th>
+                    <th class="num">Peak (z)</th>
+                    <th class="num">Severity</th>
+                    <th class="num">Recovery (mo)</th>
+                    <th>Edge</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="table-help" id="dpEventNote"></p>
+          </section>
+
+          <section class="panel" id="dpEraPanel" data-x="scientific" aria-label="Era context">
+            <div class="panel-head">
+              <div class="panel-titles">
+                <h2 class="panel-title">Era context</h2>
+                <span class="panel-meta">labelled, never spliced</span>
+              </div>
+            </div>
+            <div class="dp-era" id="dpEra"></div>
+            <p class="table-help" id="dpEraNote"></p>
+          </section>
         </div>
 
         <!-- ============ VIEW 11: DATA, METHODOLOGY & DOWNLOADS ============ -->
@@ -6637,7 +6644,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-18m";
+        var ASSET_VERSION = "2026-12-18p";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across

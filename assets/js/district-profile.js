@@ -15,6 +15,9 @@
 
   const DIE = (window.DIE = window.DIE || {});
   const $ = (id) => document.getElementById(id);
+  const t = (key, vars) =>
+    (DIE.I18n && DIE.I18n.t) ? DIE.I18n.t(key, vars)
+      : (vars ? key.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m)) : key);
 
   const DP = { ready: false };
   let seq = 0;
@@ -134,16 +137,16 @@
     });
 
     $("dpStripMeta").textContent = "Era B · " + dateLabel(ym) +
-      (viaEngine ? " · one Parquet query for ten indicators" : " · parsed indicators only");
+      (viaEngine ? " · 10 indicators" : " · loaded indicators only");
     note.textContent = viaEngine
-      ? "Values are the same standardised indices as the maps (Era B, reference " +
-        DIE.meta.reference_period + "). Click any indicator to make it the active " +
-        "indicator across the dashboard. Missing values are absent, never imputed (R10)."
-      : "The DuckDB engine is unavailable in this session, so only indicators already " +
-        "parsed can be shown; no values are fabricated (R3).";
+      ? "Each tile is the same index used on the maps for this month. Click one to switch the dashboard to it. Missing values are left blank, never filled in."
+      : "The SQL engine is unavailable in this session, so only indicators already loaded can be shown — nothing is invented.";
   }
 
   /* ---- headline answer -------------------------------------------------- */
+  /* Plain-language brief first (what this month means for a resident), exact
+   * figures second. The full provenance receipt, sample counts and drought
+   * share remain visible below the brief; nothing is hidden or invented. */
   function renderHeadline(d, ds, stats) {
     const ym = DIE.Filters.dateYm();
     const ind = ds.indicator;
@@ -151,6 +154,7 @@
     const row = i === undefined ? null : ds.values[i];
     const j = ds.dateIndex.get(ym);
     const v = row && j !== undefined ? row[j] : NaN;
+    const finite = Number.isFinite(v);
 
     // Rank of the selected month within the district's full valid record.
     let n = 0, asDry = 0;
@@ -158,52 +162,169 @@
       for (const x of row) {
         if (!Number.isFinite(x)) continue;
         n += 1;
-        if (Number.isFinite(v) && x <= v) asDry += 1;
+        if (finite && x <= v) asDry += 1;
       }
     }
-    const c = Number.isFinite(v) ? DIE.classify(v, ind) : null;
-    const t = (key, vars) =>
-      (DIE.I18n && DIE.I18n.t) ? DIE.I18n.t(key, vars) : key;
-    const parts = [];
-    if (!Number.isFinite(v)) {
-      parts.push(t('In <b>{date}</b> this indicator has no value for <b>{district}</b> — missing values are never imputed (R10).',
-        { date: esc(dateLabel(ym)), district: esc(d.name) }));
+    const c = finite ? DIE.classify(v, ind) : null;
+    const cls = c ? c.label : "No data";
+    const lower = String(cls).toLowerCase();
+
+    // One plain-language sentence explaining what the class means.
+    let meaning =
+      "Conditions are close to what is usual for this time of year — neither unusually dry nor unusually wet.";
+    if (/extreme/.test(lower)) {
+      meaning = "This is an extreme month for the district — conditions are far outside what is usual for this time of year.";
+    } else if (/severe/.test(lower)) {
+      meaning = "This is a severe month for the district — conditions are well outside what is usual for this time of year.";
+    } else if (/moderate/.test(lower)) {
+      meaning = "Conditions are moderately below normal — clearly outside what is usual for this time of year.";
+    } else if (/mild/.test(lower)) {
+      meaning = "Conditions are slightly below normal — a little below what is usual for this time of year.";
+    } else if (/near normal|normal vegetation/.test(lower)) {
+      meaning = "Conditions are close to what is usual for this time of year — neither unusually dry nor unusually wet.";
+    } else if (/favourable/.test(lower)) {
+      meaning = "Conditions are favourable — better than usual for this time of year.";
+    } else if (/wet|moist/.test(lower)) {
+      meaning = "Conditions are wetter than usual for this time of year.";
+    }
+
+    // Wording follows the indicator family (rainfall index vs soil moisture vs vegetation).
+    const idText = String(ind.id || "") + " " + String(ind.label || "");
+    const isVci = /vci|vegetation/i.test(idText);
+    const isSma = /sma|soil moisture/i.test(idText);
+    const rankHalf = isVci
+      ? "About half of the months on record had weaker vegetation than this one, and about half stronger — a typical month for the district."
+      : "About half of the months on record were drier than this one, and about half wetter — a typical month for the district.";
+    const rankLow = isVci
+      ? "Vegetation conditions this month are poorer than in about {pct}% of months on record."
+      : (isSma ? "Soil moisture this month is lower than in about {pct}% of months on record."
+               : "This month is drier than about {pct}% of months on record.");
+    const rankHigh = isVci
+      ? "Vegetation conditions this month are better than in about {pct}% of months on record."
+      : (isSma ? "Soil moisture this month is higher than in about {pct}% of months on record."
+               : "This month is wetter than about {pct}% of months on record.");
+    // How unusual is this month? Phrase as a share of months on record, not raw counts.
+    let rankKey = null, rankVars = null;
+    if (finite && n) {
+      const frac = asDry / n;
+      if (frac >= 0.45 && frac <= 0.55) {
+        rankKey = rankHalf;
+      } else if (frac < 0.45) {
+        rankKey = rankLow;
+        rankVars = { pct: Math.max(1, Math.round((1 - frac) * 100)) };
+      } else {
+        rankKey = rankHigh;
+        rankVars = { pct: Math.max(1, Math.round(frac * 100)) };
+      }
+    }
+
+    // Frequency in a human unit: roughly one month in N.
+    let freqKey = null, freqVars = null;
+    if (stats && Number.isFinite(stats.droughtPct)) {
+      const dp = stats.droughtPct;
+      const bands = isVci ? {
+        subject: "vegetation stress", line: "fell into vegetation stress",
+        none: "Over the period analysed, no month fell into vegetation stress.",
+        rare: "Over the period analysed, vegetation stress was rare here — about 1 month in {n} fell into vegetation stress.",
+        occasional: "Over the period analysed, vegetation stress was not unusual here — about 1 month in {n} fell into vegetation stress.",
+        common: "Over the period analysed, vegetation stress was common here — about 1 month in {n} fell into vegetation stress.",
+        regular: "Over the period analysed, vegetation stress was regular here — about 1 month in {n} fell into vegetation stress.",
+      } : (isSma ? {
+        subject: "dry soil conditions", line: "fell below the soil-moisture threshold",
+        none: "Over the period analysed, no month fell below the soil-moisture threshold.",
+        rare: "Over the period analysed, dry soil conditions were rare here — about 1 month in {n} fell below the soil-moisture threshold.",
+        occasional: "Over the period analysed, dry soil conditions were not unusual here — about 1 month in {n} fell below the soil-moisture threshold.",
+        common: "Over the period analysed, dry soil conditions were common here — about 1 month in {n} fell below the soil-moisture threshold.",
+        regular: "Over the period analysed, dry soil conditions were a regular feature here — about 1 month in {n} fell below the soil-moisture threshold.",
+      } : {
+        subject: "drought-level dryness", line: "reached the drought threshold",
+        none: "Over the period analysed, no month reached the drought threshold.",
+        rare: "Over the period analysed, drought-level dryness was rare here — about 1 month in {n} reached the drought threshold.",
+        occasional: "Over the period analysed, drought-level dryness was not unusual here — about 1 month in {n} reached the drought threshold.",
+        common: "Over the period analysed, drought-level dryness was common here — about 1 month in {n} reached the drought threshold.",
+        regular: "Over the period analysed, drought-level dryness was a regular feature here — about 1 month in {n} reached the drought threshold.",
+      });
+      if (dp <= 0) {
+        freqKey = bands.none;
+      } else {
+        const oneIn = Math.max(2, Math.round(100 / dp));
+        freqVars = { n: oneIn };
+        if (dp < 5) freqKey = bands.rare;
+        else if (dp < 25) freqKey = bands.occasional;
+        else if (dp < 50) freqKey = bands.common;
+        else freqKey = bands.regular;
+      }
+    }
+
+    const lines = [];
+    if (!finite) {
+      lines.push('<span class="dp-line dp-lead">' + t(
+        'In <b>{date}</b>, <b>{district}</b> has no recorded value for {indicator} — missing values are never filled in.',
+        { date: esc(dateLabel(ym)), district: esc(d.name), indicator: esc(ind.label) }) + '</span>');
     } else {
-      parts.push(t('In <b>{date}</b>, <b>{district}</b> ({state}) was in <b>{cls}</b> for {ind} (<b>{val} {units}</b>).',
-        { date: esc(dateLabel(ym)), district: esc(d.name), state: esc(d.state),
-          cls: esc(c ? c.label : t('an unclassified state')), ind: esc(ind.label),
-          val: esc(DIE.fmt.val(v, ind)), units: esc(ind.units) }));
-      if (n) {
-        if (asDry === 0) {
-          parts.push(t('No other month in its {n} valid months was as dry or drier.', { n: n }));
-        } else {
-          parts.push(t('{asDry} of its {n} valid months ({pct}) were as dry or drier.',
-            { asDry: asDry, n: n, pct: pct(asDry / n, 0) }));
+      lines.push('<span class="dp-line dp-lead">' + t(
+        'In <b>{date}</b>, <b>{district}</b> is <b>{status}</b> for {indicator}.',
+        { date: esc(dateLabel(ym)), district: esc(d.name), status: esc(cls), indicator: esc(ind.label) }) + '</span>');
+      lines.push('<span class="dp-line">' + t(meaning) + '</span>');
+      if (rankKey) lines.push('<span class="dp-line">' + t(rankKey, rankVars) + '</span>');
+      if (freqKey) lines.push('<span class="dp-line">' + t(freqKey, freqVars) + '</span>');
+    }
+    $("dpHeadline").innerHTML = lines.join(" ");
+
+    // Friendly status tile (class colour comes from the data classification).
+    const statusEl = $("dpStatus");
+    if (statusEl) {
+      statusEl.innerHTML = finite
+        ? '<span class="dp-status-k">' + esc(t("This month")) + "</span>" +
+          '<span class="dp-status-pill" style="background:' + esc(c.color) + ";color:" +
+            esc(DIE.inkOn(c.color)) + '">' + esc(cls) + "</span>" +
+          '<span class="dp-status-val">' + esc(DIE.fmt.val(v, ind)) +
+            " <small>" + esc(ind.units) + "</small></span>" +
+          '<span class="dp-status-ind">' + esc(ind.label) + " \u00b7 " + esc(dateLabel(ym)) + "</span>"
+        : '<span class="dp-status-k">' + esc(t("This month")) + "</span>" +
+          '<span class="dp-status-pill is-nodata">' + esc(t("No data")) + "</span>" +
+          '<span class="dp-status-ind">' + esc(ind.label) + " \u00b7 " + esc(dateLabel(ym)) + "</span>";
+    }
+
+    // Exact figures stay visible (small, secondary) for readers who want them.
+    const numEl = $("dpNumbers");
+    if (numEl) {
+      if (!finite) {
+        numEl.textContent = "";
+      } else {
+        const bits = [];
+        if (n) {
+          bits.push(isVci
+            ? t("{asDry} of {n} recorded months had weaker vegetation than this one.", { asDry: asDry, n: n })
+            : t("{asDry} of {n} recorded months were as dry or drier.", { asDry: asDry, n: n }));
         }
-      }
-      if (stats && Number.isFinite(stats.droughtPct)) {
-        parts.push(t('{pct}% of months in the analysis period were at or below the drought threshold.',
-          { pct: num(stats.droughtPct, 0) }));
+        if (stats && Number.isFinite(stats.droughtPct)) {
+          bits.push(isVci
+            ? t("{pct}% of analysed months fell into vegetation stress.", { pct: num(stats.droughtPct, 0) })
+            : (isSma
+              ? t("{pct}% of analysed months fell below the soil-moisture threshold.", { pct: num(stats.droughtPct, 0) })
+              : t("{pct}% of analysed months were at or below the drought threshold.", { pct: num(stats.droughtPct, 0) })));
+        }
+        numEl.textContent = bits.length ? t("In numbers:") + " " + bits.join(" \u00b7 ") : "";
       }
     }
-    $("dpHeadline").innerHTML = parts.join(" ");
 
     $("dpTitle").textContent = d.name;
-    $("dpSub").textContent = d.state + " · " + ind.label + " · " +
-      dateLabel(ym) + " · Era B";
+    $("dpSub").textContent = d.state + " \u00b7 " + ind.label + " \u00b7 " +
+      dateLabel(ym) + " \u00b7 Era B";
     $("dpReceipts").textContent =
-      "Era B · Gridded Multi-Source Product · record " +
-      (ds.availableFrom || DIE.meta.period.start) + "–" +
+      "Era B \u00b7 Gridded Multi-Source Product \u00b7 record " +
+      (ds.availableFrom || DIE.meta.period.start) + "\u2013" +
       (ds.availableTo || DIE.meta.period.end) +
-      " · reference " + DIE.meta.reference_period +
-      " · " + (stats ? stats.validMonths + " valid months" : "no valid months") +
-      " · area " + DIE.fmt.int.format(Math.round(d.area)) + " km²" +
-      " · district id " + d.id +
-      " · analysis " + DIE.state.period.from + "–" + DIE.state.period.to +
+      " \u00b7 reference " + DIE.meta.reference_period +
+      " \u00b7 " + (stats ? stats.validMonths + " valid months" : "no valid months") +
+      " \u00b7 area " + DIE.fmt.int.format(Math.round(d.area)) + " km\u00b2" +
+      " \u00b7 district id " + d.id +
+      " \u00b7 analysis " + DIE.state.period.from + "\u2013" + DIE.state.period.to +
       " (" + (SEASON_LABEL[DIE.state.period.season] || DIE.state.period.season) + ")" +
-      " · ";
+      " \u00b7 ";
     $("dpReceipts").insertAdjacentHTML("beforeend",
-      '<a class="ev-how" href="#data/k-methodology/method-trends">How this page is made →</a>');
+      '<a class="ev-how" href="#data/k-methodology/method-trends">How this page is made \u2192</a>');
   }
 
   /* ---- trend ------------------------------------------------------------ */
@@ -417,12 +538,12 @@
     const ym = DIE.Filters.dateYm();
 
     $("dpBanner").innerHTML =
-      "<b>One district, labelled eras.</b> The headline and indicator strip read the " +
-      "Era-B Gridded Multi-Source Product (" + (DIE.recordSpan() || "1981–present") +
-      ") at the selected month; trend and " +
-      "events use the shared analysis period (" + period.from + "–" + period.to + ", " +
-      (SEASON_LABEL[period.season] || period.season) + "). Era A (Atlas) and Era C " +
-      "(projections) are shown as context only and are never spliced into this record (R2).";
+      "<b>One district, three labelled eras.</b> The brief and indicator tiles describe the " +
+      "Era-B record (" + (DIE.recordSpan() || "1981–present") +
+      ") for the month selected above; trend and events cover the analysis period (" +
+      period.from + "–" + period.to +
+      (period.season === "all" ? "" : ", " + (SEASON_LABEL[period.season] || period.season)) +
+      "). Era A (Atlas) and Era C (projections) are context only — never spliced into this record (R2).";
 
     renderHeadline(d, ds, stats);
     renderEvents(d, ds, stats);

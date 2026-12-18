@@ -584,7 +584,7 @@
     };
     const exportName = titles[tabId] || 'Export';
     const lbl = $('footExportLabel');
-    if (lbl) lbl.textContent = 'Export';
+    if (lbl) lbl.textContent = (DIE.I18n && DIE.I18n.t) ? DIE.I18n.t('Export') : 'Export';
     const exp = $('footExportBtn');
     if (exp) {
       exp.title = 'Export — ' + exportName;

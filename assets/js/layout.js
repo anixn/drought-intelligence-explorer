@@ -723,10 +723,24 @@
     wireFooter();
     wireHeroRead();
     let lastMobile = MOBILE_MQ.matches;
+    // Keep the active lens visible when the header narrows (desktop → tablet/
+    // phone resize): the lens strip scrolls, so the chosen tab can otherwise
+    // sit off-screen after a breakpoint change (navAudit N5).
+    const centreActiveLens = () => {
+      const row = document.querySelector('#tabLenses [role="tablist"]:not([hidden])');
+      const chosen = row && row.querySelector('[aria-selected="true"]');
+      if (!row || !chosen) return;
+      const rr = row.getBoundingClientRect();
+      const cr = chosen.getBoundingClientRect();
+      if (cr.left < rr.left || cr.right > rr.right) {
+        row.scrollLeft += (cr.left - rr.left) - (rr.width - cr.width) / 2;
+      }
+    };
     const onMobileChange = () => {
       lastMobile = MOBILE_MQ.matches;
       closeDrawer(false);
       sync(currentTab);
+      requestAnimationFrame(centreActiveLens);
     };
     // The media-query change event is the primary trigger; the resize
     // listener is the safety net for engines/emulation that only update

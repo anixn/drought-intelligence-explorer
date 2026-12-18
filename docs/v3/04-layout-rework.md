@@ -440,3 +440,21 @@ compated 2 column layout, some visulization more prebuild query etc."*
 - **Verification:** focused browser pass: chart 11 rows/3-era legend, two-column layout at 1280 & stacked 768/360, 11 presets all executed
   against the published Parquet store (table rows + 9/11 result previews; single-row coverage audit correctly has no bars), zero console
   errors on fresh loads, navAudit/panelAudit clean; full 88-cell matrix × EN/HI × 4 widths clean; static gates PASS.
+
+## 21. Session 141 — D57: District profile reorganised + human brief
+
+Owner: *"the 'district profile' is all mess, make it follow new organizing principle"* and the headline *(example sentence with "274 of its 544
+valid months (50%)" / "15% of months in the analysis period…")* should be understandable to a farmer or layman.
+- **Markup:** removed the standalone `dp-toolbar` row (Back to the record / Copy link now sit in the brief header actions); added the brief's
+  status tile (`#dpStatus`) and exact-figures line (`#dpNumbers`); moved **All indicators this month** into the right half of the two-column
+  stage beside **Long-term trend**; **Drought events** is full-width below; **Era context** is full-width below that with 3 cards in a row.
+- **Headline (`district-profile.js`):** plain-language sentences first — what this month is (e.g. "In Sep 2026, Ahmedabad is Near normal for
+  SPI-6."), what that means for the time of year, how unusual it is ("drier than about 99% of months on record" / "about half of the months on
+  record were drier…"), and drought frequency as "about 1 month in 6" — worded for SPI/SPEI (rainfall dryness), SMA (soil moisture) and VCI
+  (vegetation condition / stress). Exact counts and percentages remain in the small `In numbers:` line and the provenance receipt.
+- **Indicators:** `.dp-strip` is a fixed 2-column tile grid (5×2) inside the stage; skeleton states unchanged; strip note is plain language.
+- **Responsive:** brief stacks below 820 px, status tile becomes a horizontal strip on phones; era cards stack at ≤1100 px; `layout.js`
+  re-centres the active lens tab after a breakpoint-resize (navAudit N5 fixed for desktop→phone resize on District profile).
+- **Hindi footer label:** `syncSidebar` now writes `DIE.I18n.t('Export')` directly (no flash of English while the observer pass is pending).
+- **Verification:** 25-check focused browser pass (near-normal Sep 2026 SPI-6, extreme Jul 2002 SPI-3, VCI Feb 2002, Hindi, 360 px stack,
+  navigation/panel audits, zero console errors) green; full 88-cell matrix clean; static gates PASS.
