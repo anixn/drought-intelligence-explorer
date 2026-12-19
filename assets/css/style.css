@@ -12284,3 +12284,30 @@ body[data-tab="data"] #stripIndField {
     display: none;
   }
 }
+
+/* ===========================================================================
+   Session 147 — D62: the Filters + sheet scrolls from anywhere, including a
+   swipe that starts on a dropdown or switch.
+   ---------------------------------------------------------------------------
+   On touch screens a native form control claims a vertical drag before the
+   scroll container sees it; with the sheet packed with full-width selects the
+   user could not scroll by dragging on the filter controls. touch-action:
+   pan-y hands vertical gestures to the sheet while keeping taps, pickers and
+   keyboard focus unchanged. min-height: 0 lets the flex body shrink inside
+   the 80dvh bottom sheet in every engine.
+   =========================================================================== */
+.drawer-body {
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+}
+.details-drawer select,
+.details-drawer input,
+.details-drawer textarea,
+.details-drawer button,
+.details-drawer .switch,
+.details-drawer .check,
+.details-drawer .map-ctl,
+.details-drawer .field,
+.details-drawer .proj-field {
+  touch-action: pan-y;
+}
