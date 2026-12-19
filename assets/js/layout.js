@@ -43,6 +43,7 @@
   let noteOpen = false;
   let noteTrigger = null;
   let noteSource = null;   // { node, parent, next } of the panel while shown
+  let langHome = null;     // D64: desktop slot of #langToggle within .topnav
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
@@ -51,6 +52,27 @@
   }
 
   /* ------------------------------------------------------- control moves --- */
+  /* D64 · On phones/tablets (<=820 px) the EN | हिंदी pill moves to the extreme
+     right of the topbar utilities, after the mode control, Tour/Docs and any
+     fullscreen button. Desktop keeps its approved order (mode, language,
+     Tour, Docs, fullscreen). The physical move keeps DOM and tab order equal
+     to the visual order on both sides of the breakpoint. */
+  function syncTopnavOrder() {
+    const lang = $("langToggle");
+    const nav = lang && lang.closest(".topnav");
+    if (!lang || !nav) return;
+    if (!langHome) langHome = { parent: lang.parentNode, next: lang.nextSibling };
+    if (MOBILE_MQ.matches) {
+      if (nav.lastElementChild !== lang) nav.appendChild(lang);
+    } else if (lang.parentNode !== langHome.parent || lang.nextSibling !== langHome.next) {
+      if (langHome.next && langHome.next.parentNode === langHome.parent) {
+        langHome.parent.insertBefore(lang, langHome.next);
+      } else {
+        langHome.parent.appendChild(lang);
+      }
+    }
+  }
+
   function moveNodes(nodes, target) {
     if (!target) return;
     nodes.forEach((node) => {
@@ -775,6 +797,7 @@
       renderReceipt();
       updateDrawerCount();
     });
+    syncTopnavOrder();
     updateDrawerCount();
   }
 
@@ -1052,6 +1075,7 @@
 
     if (changed && drawerOpen) closeDrawer(false);
     if (!SHELL_TABS[tabId]) closeDrawer(false);
+    syncTopnavOrder();
     syncIndicatorProxy();
     updateDrawerCount();
   }

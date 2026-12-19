@@ -486,3 +486,7 @@ Owner: the filter sheet had a scrolling issue on the current mobile state. Touch
 ## 25. Session 148 — D63: Labels toggle must not scroll the sheet itself
 
 Owner: choose Filters +, scroll to Map & chart display and toggle Labels — screen broke. Reproduction (390 px, real click): focusing `#tgLabels` caused browser focus-scroll on `.details-drawer` (an `overflow: hidden` scroll container), setting its `scrollTop = 265`; the sticky header stayed while `.drawer-body` slid up underneath and a blank band opened below. Fix: `.details-drawer` uses `overflow: clip` (with `overflow: hidden` fallback), so the outer sheet is never scrollable; only `#drawerBody` scrolls. Verified Labels on/off leaves `drawer.scrollTop = 0`, `body.scrollTop = 563`, switch at y=528, no errors; desktop popover wheel scroll still works and corners unchanged. Cache token `2026-12-19c`.
+
+## 26. Session 149 — D64: language pill at the extreme right on mobile
+
+Owner: move the language toggle to the extreme right at least on mobile. `layout.js` `syncTopnavOrder()` physically moves `#langToggle` to the end of `.topnav` at ≤820 px (after the mode toggle, Tour/Docs icons and any fullscreen button) and restores its desktop slot above 820 px; DOM/tab order matches visual order both ways. At 390 px the pill sits at x 300–376 flush to the nav right edge; desktop 1280 px keeps mode, language, Tour, Docs, fullscreen. Resize round-trips pass with no overflow or console errors. Cache token `2026-12-19d`.
