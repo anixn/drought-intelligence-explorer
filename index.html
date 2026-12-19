@@ -108,7 +108,7 @@
         this.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       "
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-18s" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2026-12-19a" />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to main content</a>
@@ -1362,7 +1362,8 @@
                 aria-label="More filters &amp; export"
                 title="More filters &amp; export"
               >
-                <span>More filters &amp; export</span>
+                <span class="strip-more-full">More filters &amp; export</span>
+                <span class="strip-more-short">Filters +</span>
                 <span class="strip-count" id="drawerCount" hidden></span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M6 9l6 6 6-6" />
@@ -6644,7 +6645,7 @@ LIMIT 15;</pre>
           return;
         }
 
-        var ASSET_VERSION = "2026-12-18s";
+        var ASSET_VERSION = "2026-12-19a";
         // Publish the token for in-page fetchers (i18n.js versioned()): a bare
         // var inside this IIFE was invisible to them, so hi.json was fetched
         // from an unversioned, force-cached URL and could stay stale across

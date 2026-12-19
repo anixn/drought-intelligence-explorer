@@ -11372,6 +11372,7 @@ body[data-tab="data"] #stripIndField {
 
 /* Fields inside the drawer: label above input, one gap scale. */
 .details-drawer .drawer-slot .field,
+.details-drawer .drawer-slot .proj-field,
 .details-drawer .strip-primary .field,
 .details-drawer .strip-primary .map-ctl,
 .details-drawer .drawer-slot > .map-ctl {
@@ -11379,11 +11380,15 @@ body[data-tab="data"] #stripIndField {
   flex-direction: column;
   align-items: stretch;
   gap: 4px;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
   margin: 0 0 10px;
   white-space: normal;
 }
 .details-drawer .drawer-slot .field-label,
+.details-drawer .drawer-slot .proj-field > label,
+.details-drawer .drawer-slot .proj-field > span,
 .details-drawer .drawer-slot > .map-ctl > span,
 .details-drawer .strip-primary .field-label,
 .details-drawer .strip-primary .map-ctl > span,
@@ -11428,7 +11433,8 @@ body[data-tab="data"] #stripIndField {
   font-family: var(--mono);
   font-size: var(--t-12);
 }
-.details-drawer #stripViewSlot .proj-field {
+.details-drawer #stripViewSlot .proj-field,
+.details-drawer .drawer-slot .proj-field {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -12170,4 +12176,111 @@ body[data-tab="data"] #stripIndField {
   #dpEraPanel .dp-era { padding: 8px 12px 4px; }
   #dpEventPanel .table-help, #dpEraPanel .table-help { padding-left: 12px; padding-right: 12px; }
   #dpStripPanel .dp-strip { padding: 8px 12px 4px; }
+}
+
+/* ===========================================================================
+   Session 146 — D61: mobile strip keeps one essential selector + Filters +
+   ---------------------------------------------------------------------------
+   Phones/tablets (<=820 px) no longer hide every primary filter behind the
+   sheet. DIE.Layout leaves the view's main measure/variable selector on the
+   strip (one full-width dropdown) and moves the remaining primary controls
+   into the sheet. The sheet trigger is a compact corner chip, "Filters +",
+   with the active-filter count badge; desktop keeps "More filters & export".
+   =========================================================================== */
+.strip-more-short {
+  display: none;
+}
+@media (max-width: 820px) {
+  .strip-more-full {
+    display: none;
+  }
+  .strip-more-short {
+    display: inline;
+  }
+  .context-strip {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+  }
+  .context-strip #stripPrimary {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    padding: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .context-strip #stripPrimary > * {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .context-strip #stripPrimary > .strip-group {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .context-strip #stripPrimary > .strip-group.mobile-group-empty {
+    display: none;
+  }
+  .context-strip #stripPrimary .field,
+  .context-strip #stripPrimary .map-ctl,
+  .context-strip #stripPrimary .proj-field {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    gap: 0;
+  }
+  .context-strip #stripPrimary .proj-field + .proj-field {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .context-strip #stripPrimary select,
+  .context-strip #stripPrimary #stripIndicatorSelect,
+  .context-strip #stripPrimary #stripPairSlot select,
+  .context-strip #stripPrimary #stripViewSlot select {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 34px;
+    padding: 4px 24px 4px 9px;
+    border-radius: var(--ctl-r, 9px);
+    font-size: var(--t-12);
+  }
+  .context-strip .strip-actions {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0;
+  }
+  .context-strip .strip-more {
+    flex: 0 0 auto;
+    width: auto;
+    justify-content: center;
+    min-height: 34px;
+    padding: 4px 10px;
+    gap: 5px;
+    font-size: var(--t-11);
+  }
+  .context-strip .strip-more > svg {
+    display: none;
+  }
+  .context-strip.no-mobile-essential {
+    justify-content: flex-end;
+  }
+  .context-strip.no-mobile-essential #stripPrimary {
+    display: none;
+  }
 }

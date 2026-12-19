@@ -788,6 +788,22 @@
   const TOOL_TABS = { engine: 1 };
   const SHELL_TABS = Object.assign({}, RECORD_TABS, ERA_TABS, TOOL_TABS);
   const MOBILE_MQ = window.matchMedia("(max-width: 820px)");
+  // D61 · Phones/tablets keep one essential primary selector on the strip and
+  // move the rest of the primary filters into the Filters + sheet. The choice
+  // is the view's main measure/variable so the strip says what is on screen:
+  // the record tabs show the drought/indicator measure (Propagation shows the
+  // lead indicator), era products show their variable/timescale selector.
+  const MOBILE_ESSENTIAL = {
+    overview: "stripIndicatorSelect",
+    historical: "stripIndicatorSelect",
+    events: "stripIndicatorSelect",
+    propagation: "propIndA",
+    district: "stripIndicatorSelect",
+    projections: "projVariable",
+    summary: "sumVariable",
+    atlas: "atlasVariable",
+    crossval: "cvVariable",
+  };
 
   function moveGeoToStrip() {
     const geoSlot = $("stripGeoSlot");
@@ -965,8 +981,19 @@
       }
     }
 
-    /* Mobile/tablet (<=820 px): one-row ribbon. Primary filters + quick actions move
-       into the More filters & export sheet so the strip is never two rows. */
+    /* Mobile/tablet (<=820 px): one-row ribbon (D61). The view's essential
+       selector stays on the strip, quick actions move into the sheet's quick
+       row, and every other primary filter stacks inside the Filters + sheet.
+       The strip is never two rows and still names what is on screen. */
+    const ctxStrip = $("contextStrip");
+    if (ctxStrip) ctxStrip.classList.remove("no-mobile-essential");
+    const prim = $("stripPrimary");
+    if (prim) {
+      Array.prototype.forEach.call(
+        prim.querySelectorAll(".mobile-group-empty"),
+        (g) => g.classList.remove("mobile-group-empty")
+      );
+    }
     const qRow = $("drawerQuickRow");
     if (qRow) qRow.hidden = true;
     const fSec = $("drawerSecFilters");
@@ -980,16 +1007,47 @@
         }
       }
       const fSlot = $("drawerFilterSlot");
-      const prim = $("stripPrimary");
+      const essId = MOBILE_ESSENTIAL[tabId || currentTab];
+      const essSel = essId ? $(essId) : null;
+      const essWrap = essSel
+        ? (essSel.closest(".field, .map-ctl, .proj-field") || essSel)
+        : null;
+      const essVisible = !!(essWrap && essWrap.offsetParent !== null);
       if (fSlot && prim && fSec) {
-        // measure visibility BEFORE moving into the (hidden) drawer
-        const anyField = Array.prototype.some.call(
-          prim.querySelectorAll("select, input"),
-          (el) => el.offsetParent !== null
-        );
-        moveNodes([prim], fSlot);
-        fSec.hidden = !anyField;
+        // Collect visible primary control wrappers in DOM order. Each wrapper
+        // is moved intact so the drawer's form styles and handlers still apply;
+        // the control's own ancestor groups stay in place (now emptied).
+        const WRAP = ".field, .field-row, .map-ctl, .proj-field, .proj-scenario";
+        const toMove = [];
+        const collect = (node) => {
+          if (!node || node.nodeType !== 1) return;
+          if (node === essWrap) return;
+          if (node.offsetParent === null) return;
+          if (node.matches(WRAP)) {
+            if (node.contains(essWrap)) Array.prototype.forEach.call(node.children, collect);
+            else toMove.push(node);
+            return;
+          }
+          Array.prototype.forEach.call(node.children, collect);
+        };
+        Array.prototype.forEach.call(prim.children, collect);
+        if (toMove.length) moveNodes(toMove, fSlot);
+        fSec.hidden = toMove.length === 0;
       }
+      if (prim) {
+        // Whitespace text nodes defeat :empty, so mark emptied group slots
+        // explicitly: body[data-tab] display rules would otherwise keep a
+        // zero-control slot alive on the mobile strip.
+        Array.prototype.forEach.call(prim.children, (c) => {
+          if (!c.classList || !c.classList.contains("strip-group")) return;
+          const hasCtl = Array.prototype.some.call(
+            c.querySelectorAll("select, input, button, textarea"),
+            (el) => el.offsetParent !== null
+          );
+          c.classList.toggle("mobile-group-empty", !hasCtl);
+        });
+      }
+      if (ctxStrip) ctxStrip.classList.toggle("no-mobile-essential", !essVisible);
     }
 
     if (changed && drawerOpen) closeDrawer(false);

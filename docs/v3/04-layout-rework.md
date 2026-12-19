@@ -469,3 +469,12 @@ data next week. Fast-forward merged `v3-dev` into `master`; metadata version rem
 `D:/OneDrive/Desktop/DIE_v3_Agriculture_SocioEconomic_Data_Template.xlsx` with 15 sheets (README; 724-district crosswalk; DES APY; ICRISAT
 crops/inputs/wages-prices/households-infra/environment; MGNREGA; VIIRS; cross-sections; GEE C2–C5 monthly + static schemas; data inventory;
 column dictionary). v3 impact build (`#impact`, crosswalk/ingest, GEE runs) paused until data return.
+
+## 23. Session 146 — D61: mobile strip keeps one essential selector + Filters + corner trigger
+
+Owner: mobile General "More filters & export" sheet showed map-type dropdowns as small windows, and every mobile view only exposed the long filter/sheet button. Asked for one essential dropdown on the strip and a corner "filters +" trigger instead of the full "filters and export" label.
+
+- **Strip:** `DIE.Layout` maps one essential selector per tab (`MOBILE_ESSENTIAL`): Drought indicator on Overview/Historical/Events/District, Lead indicator A on Propagation, `projVariable`/`sumVariable`/`atlasVariable`/`cvVariable` on the era products. The essential control stays full-width on the strip; all other visible primary filter wrappers move intact into the sheet's Filters section so handlers, ids and drawer form styles stay intact. Engine Lab and Documentation have no primary selector, so the empty primary area is hidden and the corner trigger right-aligns.
+- **Sheet trigger:** compact corner chip "Filters +" (Hindi "फ़िल्टर +") with the active-count badge; desktop keeps "More filters & export"; aria-label/title still build from "More filters & export · N active filters". Quick actions stay in the sheet quick row.
+- **Dropdowns:** moved `.proj-field` wrappers and `.map-toolbar` selects inherit the shared full-width drawer field/label rules (≥174 px, full 358 px at 390); emptied group slots get `.mobile-group-empty` because whitespace text nodes defeat `:empty`. Hindi "Filters" drawer heading added.
+- **Verification:** 120-cell browser matrix (360/1280 all 11 routes, 492/768 smoke; General + Scientific; EN + HI) 0 failures, navAudit/panelAudit clean, no overflow/console errors, resize round-trips and drawer change/reset/Esc pass; static gates PASS. Cache token `2026-12-19a`.
