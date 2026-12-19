@@ -9886,7 +9886,13 @@ body.drawer-open {
   max-height: min(72dvh, 640px);
   display: flex;
   flex-direction: column;
+  /* D63: never a scroll container. With overflow: hidden, focusing a control
+     deep in the sheet (Labels toggle, long dropdown) let the browser
+     scroll the outer drawer itself: the sticky header stayed put, the body
+     slid underneath it and a blank strip opened at the bottom. clip cuts
+     the overflow without creating a scrollport; only .drawer-body scrolls. */
   overflow: hidden;
+  overflow: clip;
   background: var(--surface);
   border: 1px solid var(--hairline-strong);
   border-radius: 12px;
