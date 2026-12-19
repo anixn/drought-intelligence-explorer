@@ -12317,3 +12317,27 @@ body[data-tab="data"] #stripIndField {
 .details-drawer .proj-field {
   touch-action: pan-y;
 }
+
+/* ===========================================================================
+   Session 150 — D65: General has one product, so drop its lone "Record" chip
+   ---------------------------------------------------------------------------
+   In General only the Record product exists (every era/tool chip carries
+   data-x="scientific"), so the product strip restates the lens row below it
+   and on phones consumes a whole extra row. Hide the Record product chip in
+   General only: the Overview / Drought Events / District profile lens row
+   becomes the top navigation and the page gains that row back (85 px nav
+   instead of 119 px at 390 px). On phones the now-empty .tab-row (hint and
+   tools already hidden there) is removed too; desktop keeps the dynamic hint
+   beside the lens row. Scientific keeps its full product strip unchanged.
+   =========================================================================== */
+html[data-experience="general"] .tab-groups {
+  display: none;
+}
+html[data-experience="general"] .tab-nav .tab-lenses {
+  border-left: 0;
+}
+@media (max-width: 820px) {
+  html[data-experience="general"] .tab-row {
+    display: none;
+  }
+}

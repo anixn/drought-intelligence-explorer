@@ -490,3 +490,7 @@ Owner: choose Filters +, scroll to Map & chart display and toggle Labels — scr
 ## 26. Session 149 — D64: language pill at the extreme right on mobile
 
 Owner: move the language toggle to the extreme right at least on mobile. `layout.js` `syncTopnavOrder()` physically moves `#langToggle` to the end of `.topnav` at ≤820 px (after the mode toggle, Tour/Docs icons and any fullscreen button) and restores its desktop slot above 820 px; DOM/tab order matches visual order both ways. At 390 px the pill sits at x 300–376 flush to the nav right edge; desktop 1280 px keeps mode, language, Tour, Docs, fullscreen. Resize round-trips pass with no overflow or console errors. Cache token `2026-12-19d`.
+
+## 27. Session 150 — D65: General-only Record chip removed
+
+Owner: in General there is only one item on tab "Record"; remove it completely for more vertical space, only in General view. CSS: hide `.tab-groups` in General (`data-experience="general"`), remove the lens-row `border-left`, and at ≤820 px hide the now-empty `.tab-row` (desktop keeps the dynamic hint). The lens row (Overview · Drought Events · District profile) leads General; mobile nav 119 → 85 px at 390 px, desktop 77 → 71 px at 1280 px. Scientific keeps its full product strip and mode switching hides/restores it cleanly; navAudit clean; 0 errors/overflow. Cache token `2026-12-19e`.
